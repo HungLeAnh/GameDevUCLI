@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ucli"
+version = "0.1.0"
+description = "Token-lean CLI for the Unity Editor (via the MCP for Unity bridge), the running game and project files"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+ucli = "ucli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ucli*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: needs a running Unity Editor (set UCLI_LIVE=1)"]

@@ -1,0 +1,113 @@
+"""doctor: one line per environment check (`ok|warn|FAIL name: detail`). Each check is a function returning a Check;
+a check that raises is reported as FAIL rather than aborting the report."""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from .. import adb, agent, bridge, editors, files, project
+from ..context import EXIT_FAILED, EXIT_OK, Context, Result
+from .dsl import local_spec
+
+MCP_PACKAGE = "com.coplaydev.unity-mcp"
+_PINNED = re.compile(r"#[0-9a-f]{7,40}$|^\d+\.\d+\.\d+")
+
+
+@dataclass(frozen=True)
+class Check:
+    status: str  # ok | warn | FAIL
+    name: str
+    detail: str
+
+    def line(self) -> str:
+        return f"{self.status} {self.name}: {self.detail}"
+
+
+def run_doctor(ctx: Context, params: dict) -> Result:
+    checks = [*project_checks(ctx), *bridge_checks(ctx), *agent_checks(ctx), *tool_checks(ctx)]
+    failed = any(check.status == "FAIL" for check in checks)
+    return Result(not failed, "\n".join(check.line() for check in checks),
+                  [check.__dict__ for check in checks], EXIT_FAILED if failed else EXIT_OK)
+
+
+def guarded(name: str, check) -> Check:
+    try:
+        return check()
+    except Exception as exc:  # a broken check must not hide the others
+        return Check("FAIL", name, f"{type(exc).__name__}: {exc}")
+
+
+def project_checks(ctx: Context) -> list[Check]:
+    if ctx.project_root is None:
+        return [Check("FAIL", "project", "not inside a Unity project (use --project)")]
+    root = ctx.project_root
+    return [Check("ok", "project", root.as_posix()),
+            Check("ok", "hash", project_hash_of(root)),
+            guarded("editor", lambda: editor_version_check(root)),
+            guarded("mcp-package", lambda: mcp_package_check(root))]
+
+
+def project_hash_of(root: Path) -> str:
+    return project.project_hash(project.data_path(root))
+
+
+def editor_version_check(root: Path) -> Check:
+    version = editors.project_editor_version(root)
+    if version is None:
+        return Check("FAIL", "editor", "ProjectSettings/ProjectVersion.txt unreadable")
+    installed = version in editors.installed_editors()
+    return Check("ok" if installed else "warn", "editor", f"project {version} {'installed' if installed else 'not installed'}")
+
+
+def mcp_package_check(root: Path) -> Check:
+    try:
+        dependencies = json.loads((root / "Packages" / "manifest.json").read_text(encoding="utf-8-sig")).get("dependencies", {})
+    except (OSError, ValueError) as exc:
+        return Check("FAIL", "mcp-package", f"Packages/manifest.json unreadable: {exc}")
+    value = dependencies.get(MCP_PACKAGE)
+    if value is None:
+        return Check("FAIL", "mcp-package", f"{MCP_PACKAGE} is not in Packages/manifest.json")
+    return Check("ok" if _PINNED.search(value) else "warn", "mcp-package", f"{value} ({'pinned' if _PINNED.search(value) else 'not pinned'})")
+
+
+def bridge_checks(ctx: Context) -> list[Check]:
+    if ctx.project_root is None:
+        return []
+    status = project.read_status(project_hash_of(ctx.project_root))
+    if status is None:
+        return [Check("warn", "bridge", "no status file (Editor closed?)")]
+    answers = bridge.answers_ping(status.port)
+    reloading = " reloading" if status.reloading else ""
+    return [Check("ok", "status", f"port={status.port} unity={status.unity_version}{reloading}"),
+            Check("ok" if answers else "warn", "ping", "answers" if answers else f"port {status.port} does not answer")]
+
+
+def agent_checks(ctx: Context) -> list[Check]:
+    port = agent.agent_port(ctx)
+    return [Check("ok" if port else "warn", "agent", f"port={port}" if port else "no agent port file (not in Play mode)")]
+
+
+def tool_checks(ctx: Context) -> list[Check]:
+    return [*adb_checks(ctx), rg_check()]
+
+
+def rg_check() -> Check:
+    found = files.find_rg()
+    if found:
+        return Check("ok", "rg", found)
+    return Check("warn", "rg", "not found (refs and loc use the slower Python scan)")
+
+
+def adb_checks(ctx: Context) -> list[Check]:
+    try:
+        path = adb.find_adb(ctx.project_root)
+    except Exception as exc:
+        return [Check("warn", "adb", str(exc))]
+    adb.use_project(ctx.project_root)
+    found = guarded("devices", lambda: Check("ok", "devices", ", ".join(adb.describe(d) for d in adb.devices()) or "none"))
+    return [Check("ok", "adb", path.as_posix()), found]
+
+
+local_spec("doctor", None, run_doctor, help="one line per check: project, Editor, bridge, agent, adb, rg, MCP package")

@@ -1,0 +1,30 @@
+{
+    "name": "Ucli.Tests.Editor",
+    "rootNamespace": "Ucli.Tests",
+    "references": [
+        "Ucli.Runtime",
+        "Ucli.Editor",
+        "Ucli.Tests.Fixtures",
+        "MCPForUnity.Editor",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

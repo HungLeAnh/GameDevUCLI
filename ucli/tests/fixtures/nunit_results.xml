@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<test-run id="2" testcasecount="4" result="Failed(Child)" total="4" passed="2" failed="1" inconclusive="0" skipped="1" asserts="3" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 10:00:00Z" end-time="2026-12-03 10:00:01Z" duration="0.512">
+  <test-suite type="TestSuite" id="1000" name="Sample.Editor.Tests" fullname="Sample.Editor.Tests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" total="4" passed="2" failed="1" inconclusive="0" skipped="1" asserts="3" duration="0.500">
+    <test-suite type="TestFixture" id="1001" name="MathTests" fullname="Sample.MathTests" classname="Sample.MathTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" duration="0.400">
+      <test-case id="1002" name="Adds" fullname="Sample.MathTests.Adds" methodname="Adds" classname="Sample.MathTests" runstate="Runnable" seed="1" result="Passed" duration="0.001" asserts="1" />
+      <test-case id="1003" name="Subtracts" fullname="Sample.MathTests.Subtracts" methodname="Subtracts" classname="Sample.MathTests" runstate="Runnable" seed="2" result="Failed" label="Error" duration="0.003" asserts="1">
+        <failure>
+          <message><![CDATA[  Expected: 1
+  But was:  2
+]]></message>
+          <stack-trace><![CDATA[at Sample.MathTests.Subtracts () [0x00001] in D:\Game\Assets\Tests\MathTests.cs:14
+]]></stack-trace>
+        </failure>
+      </test-case>
+      <test-case id="1004" name="Multiplies" fullname="Sample.MathTests.Multiplies" methodname="Multiplies" classname="Sample.MathTests" runstate="Runnable" seed="3" result="Passed" duration="0.001" asserts="1" />
+      <test-case id="1005" name="Divides" fullname="Sample.MathTests.Divides" methodname="Divides" classname="Sample.MathTests" runstate="Ignored" seed="4" result="Skipped" label="Ignored" duration="0.000" asserts="0">
+        <reason>
+          <message><![CDATA[not yet]]></message>
+        </reason>
+      </test-case>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,30 @@
+[
+ {
+  "type": "Error",
+  "message": "Assets\\MyGame\\Feature\\Editor\\Tests\\SkinArtImageTests.cs(27,55): error CS0117: 'ImageRef' does not contain a definition for 'Banner'",
+  "file": "Assets/MyGame/Feature/Editor/Tests/SkinArtImageTests.cs",
+  "line": 27,
+  "stackTrace": null
+ },
+ {
+  "type": "Error",
+  "message": "Assets\\MyGame\\Feature\\Editor\\Tests\\SkinArtImageTests.cs(43,55): error CS0117: 'ImageRef' does not contain a definition for 'Banner'",
+  "file": "Assets/MyGame/Feature/Editor/Tests/SkinArtImageTests.cs",
+  "line": 43,
+  "stackTrace": null
+ },
+ {
+  "type": "Error",
+  "message": "Assets\\MyGame\\Feature\\Editor\\Tests\\SkinArtImageTests.cs(27,55): error CS0117: 'ImageRef' does not contain a definition for 'Banner'",
+  "file": "Assets/MyGame/Feature/Editor/Tests/SkinArtImageTests.cs",
+  "line": 27,
+  "stackTrace": null
+ },
+ {
+  "type": "Error",
+  "message": "System.InvalidOperationException: Insecure connection not allowed",
+  "file": "",
+  "line": 0,
+  "stackTrace": null
+ }
+]
