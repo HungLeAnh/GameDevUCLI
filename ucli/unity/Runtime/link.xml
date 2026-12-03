@@ -1,0 +1,3 @@
+<linker>
+  <assembly fullname="Ucli.Runtime" preserve="all" />
+</linker>

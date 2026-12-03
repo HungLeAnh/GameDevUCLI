@@ -1,0 +1,131 @@
+"""Executes a parsed spec: bridge tool calls, agent ops and handler specs. Shared by cli and by batch/replay-style handlers."""
+from __future__ import annotations
+
+import time
+
+from .agent import connect_agent
+from .bridge import connect_bridge
+from .context import (ERROR_DETAIL_LINES, EXIT_FAILED, EXIT_TIMEOUT, EXIT_UNREACHABLE, Context, Result, UcliError,
+                      usage_error)
+from .output import format_result, render
+from .peer import PeerError
+from .registry import Spec
+
+MAX_COMMANDS_PER_BATCH_EXECUTE = 25  # BatchExecute.cs default; the bridge rejects larger batches
+PENDING_STATUS = "pending"
+_EXIT_CODE_BY_KIND = {"unreachable": EXIT_UNREACHABLE, "timeout": EXIT_TIMEOUT, "tool": EXIT_FAILED,
+                      "protocol": EXIT_FAILED}
+
+
+def execute(ctx: Context, spec: Spec, params: dict) -> Result:
+    if spec.handler is not None:
+        return spec.handler(ctx, params)
+    if spec.route == "bridge":
+        return run_bridge_spec(ctx, spec, params)
+    raise UcliError(f"route '{spec.route}' is not available for '{spec.group}' yet", EXIT_FAILED)
+
+
+def is_plain_bridge_spec(spec: Spec) -> bool:
+    """True when the spec is just a bridge tool call, so a run of them can be sent as one batch."""
+    return spec.route == "bridge" and spec.handler is None
+
+
+def bridge_command(spec: Spec, params: dict) -> tuple[str, dict]:
+    tool_params = dict(params)
+    tool = spec.tool or tool_params.pop("tool", None)
+    if not tool:
+        raise usage_error("no tool given")
+    return tool, tool_params
+
+
+def run_bridge_spec(ctx: Context, spec: Spec, params: dict) -> Result:
+    tool, tool_params = bridge_command(spec, params)
+    return result_from_bridge(ctx, spec, call_tool(ctx, tool, tool_params))
+
+
+def call_tool(ctx: Context, tool: str, params: dict) -> dict:
+    """One bridge request; returns the tool's `result` object. Long-running tools answer with a
+    pending marker, which is followed here until the job finishes. Failures become UcliError."""
+    try:
+        client = connect_bridge(ctx)
+        return _await_pending(ctx, client, tool, client.request(tool, params))
+    except PeerError as exc:
+        raise to_ucli_error(exc) from exc
+
+
+def call_agent(ctx: Context, op: str, params: dict, wait: float | None = None) -> dict:
+    """One agent op; returns its `result` object. `wait` = seconds the agent may take (default: --timeout).
+    An agent that does not answer (stale port file, Play mode just ended) is exit 3, like a missing one."""
+    client = connect_agent(ctx)
+    try:
+        return client.request(op, params, wait)
+    except PeerError as exc:
+        if exc.kind == "unreachable":
+            raise UcliError(f"no ucli agent answering on 127.0.0.1:{client.port} ({exc})", EXIT_UNREACHABLE) from exc
+        raise to_ucli_error(exc) from exc
+
+
+def call_agent_data(ctx: Context, op: str, params: dict, wait: float | None = None) -> dict:
+    """One agent op; returns the reply's `data` object (empty when the op sent none)."""
+    return call_agent(ctx, op, params, wait).get("data") or {}
+
+
+def call_batch(ctx: Context, commands: list[dict]) -> list[dict | None]:
+    """Run `[{tool, params}]` through batch_execute (chunks of 25); one entry per command with its
+    `result` object, or None when that command failed."""
+    outcomes: list[dict | None] = []
+    for start in range(0, len(commands), MAX_COMMANDS_PER_BATCH_EXECUTE):
+        chunk = commands[start:start + MAX_COMMANDS_PER_BATCH_EXECUTE]
+        outcomes.extend(_batch_chunk(ctx, chunk))
+    return outcomes
+
+
+def _batch_chunk(ctx: Context, chunk: list[dict]) -> list[dict | None]:
+    report = batch_report(connect_bridge(ctx), {"commands": chunk})
+    entries = report.get("results", [])
+    return [entry.get("result") if entry.get("callSucceeded") else None for entry in entries]
+
+
+def batch_report(client, params: dict) -> dict:
+    """Send one batch_execute; returns its report (`results` per command). A batch where some command
+    failed is a tool-level failure that still carries the per-command results; any other failure is raised."""
+    try:
+        return client.request("batch_execute", params).get("data") or {}
+    except PeerError as exc:
+        if exc.kind != "tool" or not isinstance(exc.data, dict) or "results" not in exc.data:
+            raise to_ucli_error(exc) from exc
+        return exc.data
+
+
+def is_pending(result: dict) -> bool:
+    return result.get("_mcp_status") == PENDING_STATUS
+
+
+def _await_pending(ctx: Context, client, tool: str, result: dict) -> dict:
+    """Poll `tool` with action=status for the job the pending marker names, until it is no longer
+    pending (bounded by ctx.timeout). A pending marker without a job id is returned as is."""
+    deadline = time.monotonic() + ctx.timeout
+    while is_pending(result):
+        job_id = (result.get("data") or {}).get("job_id")
+        if not job_id:
+            return result
+        if time.monotonic() >= deadline:
+            raise PeerError("timeout", f"{tool} job {job_id} still running after {ctx.timeout:g}s")
+        time.sleep(float(result.get("_mcp_poll_interval") or 1.0))
+        result = client.request(tool, {"action": "status", "job_id": job_id})
+    return result
+
+
+def result_from_bridge(ctx: Context, spec: Spec, result: dict) -> Result:
+    """Compact render of result.data, or result.message when there is no data."""
+    data = result.get("data")
+    if is_pending(result):
+        return Result(True, f"pending: {result.get('message') or 'job still running'}", data)
+    if data in (None, "", [], {}):
+        return Result(True, str(result.get("message") or "ok"), data)
+    return Result(True, format_result(spec.fmt, data, ctx), data)
+
+
+def to_ucli_error(exc: PeerError) -> UcliError:
+    details = render(exc.data, limit=ERROR_DETAIL_LINES).splitlines() if exc.data else []
+    return UcliError(str(exc), _EXIT_CODE_BY_KIND[exc.kind], details, exc.data)

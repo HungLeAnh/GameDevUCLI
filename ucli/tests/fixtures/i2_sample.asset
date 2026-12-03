@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f0b0c553be8edd4682e9180fdd13e37, type: 3}
+  m_Name: I2Languages
+  m_EditorClassIdentifier: 
+  mSource:
+    UserAgreesToHaveItOnTheScene: 1
+    UserAgreesToHaveItInsideThePluginsFolder: 0
+    GoogleLiveSyncIsUptoDate: 1
+    mTerms:
+    - Term: Tutorial/Story_MainMenu_02
+      TermType: 0
+      Description: 
+      Languages:
+      - Leveling up Ship will improve its fire power. Let's do it.
+      - "L\xEAn c\u1EA5p Chi\u1EBFn h\u1EA1m s\u1EBD t\u0103ng \u0111\u01B0\u1EE3c
+        h\u1ECFa l\u1EF1c c\u1EE7a n\xF3 l\xEAn. L\xE0m th\u1EED \u0111i."
+      - "\uC120\uBC15\uC758 \uB808\uBCA8\uC744 \uC62C\uB9AC\uBA74 \uD654\uB825\uC774
+        \uD5A5\uC0C1\uB429\uB2C8\uB2E4. \uD55C \uBC88 \uD574\uBCF4\uC2DC\uC8E0."
+      - "\u63D0\u5347\u8230\u8239\u7B49\u7EA7\u53EF\u4EE5\u589E\u5F3A\u5176\u706B\u529B\u3002\u5F00\u59CB\u5427\uFF01"
+      - "Aumentar o n\xEDvel do navio aumentar\xE1 seu poder de fogo. Vamos faz\xEA-lo."
+      - "Subir de nivel la nave mejorar\xE1 su potencia de fuego. Vamos a hacerlo."
+      - Menaikkan level Kapal akan meningkatkan kekuatan apinya.  Ayo lakukan.
+      - "\u0E01\u0E32\u0E23\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E25\u0E40\u0E27\u0E25\u0E42\u0E2D\u0E04\u0E35\u0E21\u0E2D\u0E19\u0E08\u0E30\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E21\u0E31\u0E19\u0E22\u0E34\u0E07\u0E44\u0E14\u0E49\u0E41\u0E23\u0E07\u0E02\u0E36\u0E49\u0E19
+        \u0E21\u0E32\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E25\u0E40\u0E27\u0E25\u0E43\u0E2B\u0E49\u0E21\u0E31\u0E19\u0E40\u0E16\u0E2D\u0E30"
+      - "\u5347\u7D1A\u8239\u5C07 \u63D0\u9AD8\u5176\u706B\u529B\u3002 \u6211\u5011\u958B\u59CB
+        \u505A\u5427\u3002"
+      - "\u6226\u8266\u3092 \u30EC\u30D9\u30EB\u30A2\u30C3\u30D7 \u3059\u308B\u3068\u3001
+        \u30D5\u30A1\u30A4\u30E4\u30FC \u30D1\u30EF\u30FC\u304C\u5F37\u529B \u306B\u306A\u308A\u307E\u3059\u3002
+        \u3084\u3063\u3066 \u307F\u307E \u3057\u3087\u3046\u3002"
+      - "\u041F\u043E\u0432\u044B\u0448\u0435\u043D\u0438\u0435 \u0443\u0440\u043E\u0432\u043D\u044F
+        \u043A\u043E\u0440\u0430\u0431\u043B\u044F \u0443\u043B\u0443\u0447\u0448\u0438\u0442
+        \u0435\u0433\u043E \u043E\u0433\u043D\u0435\u0432\u0443\u044E \u043C\u043E\u0449\u044C.
+        \u0414\u0430\u0432\u0430\u0439 \u0441\u0434\u0435\u043B\u0430\u0435\u043C
+        \u044D\u0442\u043E."
+      - Das Aufleveln des Schiffes verbessert seine Feuerkraft. Machen wir das.
+      - "\u041F\u043E\u0432\u0438\u0448\u0430\u0432\u0430\u043D\u0435\u0442\u043E
+        \u043D\u0430 \u043D\u0438\u0432\u043E\u0442\u043E \u043D\u0430 \u043A\u043E\u0440\u0430\u0431\u0430
+        \u0449\u0435 \u043F\u043E\u0434\u043E\u0431\u0440\u0438 \u043E\u0433\u043D\u0435\u0432\u0430\u0442\u0430
+        \u043C\u0443 \u043C\u043E\u0449. \u0414\u0430 \u0433\u043E \u043D\u0430\u043F\u0440\u0430\u0432\u0438\u043C."
+      - "Aumentare di livello Nave migliorer\xE0 la sua potenza di fuoco. Facciamolo."
+      - "La mise \xE0 niveau du navire am\xE9liorera sa puissance de feu. Faisons-le."
+      - "\u0633\u064A\u0624\u062F\u064A \u0631\u0641\u0639 \u0645\u0633\u062A\u0648\u0649
+        \u0627\u0644\u0633\u0641\u064A\u0646\u0629 \u0625\u0644\u0649 \u062A\u062D\u0633\u064A\u0646
+        \u0642\u0648\u062A\u0647\u0627 \u0627\u0644\u0646\u0627\u0631\u064A\u0629.
+        \u0647\u064A\u0627 \u0628\u0646\u0627 \u0646\u0641\u0639\u0644 \u0630\u0644\u0643."
+      - 
+      Flags: 0000000000000000000000000000000000
+      Languages_Touch: []
+    - Term: Tutorial/Tip16
+      TermType: 0
+      Description: 
+      Languages:
+      - You can open 2 Drone Box at the same time by reaching VIP {0}
+      - "B\u1EA1n c\xF3 th\u1EC3 m\u1EDF 2 H\u1ED9p Drone c\xF9ng l\xFAc khi \u0111\u1EA1t
+        VIP {0}"
+      - "VIP {0}\uC5D0 \uB3C4\uB2EC\uD558\uBA74 2\uAC1C\uC758 \uB4DC\uB860 \uBC15\uC2A4\uB97C
+        \uB3D9\uC2DC\uC5D0 \uC5F4 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+      - "\u8FBE\u5230 VIP \u7B49\u7EA7 {0} \u5373\u53EF\u540C\u65F6\u5F00\u542F 2
+        \u4E2A\u65E0\u4EBA\u673A\u5B9D\u7BB1"
+      - "Voc\xEA pode abrir 2 Drone Box ao mesmo tempo alcan\xE7ando o VIP {0}"
+      - Puedes abrir 2 Caja de Drone al mismo tiempo llegando a VIP {0}
+      - 'Kamu dapat buka 2 Kotak Drone secara bersamaan dengan mencapai VIP {0}
+
+'
+      - "\u0E04\u0E38\u0E13\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E1F\u0E31\u0E01\u0E44\u0E02\u0E48
+        2 \u0E1F\u0E2D\u0E07\u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E01\u0E31\u0E19\u0E42\u0E14\u0E22\u0E44\u0E1B\u0E16\u0E36\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E27\u0E35\u0E44\u0E2D\u0E1E\u0E35
+        {0}"
+      - "\u60A8\u53EF\u4EE5 \u901A\u904E \u9054\u5230 \u8CB4\u8CD3{0} \u540C\u6642
+        \u6253\u958B2 \u500B\u7121\u4EBA \u6A5F\u76D2"
+      - "VIP {0} \u306B\u5230\u9054 \u3059\u308B\u3053\u3068\u3067\u3001 \u30C9\u30ED\u30FC\u30F3
+        \u30DC\u30C3\u30AF\u30B9 2\u7BB1\u3092 \u540C\u6642\u306B \u958B\u5C01\u3059\u308B
+        \u3053\u3068\u304C \u3067\u304D\u307E\u3059\u3002"
+      - "\u0412\u044B \u043C\u043E\u0436\u0435\u0442\u0435 \u043E\u0442\u043A\u0440\u044B\u0442\u044C
+        2 Drone Box \u043E\u0434\u043D\u043E\u0432\u0440\u0435\u043C\u0435\u043D\u043D\u043E,
+        \u043D\u0430\u0431\u0440\u0430\u0432 VIP {0}"
+      - "Sie k\xF6nnen 2 Drohnenboxen gleichzeitig \xF6ffnen, indem Sie VIP {0} erreichen."
+      - "\u041C\u043E\u0436\u0435\u0442\u0435 \u0434\u0430 \u043E\u0442\u0432\u043E\u0440\u0438\u0442\u0435
+        2 Drone Box \u0435\u0434\u043D\u043E\u0432\u0440\u0435\u043C\u0435\u043D\u043D\u043E,
+        \u043A\u0430\u0442\u043E \u0434\u043E\u0441\u0442\u0438\u0433\u043D\u0435\u0442\u0435
+        VIP {0}"
+      - Puoi aprire 2 Scatola del drone contemporaneamente raggiungendo VIP {0}
+      - "Vous pouvez ouvrir 2 Drone Box en m\xEAme temps en atteignant le VIP {0}"
+      - "\u064A\u0645\u0643\u0646\u0643 \u0641\u062A\u062D \u0635\u0646\u062F\u0648\u0642\u064A\u0646
+        \u0644\u0644\u0637\u0627\u0626\u0631\u0627\u062A \u0628\u062F\u0648\u0646
+        \u0637\u064A\u0627\u0631 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A
+        \u0639\u0646 \u0637\u0631\u064A\u0642 \u0627\u0644\u0648\u0635\u0648\u0644
+        \u0625\u0644\u0649 \u0645\u0633\u062A\u0648\u0649 VIP {0}"
+      - 
+      Flags: 0000000000000000000000000000000000
+      Languages_Touch: []
+    OnMissingTranslation: 1
+    mTerm_AppName: 
+    mLanguages:
+    - Name: English (United States)
+      Code: en-US
+      Flags: 0
+    - Name: Vietnamese
+      Code: vi
+      Flags: 0
+    - Name: Korean
+      Code: ko
+      Flags: 0
+    - Name: Chinese (Simplified)
+      Code: zh-CN
+      Flags: 0
+    - Name: Portuguese
+      Code: pt
+      Flags: 0
+    - Name: Spanish
+      Code: es
+      Flags: 0
+    - Name: Indonesian
+      Code: id
+      Flags: 0
+    - Name: Thai
+      Code: th
+      Flags: 0
+    - Name: Chinese
+      Code: zh
+      Flags: 0
+    - Name: Japanese
+      Code: ja
+      Flags: 0
+    - Name: Russian
+      Code: ru
+      Flags: 0
+    - Name: German
+      Code: de
+      Flags: 0
+    - Name: Bulgariaa
+      Code: bg
+      Flags: 0
+    - Name: Italian
+      Code: it
+      Flags: 0
+    - Name: French
+      Code: fr
+      Flags: 0
+    - Name: Arabic
+      Code: ar
+      Flags: 0
+    - Name: vi
+      Code: hr-BA
+      Flags: 0
+    IgnoreDeviceLanguage: 0
+    _AllowUnloadingLanguages: 0

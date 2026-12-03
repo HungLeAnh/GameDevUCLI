@@ -1,0 +1,12 @@
+{
+  "name": "com.gamedev.ucli",
+  "version": "0.1.0",
+  "displayName": "ucli",
+  "description": "Reflection core and Editor bridge tools for the ucli command line client. Project-agnostic: no game types.",
+  "unity": "2022.3",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1",
+    "com.unity.ugui": "1.0.0",
+    "com.unity.textmeshpro": "3.0.7"
+  }
+}
