@@ -1,0 +1,47 @@
+GoldenLight (Light)
+  -m_BakedIndex: 0
+  type: Directional
+  shape: Cone
+  spotAngle: 30
+  innerSpotAngle: 21.80208
+  color: (1,1,1,1)
+  colorTemperature: 6570
+  useColorTemperature: false
+  intensity: 1
+  bounceIntensity: 1
+  useBoundingSphereOverride: false
+  boundingSphereOverride: (0,0,0,0)
+  useViewFrustumForShadowCasterCull: true
+  shadowCustomResolution: -1
+  shadowBias: 0.05
+  shadowNormalBias: 0.4
+  shadowNearPlane: 0.2
+  useShadowMatrixOverride: false
+  shadowMatrixOverride: 1.00000	0.00000	0.00000	0.00000
+0.00000	1.00000	0.00000	0.00000
+0.00000	0.00000	1.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+
+  range: 10
+  flare: null
+  bakingOutput: UnityEngine.LightBakingOutput
+  cullingMask: -1
+  renderingLayerMask: 1
+  lightShadowCasterMode: Default
+  shadowRadius: 0
+  shadowAngle: 0
+  shadows: None
+  shadowStrength: 1
+  shadowResolution: FromQualitySettings
+  layerShadowCullDistances: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, … +12 more]
+  cookieSize: 10
+  cookie: null
+  renderMode: Auto
+  areaSize: (1,1)
+  lightmapBakeType: Realtime
+  commandBufferCount: 0
+  enabled: true
+  isActiveAndEnabled: true
+  transform: GoldenLight (Transform)
+  gameObject: GoldenLight (GameObject)
+  tag: Untagged

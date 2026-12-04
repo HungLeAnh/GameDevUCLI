@@ -1,0 +1,12 @@
+GoldenCube [MeshFilter,BoxCollider,MeshRenderer]
+GoldenParent
+  GoldenChild
+GoldenCamera [Camera]
+GoldenLight [Light]
+GoldenParticles [ParticleSystem,ParticleSystemRenderer]
+GoldenLine [LineRenderer]
+GoldenTrail [TrailRenderer]
+GoldenAnimated [Animator]
+GoldenBody [MeshFilter,BoxCollider,MeshRenderer,Rigidbody]
+GoldenUiDoc [UIDocument]
+GoldenPrefabSource [MeshFilter,SphereCollider,MeshRenderer]

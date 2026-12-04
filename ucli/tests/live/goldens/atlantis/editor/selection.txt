@@ -1,0 +1,10 @@
+activeObject: GoldenPrefab
+activeGameObject: GoldenPrefab
+activeInstanceID: 80386
+count: 1
+objects:
+  - name=GoldenPrefab type=UnityEngine.GameObject instanceID=80386
+gameObjects:
+  - name=GoldenPrefab instanceID=80386
+assetGUIDs:
+  - 0587dfbdbea7c5f42a76bbb6db8b23f2

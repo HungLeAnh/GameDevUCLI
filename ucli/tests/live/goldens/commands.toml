@@ -1,0 +1,1594 @@
+# Golden catalog: what `tools/capture_goldens.py` runs to record each command's stdout on the MCP for Unity path.
+#
+# [[command]]
+#   id       wire type of the command: `<group>.<spec name>`, or `<group>` for a one-word command
+#   argv     ucli arguments (global flags such as --json are added by the capture)
+#   setup    none (project-wide reads) | temp_scene (runs in the scratch scene) | temp_assets (scratch folder)
+#   variant  optional: a second golden for the same command (`<command>@<variant>.txt`)
+#   before   argv lists run before each invocation (default and --json), e.g. to recreate what it deletes
+#   after    argv lists run after each invocation, e.g. to delete what it created
+#   projects optional: only these golden projects (`atlantis` = Unity 2022.3 Built-in consumer project,
+#            `dailycooking` = Unity 6000.6 URP with ProBuilder / VFX Graph / Cinemachine added for the run)
+#   timeout  optional seconds per invocation
+# `{id:Name}` in argv is replaced by the instance id of the scratch scene's GameObject `Name`.
+#
+# Every pass runs [setup].steps first (scratch folder + scratch scene + fixtures), then the commands in order,
+# then reopens the scene that was open before and deletes the scratch folder.
+
+[settings]
+scratch = "Assets/__ucli_golden"
+
+[setup]
+steps = [
+  ["asset", "folder", "Assets/__ucli_golden"],
+  ["scene", "create", "GoldenScene", "--path", "Assets/__ucli_golden"],
+  ["go", "create", "GoldenCube", "--primitive", "Cube", "--position", "[0,0,0]"],
+  ["go", "create", "GoldenParent"],
+  ["go", "create", "GoldenChild", "--parent", "GoldenParent"],
+  ["go", "create", "GoldenCamera", "--position", "[0,1,-10]"],
+  ["comp", "add", "GoldenCamera", "Camera"],
+  ["go", "create", "GoldenLight"],
+  ["comp", "add", "GoldenLight", "Light"],
+  ["comp", "set", "GoldenLight", "Light", "--set", "type=Directional"],
+  ["go", "create", "GoldenParticles"],
+  ["comp", "add", "GoldenParticles", "ParticleSystem"],
+  ["go", "create", "GoldenLine"],
+  ["comp", "add", "GoldenLine", "LineRenderer"],
+  ["go", "create", "GoldenTrail"],
+  ["comp", "add", "GoldenTrail", "UnityEngine.TrailRenderer"],
+  ["go", "create", "GoldenAnimated"],
+  ["comp", "add", "GoldenAnimated", "Animator"],
+  ["go", "create", "GoldenBody", "--primitive", "Cube", "--position", "[0,5,0]"],
+  ["comp", "add", "GoldenBody", "Rigidbody"],
+  ["go", "create", "GoldenUiDoc"],
+  ["comp", "add", "GoldenUiDoc", "UIDocument"],
+  ["go", "create", "GoldenPrefabSource", "--primitive", "Sphere"],
+  ["prefab", "create", "GoldenPrefabSource", "Assets/__ucli_golden/GoldenPrefab.prefab"],
+  ["mat", "create", "Assets/__ucli_golden/GoldenMat.mat", "--shader", "Standard"],
+  ["anim", "clip-create", "Assets/__ucli_golden/GoldenClip.anim", "--length", "1", "--frame-rate", "30"],
+  ["anim", "controller-create", "Assets/__ucli_golden/GoldenController.controller"],
+  ["tex", "create", "Assets/__ucli_golden/GoldenTex.png", "--width", "8", "--height", "8"],
+  ["shader", "create", "GoldenShader", "--path", "Assets/__ucli_golden"],
+  ["uitk", "create", "Assets/__ucli_golden/GoldenUi.uxml", "contents=<ui:UXML xmlns:ui=\"UnityEngine.UIElements\"><ui:Label name=\"title\" text=\"Golden\" /></ui:UXML>"],
+  ["scene", "save"],
+]
+
+# ---- core ---------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "status"
+argv = ["status"]
+
+[[command]]
+id = "call"
+argv = ["call", "manage_scene", "action=get_active"]
+setup = "temp_scene"
+
+[[command]]
+id = "exec"
+argv = ["exec", "return 6 * 7;"]
+
+[[command]]
+id = "exec"
+variant = "compile-error"
+argv = ["exec", "return foo bar;"]
+
+[[command]]
+id = "exec"
+variant = "blocked"
+argv = ["exec", "System.IO.File.Delete(\"x\"); return 1;"]
+
+[[command]]
+id = "refresh"
+argv = ["refresh"]
+timeout = 300
+
+[[command]]
+id = "batch"
+argv = ["batch", "--file", "tests/live/goldens/batch_golden.txt"]
+setup = "temp_scene"
+
+# ---- editor, tags, layers, menu -----------------------------------------------------------------------------
+
+[[command]]
+id = "editor.state"
+argv = ["editor", "state"]
+setup = "temp_scene"
+
+[[command]]
+id = "editor.selection"
+argv = ["editor", "selection"]
+setup = "temp_scene"
+
+[[command]]
+id = "editor.windows"
+argv = ["editor", "windows"]
+
+[[command]]
+id = "editor.tool"
+argv = ["editor", "tool", "Move"]
+
+[[command]]
+id = "editor.undo"
+argv = ["editor", "undo"]
+setup = "temp_scene"
+before = [["go", "modify", "GoldenParent", "--position", "[0,0,1]"]]
+after = [["go", "modify", "GoldenParent", "--position", "[0,0,0]"]]
+
+[[command]]
+id = "editor.redo"
+argv = ["editor", "redo"]
+setup = "temp_scene"
+before = [["go", "modify", "GoldenParent", "--position", "[0,0,1]"], ["editor", "undo"]]
+after = [["go", "modify", "GoldenParent", "--position", "[0,0,0]"]]
+
+[[command]]
+id = "tag.list"
+argv = ["tag", "list"]
+
+[[command]]
+id = "tag.add"
+argv = ["tag", "add", "UcliGoldenTag"]
+after = [["tag", "remove", "UcliGoldenTag"]]
+
+[[command]]
+id = "tag.remove"
+argv = ["tag", "remove", "UcliGoldenTag"]
+before = [["tag", "add", "UcliGoldenTag"]]
+
+[[command]]
+id = "layer.list"
+argv = ["layer", "list"]
+
+[[command]]
+id = "layer.add"
+argv = ["layer", "add", "UcliGoldenLayer"]
+after = [["layer", "remove", "UcliGoldenLayer"]]
+
+[[command]]
+id = "layer.remove"
+argv = ["layer", "remove", "UcliGoldenLayer"]
+before = [["layer", "add", "UcliGoldenLayer"]]
+
+[[command]]
+id = "menu.list"
+argv = ["menu", "list", "--search", "Edit/Select"]
+
+[[command]]
+id = "menu.run"
+argv = ["menu", "run", "Edit/Select All"]
+setup = "temp_scene"
+
+# ---- console ------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "console"
+argv = ["console", "--grep", "UcliGoldenNeverLogged"]
+
+[[command]]
+id = "console.all"
+argv = ["console", "all", "--count", "1", "--grep", "UcliGoldenNeverLogged"]
+
+[[command]]
+id = "console.errors"
+argv = ["console", "errors", "--grep", "UcliGoldenNeverLogged"]
+
+[[command]]
+id = "console.log"
+argv = ["console", "log", "--grep", "UcliGoldenNeverLogged"]
+
+# ---- scene --------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "scene.active"
+argv = ["scene", "active"]
+setup = "temp_scene"
+
+[[command]]
+id = "scene.list"
+argv = ["scene", "list"]
+setup = "temp_scene"
+
+[[command]]
+id = "scene.build"
+argv = ["scene", "build"]
+
+[[command]]
+id = "scene.tree"
+argv = ["scene", "tree"]
+setup = "temp_scene"
+
+[[command]]
+id = "scene.tree"
+variant = "root"
+argv = ["scene", "tree", "--root", "GoldenParent", "--depth", "2"]
+setup = "temp_scene"
+
+[[command]]
+id = "scene.save"
+argv = ["scene", "save"]
+setup = "temp_scene"
+
+[[command]]
+id = "scene.create"
+argv = ["scene", "create", "GoldenScene2", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+before = [["scene", "save"]]
+after = [["scene", "load", "Assets/__ucli_golden/GoldenScene.unity"], ["asset", "delete", "Assets/__ucli_golden/GoldenScene2.unity"]]
+
+[[command]]
+id = "scene.load"
+argv = ["scene", "load", "Assets/__ucli_golden/GoldenScene.unity"]
+setup = "temp_scene"
+before = [["scene", "save"]]
+
+[[command]]
+id = "scene.load"
+variant = "missing"
+argv = ["scene", "load", "Assets/__ucli_golden/NoSuchScene.unity"]
+setup = "temp_scene"
+
+# ---- go, comp -----------------------------------------------------------------------------------------------
+
+[[command]]
+id = "go.find"
+argv = ["go", "find", "GoldenCube"]
+setup = "temp_scene"
+
+[[command]]
+id = "go.find"
+variant = "component"
+argv = ["go", "find", "Light", "--by", "by_component"]
+setup = "temp_scene"
+
+[[command]]
+id = "go.find"
+variant = "none"
+argv = ["go", "find", "UcliGoldenNothing"]
+setup = "temp_scene"
+
+[[command]]
+id = "go.get"
+argv = ["go", "get", "{id:GoldenCube}"]
+setup = "temp_scene"
+
+[[command]]
+id = "go.get"
+variant = "missing"
+argv = ["go", "get", "999999999"]
+setup = "temp_scene"
+
+[[command]]
+id = "go.components"
+argv = ["go", "components", "{id:GoldenLight}"]
+setup = "temp_scene"
+
+[[command]]
+id = "go.create"
+argv = ["go", "create", "GoldenNew", "--primitive", "Sphere", "--position", "[1,2,3]"]
+setup = "temp_scene"
+after = [["go", "delete", "GoldenNew"]]
+
+[[command]]
+id = "go.modify"
+argv = ["go", "modify", "GoldenCube", "--position", "[0,1,0]", "--scale", "[2,2,2]"]
+setup = "temp_scene"
+after = [["go", "modify", "GoldenCube", "--position", "[0,0,0]", "--scale", "[1,1,1]"]]
+
+[[command]]
+id = "go.modify"
+variant = "missing"
+argv = ["go", "modify", "UcliGoldenNothing", "--position", "[0,1,0]"]
+setup = "temp_scene"
+
+[[command]]
+id = "go.duplicate"
+argv = ["go", "duplicate", "GoldenCube", "--new-name", "GoldenCopy"]
+setup = "temp_scene"
+after = [["go", "delete", "GoldenCopy"]]
+
+[[command]]
+id = "go.delete"
+argv = ["go", "delete", "GoldenVictim"]
+setup = "temp_scene"
+before = [["go", "create", "GoldenVictim"]]
+
+[[command]]
+id = "comp.add"
+argv = ["comp", "add", "GoldenParent", "BoxCollider"]
+setup = "temp_scene"
+after = [["comp", "remove", "GoldenParent", "BoxCollider"]]
+
+[[command]]
+id = "comp.set"
+argv = ["comp", "set", "GoldenLight", "Light", "--set", "intensity=2"]
+setup = "temp_scene"
+
+[[command]]
+id = "comp.remove"
+argv = ["comp", "remove", "GoldenParent", "SphereCollider"]
+setup = "temp_scene"
+before = [["comp", "add", "GoldenParent", "SphereCollider"]]
+
+[[command]]
+id = "comp.remove"
+variant = "missing"
+argv = ["comp", "remove", "GoldenParent", "CapsuleCollider"]
+setup = "temp_scene"
+
+# ---- reflect ops (Edit mode: the ucli_reflect tool) ---------------------------------------------------------
+
+[[command]]
+id = "get"
+argv = ["get", "G:/GoldenCube:Transform.position"]
+setup = "temp_scene"
+
+[[command]]
+id = "set"
+argv = ["set", "G:/GoldenParent:Transform.localScale", "(1,1,1)"]
+setup = "temp_scene"
+
+[[command]]
+id = "dump"
+argv = ["dump", "G:/GoldenLight:Light", "--depth", "1"]
+setup = "temp_scene"
+
+[[command]]
+id = "invoke"
+argv = ["invoke", "G:/GoldenCube:Transform.GetSiblingIndex()"]
+setup = "temp_scene"
+
+[[command]]
+id = "find"
+argv = ["find", "GoldenCube"]
+setup = "temp_scene"
+
+[[command]]
+id = "here"
+argv = ["here"]
+setup = "temp_scene"
+
+[[command]]
+id = "missing"
+argv = ["missing", "--scene"]
+setup = "temp_scene"
+
+# ---- prefab -------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "prefab.info"
+argv = ["prefab", "info", "Assets/__ucli_golden/GoldenPrefab.prefab"]
+setup = "temp_assets"
+
+[[command]]
+id = "prefab.hierarchy"
+argv = ["prefab", "hierarchy", "Assets/__ucli_golden/GoldenPrefab.prefab"]
+setup = "temp_assets"
+
+[[command]]
+id = "prefab.overrides"
+argv = ["prefab", "overrides", "GoldenPrefabSource"]
+setup = "temp_scene"
+
+[[command]]
+id = "prefab.apply"
+argv = ["prefab", "apply", "GoldenPrefabSource"]
+setup = "temp_scene"
+
+[[command]]
+id = "prefab.revert"
+argv = ["prefab", "revert", "GoldenPrefabSource"]
+setup = "temp_scene"
+
+[[command]]
+id = "prefab.create"
+argv = ["prefab", "create", "GoldenParent", "Assets/__ucli_golden/GoldenParent.prefab", "--unlink"]
+setup = "temp_scene"
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenParent.prefab"]]
+
+[[command]]
+id = "prefab.stage"
+argv = ["prefab", "stage"]
+setup = "temp_scene"
+
+[[command]]
+id = "prefab.open"
+argv = ["prefab", "open", "Assets/__ucli_golden/GoldenPrefab.prefab"]
+setup = "temp_assets"
+after = [["prefab", "close"]]
+
+[[command]]
+id = "prefab.stage"
+variant = "open"
+argv = ["prefab", "stage"]
+setup = "temp_assets"
+before = [["prefab", "open", "Assets/__ucli_golden/GoldenPrefab.prefab"]]
+after = [["prefab", "close"]]
+
+[[command]]
+id = "prefab.save"
+argv = ["prefab", "save"]
+setup = "temp_assets"
+before = [["prefab", "open", "Assets/__ucli_golden/GoldenPrefab.prefab"]]
+after = [["prefab", "close"]]
+
+[[command]]
+id = "prefab.close"
+argv = ["prefab", "close", "--save"]
+setup = "temp_assets"
+before = [["prefab", "open", "Assets/__ucli_golden/GoldenPrefab.prefab"]]
+
+# ---- asset --------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "asset.info"
+argv = ["asset", "info", "Assets/__ucli_golden/GoldenMat.mat"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.info"
+variant = "missing"
+argv = ["asset", "info", "Assets/__ucli_golden/NoSuchAsset.mat"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.components"
+argv = ["asset", "components", "Assets/__ucli_golden/GoldenPrefab.prefab"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.search"
+argv = ["asset", "search", "Golden", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.deps"
+argv = ["asset", "deps", "Assets/__ucli_golden/GoldenPrefab.prefab"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.refs"
+argv = ["asset", "refs", "Assets/__ucli_golden/GoldenMat.mat", "--in", "Assets/__ucli_golden"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.folder"
+argv = ["asset", "folder", "Assets/__ucli_golden/Sub"]
+setup = "temp_assets"
+after = [["asset", "delete", "Assets/__ucli_golden/Sub"]]
+
+[[command]]
+id = "asset.create"
+argv = ["asset", "create", "Assets/__ucli_golden/Created.mat", "Material"]
+setup = "temp_assets"
+after = [["asset", "delete", "Assets/__ucli_golden/Created.mat"]]
+
+[[command]]
+id = "asset.modify"
+argv = ["asset", "modify", "Assets/__ucli_golden/GoldenMat.mat", "--set", "color=[1,0,0,1]"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.duplicate"
+argv = ["asset", "duplicate", "Assets/__ucli_golden/GoldenMat.mat", "Assets/__ucli_golden/GoldenMatCopy.mat"]
+setup = "temp_assets"
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenMatCopy.mat"]]
+
+[[command]]
+id = "asset.move"
+argv = ["asset", "move", "Assets/__ucli_golden/ToMove.mat", "Assets/__ucli_golden/Moved.mat"]
+setup = "temp_assets"
+before = [["asset", "create", "Assets/__ucli_golden/ToMove.mat", "Material"]]
+after = [["asset", "delete", "Assets/__ucli_golden/Moved.mat"], ["asset", "delete", "Assets/__ucli_golden/ToMove.mat"]]
+
+[[command]]
+id = "asset.import"
+argv = ["asset", "import", "Assets/__ucli_golden/GoldenTex.png"]
+setup = "temp_assets"
+
+[[command]]
+id = "asset.delete"
+argv = ["asset", "delete", "Assets/__ucli_golden/ToDelete.mat"]
+setup = "temp_assets"
+before = [["asset", "create", "Assets/__ucli_golden/ToDelete.mat", "Material"]]
+
+# ---- script, shader, so, test list --------------------------------------------------------------------------
+
+[[command]]
+id = "script.read"
+argv = ["script", "read", "UcliGoldenScript", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+
+[[command]]
+id = "script.sha"
+argv = ["script", "sha", "UcliGoldenScript", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+
+[[command]]
+id = "script.validate"
+argv = ["script", "validate", "UcliGoldenScript", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+
+[[command]]
+id = "shader.read"
+argv = ["shader", "read", "GoldenShader", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+
+[[command]]
+id = "shader.update"
+argv = ["shader", "update", "GoldenShader", "--path", "Assets/__ucli_golden", "contents=Shader \"Custom/GoldenShader\" { SubShader { Pass { } } }"]
+setup = "temp_assets"
+
+[[command]]
+id = "shader.create"
+argv = ["shader", "create", "GoldenShader2", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+after = [["shader", "delete", "GoldenShader2", "--path", "Assets/__ucli_golden"]]
+
+[[command]]
+id = "shader.delete"
+argv = ["shader", "delete", "GoldenShader3", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+before = [["shader", "create", "GoldenShader3", "--path", "Assets/__ucli_golden"]]
+
+[[command]]
+id = "so.create"
+argv = ["so", "create", "UnityEngine.UIElements.PanelSettings", "Assets/__ucli_golden", "GoldenPanel"]
+setup = "temp_assets"
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenPanel.asset"]]
+
+[[command]]
+id = "so.modify"
+argv = ["so", "modify", "{\"path\":\"Assets/__ucli_golden/GoldenPanel2.asset\"}", "patches=[{\"propertyPath\":\"m_SortingOrder\",\"value\":3}]"]
+setup = "temp_assets"
+before = [["so", "create", "UnityEngine.UIElements.PanelSettings", "Assets/__ucli_golden", "GoldenPanel2"]]
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenPanel2.asset"]]
+
+[[command]]
+id = "test.list"
+argv = ["test", "list", "--mode", "EditMode", "--page-size", "5"]
+
+[[command]]
+id = "test.run"
+argv = ["test", "run", "--mode", "EditMode", "--filter", "UcliGolden.NoSuchTest"]
+before = [["scene", "save"]]
+timeout = 600
+
+# ---- mat, tex -----------------------------------------------------------------------------------------------
+
+[[command]]
+id = "mat.get-material-info"
+argv = ["mat", "get-material-info", "Assets/__ucli_golden/GoldenMat.mat"]
+setup = "temp_assets"
+
+[[command]]
+id = "mat.create"
+argv = ["mat", "create", "Assets/__ucli_golden/GoldenMat2.mat", "--shader", "Standard"]
+setup = "temp_assets"
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenMat2.mat"]]
+
+[[command]]
+id = "mat.set-material-color"
+argv = ["mat", "set-material-color", "Assets/__ucli_golden/GoldenMat.mat", "--property", "_Color", "color=[0,1,0,1]"]
+setup = "temp_assets"
+
+[[command]]
+id = "mat.color"
+argv = ["mat", "color", "Assets/__ucli_golden/GoldenMat.mat", "--property", "_Color", "color=[0,0,1,1]"]
+setup = "temp_assets"
+
+[[command]]
+id = "mat.set-material-shader-property"
+argv = ["mat", "set-material-shader-property", "Assets/__ucli_golden/GoldenMat.mat", "_Glossiness", "value=0.25"]
+setup = "temp_assets"
+
+[[command]]
+id = "mat.assign-material-to-renderer"
+argv = ["mat", "assign-material-to-renderer", "GoldenCube", "Assets/__ucli_golden/GoldenMat.mat"]
+setup = "temp_scene"
+
+[[command]]
+id = "mat.set-renderer-color"
+argv = ["mat", "set-renderer-color", "GoldenCube", "color=[1,1,0,1]", "--mode", "property_block"]
+setup = "temp_scene"
+
+[[command]]
+id = "tex.create"
+argv = ["tex", "create", "Assets/__ucli_golden/GoldenTex2.png", "--width", "4", "--height", "4", "--fill-color", "[1,0,0,1]"]
+setup = "temp_assets"
+after = [["tex", "delete", "Assets/__ucli_golden/GoldenTex2.png"]]
+
+[[command]]
+id = "tex.create-sprite"
+argv = ["tex", "create-sprite", "Assets/__ucli_golden/GoldenSprite.png", "--width", "4", "--height", "4"]
+setup = "temp_assets"
+after = [["tex", "delete", "Assets/__ucli_golden/GoldenSprite.png"]]
+
+[[command]]
+id = "tex.modify"
+argv = ["tex", "modify", "Assets/__ucli_golden/GoldenTex.png", "setPixels={\"x\":0,\"y\":0,\"width\":2,\"height\":2,\"color\":[0,0,1,1]}"]
+setup = "temp_assets"
+
+[[command]]
+id = "tex.apply-gradient"
+argv = ["tex", "apply-gradient", "Assets/__ucli_golden/GoldenTex.png", "--width", "8", "--height", "8"]
+setup = "temp_assets"
+
+[[command]]
+id = "tex.apply-noise"
+argv = ["tex", "apply-noise", "Assets/__ucli_golden/GoldenTex.png", "--width", "8", "--height", "8"]
+setup = "temp_assets"
+
+[[command]]
+id = "tex.apply-pattern"
+argv = ["tex", "apply-pattern", "Assets/__ucli_golden/GoldenTex.png", "--width", "8", "--height", "8", "--pattern", "checkerboard"]
+setup = "temp_assets"
+
+[[command]]
+id = "tex.set-import-settings"
+argv = ["tex", "set-import-settings", "Assets/__ucli_golden/GoldenTex.png", "--as-sprite"]
+setup = "temp_assets"
+
+[[command]]
+id = "tex.delete"
+argv = ["tex", "delete", "Assets/__ucli_golden/GoldenTex3.png"]
+setup = "temp_assets"
+before = [["tex", "create", "Assets/__ucli_golden/GoldenTex3.png", "--width", "4", "--height", "4"]]
+
+# ---- anim ---------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "anim.clip-get-info"
+argv = ["anim", "clip-get-info", "Assets/__ucli_golden/GoldenClip.anim"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.clip-create"
+argv = ["anim", "clip-create", "Assets/__ucli_golden/GoldenClip2.anim", "--length", "2", "--frame-rate", "60", "--loop", "true"]
+setup = "temp_assets"
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenClip2.anim"]]
+
+[[command]]
+id = "anim.clip-add-curve"
+argv = ["anim", "clip-add-curve", "Assets/__ucli_golden/GoldenClip.anim", "localPosition.x", "--type", "Transform", "keys=[[0,0],[1,1]]"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.clip-set-curve"
+argv = ["anim", "clip-set-curve", "Assets/__ucli_golden/GoldenClip.anim", "localPosition.y", "--type", "Transform", "keys=[[0,0],[1,2]]"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.clip-set-vector-curve"
+argv = ["anim", "clip-set-vector-curve", "Assets/__ucli_golden/GoldenClip.anim", "localScale", "--type", "Transform", "keys=[{\"time\":0,\"value\":[1,1,1]},{\"time\":1,\"value\":[2,2,2]}]"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.clip-add-event"
+argv = ["anim", "clip-add-event", "Assets/__ucli_golden/GoldenClip.anim", "--time", "0.5", "--function", "OnGolden"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.clip-remove-event"
+argv = ["anim", "clip-remove-event", "Assets/__ucli_golden/GoldenClip.anim", "--function", "OnGolden"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.clip-create-preset"
+argv = ["anim", "clip-create-preset", "Assets/__ucli_golden/GoldenPreset.anim", "bounce", "GoldenCube", "--duration", "1"]
+setup = "temp_scene"
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenPreset.anim"]]
+
+[[command]]
+id = "anim.clip-assign"
+argv = ["anim", "clip-assign", "GoldenAnimated", "Assets/__ucli_golden/GoldenClip.anim"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.controller-get-info"
+argv = ["anim", "controller-get-info", "Assets/__ucli_golden/GoldenController.controller"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.controller-create"
+argv = ["anim", "controller-create", "Assets/__ucli_golden/GoldenController2.controller"]
+setup = "temp_assets"
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenController2.controller"]]
+
+[[command]]
+id = "anim.controller-add-parameter"
+argv = ["anim", "controller-add-parameter", "Assets/__ucli_golden/GoldenController.controller", "Speed", "--type", "float"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.controller-add-state"
+argv = ["anim", "controller-add-state", "Assets/__ucli_golden/GoldenController.controller", "Idle", "--clip", "Assets/__ucli_golden/GoldenClip.anim"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.controller-add-transition"
+argv = ["anim", "controller-add-transition", "Assets/__ucli_golden/GoldenController.controller", "Idle", "Run"]
+setup = "temp_assets"
+before = [["anim", "controller-add-state", "Assets/__ucli_golden/GoldenController.controller", "Run"]]
+
+[[command]]
+id = "anim.controller-add-layer"
+argv = ["anim", "controller-add-layer", "Assets/__ucli_golden/GoldenController.controller", "Upper", "--weight", "0.5"]
+setup = "temp_assets"
+after = [["anim", "controller-remove-layer", "Assets/__ucli_golden/GoldenController.controller", "--name", "Upper"]]
+
+[[command]]
+id = "anim.controller-set-layer-weight"
+argv = ["anim", "controller-set-layer-weight", "Assets/__ucli_golden/GoldenController.controller", "0.75", "--name", "Upper2"]
+setup = "temp_assets"
+before = [["anim", "controller-add-layer", "Assets/__ucli_golden/GoldenController.controller", "Upper2"]]
+after = [["anim", "controller-remove-layer", "Assets/__ucli_golden/GoldenController.controller", "--name", "Upper2"]]
+
+[[command]]
+id = "anim.controller-remove-layer"
+argv = ["anim", "controller-remove-layer", "Assets/__ucli_golden/GoldenController.controller", "--name", "Upper3"]
+setup = "temp_assets"
+before = [["anim", "controller-add-layer", "Assets/__ucli_golden/GoldenController.controller", "Upper3"]]
+
+[[command]]
+id = "anim.controller-create-blend-tree-1d"
+argv = ["anim", "controller-create-blend-tree-1d", "Assets/__ucli_golden/GoldenController.controller", "Move1D", "--parameter", "Speed"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.controller-create-blend-tree-2d"
+argv = ["anim", "controller-create-blend-tree-2d", "Assets/__ucli_golden/GoldenController.controller", "Move2D", "--parameter-x", "Speed", "--parameter-y", "Speed"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.controller-add-blend-tree-child"
+argv = ["anim", "controller-add-blend-tree-child", "Assets/__ucli_golden/GoldenController.controller", "Move1D", "--clip", "Assets/__ucli_golden/GoldenClip.anim", "--threshold", "1"]
+setup = "temp_assets"
+
+[[command]]
+id = "anim.controller-assign"
+argv = ["anim", "controller-assign", "Assets/__ucli_golden/GoldenController.controller", "GoldenAnimated"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.animator-get-info"
+argv = ["anim", "animator-get-info", "GoldenAnimated"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.animator-get-parameter"
+argv = ["anim", "animator-get-parameter", "GoldenAnimated", "Speed"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.animator-set-parameter"
+argv = ["anim", "animator-set-parameter", "GoldenAnimated", "Speed", "--type", "float", "value=1.5"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.animator-set-speed"
+argv = ["anim", "animator-set-speed", "GoldenAnimated", "1"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.animator-set-enabled"
+argv = ["anim", "animator-set-enabled", "GoldenAnimated", "true"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.animator-play"
+argv = ["anim", "animator-play", "GoldenAnimated", "Idle"]
+setup = "temp_scene"
+
+[[command]]
+id = "anim.animator-crossfade"
+argv = ["anim", "animator-crossfade", "GoldenAnimated", "Idle", "--duration", "0.1"]
+setup = "temp_scene"
+
+# ---- cam (Cinemachine actions need Cinemachine: dailycooking) -----------------------------------------------
+
+[[command]]
+id = "cam.list-cameras"
+argv = ["cam", "list-cameras"]
+setup = "temp_scene"
+
+[[command]]
+id = "cam.get-brain-status"
+argv = ["cam", "get-brain-status"]
+setup = "temp_scene"
+
+[[command]]
+id = "cam.create-camera"
+argv = ["cam", "create-camera", "GoldenCam2"]
+setup = "temp_scene"
+after = [["go", "delete", "GoldenCam2"]]
+
+[[command]]
+id = "cam.set-lens"
+argv = ["cam", "set-lens", "GoldenCamera", "--fov", "50"]
+setup = "temp_scene"
+
+[[command]]
+id = "cam.set-priority"
+argv = ["cam", "set-priority", "GoldenCamera", "5"]
+setup = "temp_scene"
+
+[[command]]
+id = "cam.ensure-brain"
+argv = ["cam", "ensure-brain"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.set-target"
+argv = ["cam", "set-target", "GoldenCam2", "--follow", "GoldenCube", "--look-at", "GoldenCube"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.set-body"
+argv = ["cam", "set-body", "GoldenCam2", "--body-type", "Follow"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.set-aim"
+argv = ["cam", "set-aim", "GoldenCam2", "--aim-type", "RotationComposer"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.set-noise"
+argv = ["cam", "set-noise", "GoldenCam2"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.add-extension"
+argv = ["cam", "add-extension", "GoldenCam2", "CinemachineConfiner3D"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.remove-extension"
+argv = ["cam", "remove-extension", "GoldenCam2", "CinemachineConfiner3D"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.set-blend"
+argv = ["cam", "set-blend", "--duration", "1", "--style", "EaseInOut"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.force-camera"
+argv = ["cam", "force-camera", "GoldenCam2"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "cam.release-override"
+argv = ["cam", "release-override"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+# ---- gfx (volume / feature: URP only, dailycooking) ---------------------------------------------------------
+
+[[command]]
+id = "gfx.pipeline-get-info"
+argv = ["gfx", "pipeline-get-info"]
+
+[[command]]
+id = "gfx.pipeline-get-settings"
+argv = ["gfx", "pipeline-get-settings"]
+
+[[command]]
+id = "gfx.skybox-get"
+argv = ["gfx", "skybox-get"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.skybox-set-ambient"
+argv = ["gfx", "skybox-set-ambient", "--mode", "Flat", "--intensity", "1"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.skybox-set-fog"
+argv = ["gfx", "skybox-set-fog", "--enabled", "true", "--mode", "Linear", "--start", "1", "--end", "50"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.skybox-set-reflection"
+argv = ["gfx", "skybox-set-reflection", "--intensity", "1", "--bounces", "1"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.skybox-set-sun"
+argv = ["gfx", "skybox-set-sun", "--target", "GoldenLight"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.skybox-set-material"
+argv = ["gfx", "skybox-set-material", "Assets/__ucli_golden/GoldenMat.mat"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.skybox-set-properties"
+argv = ["gfx", "skybox-set-properties", "properties={\"_Glossiness\":0.5}"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.stats-get"
+argv = ["gfx", "stats-get"]
+
+[[command]]
+id = "gfx.stats-get-memory"
+argv = ["gfx", "stats-get-memory"]
+
+[[command]]
+id = "gfx.stats-list-counters"
+argv = ["gfx", "stats-list-counters", "--category", "Render"]
+
+[[command]]
+id = "gfx.bake-get-settings"
+argv = ["gfx", "bake-get-settings"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.bake-status"
+argv = ["gfx", "bake-status"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.bake-cancel"
+argv = ["gfx", "bake-cancel"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.bake-clear"
+argv = ["gfx", "bake-clear"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.bake-set-settings"
+argv = ["gfx", "bake-set-settings", "settings={\"lightmapResolution\":10}"]
+setup = "temp_scene"
+
+[[command]]
+id = "gfx.bake-create-light-probe-group"
+argv = ["gfx", "bake-create-light-probe-group", "--name", "GoldenProbes", "--spacing", "2"]
+setup = "temp_scene"
+after = [["go", "delete", "GoldenProbes"]]
+
+[[command]]
+id = "gfx.bake-set-probe-positions"
+argv = ["gfx", "bake-set-probe-positions", "GoldenProbes2", "positions=[[0,0,0],[1,0,0]]"]
+setup = "temp_scene"
+before = [["gfx", "bake-create-light-probe-group", "--name", "GoldenProbes2"]]
+after = [["go", "delete", "GoldenProbes2"]]
+
+[[command]]
+id = "gfx.bake-create-reflection-probe"
+argv = ["gfx", "bake-create-reflection-probe", "--name", "GoldenReflection", "--resolution", "16"]
+setup = "temp_scene"
+after = [["go", "delete", "GoldenReflection"]]
+
+[[command]]
+id = "gfx.volume-create"
+argv = ["gfx", "volume-create", "--name", "GoldenVolume", "--global"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.volume-create-profile"
+argv = ["gfx", "volume-create-profile", "Assets/__ucli_golden/GoldenProfile.asset"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.volume-add-effect"
+argv = ["gfx", "volume-add-effect", "GoldenVolume", "Bloom"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.volume-set-effect"
+argv = ["gfx", "volume-set-effect", "GoldenVolume", "Bloom", "parameters={\"intensity\":2}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.volume-get-info"
+argv = ["gfx", "volume-get-info", "GoldenVolume"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.volume-list-effects"
+argv = ["gfx", "volume-list-effects", "GoldenVolume"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.volume-set-properties"
+argv = ["gfx", "volume-set-properties", "GoldenVolume", "--weight", "0.5", "--priority", "1"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.volume-remove-effect"
+argv = ["gfx", "volume-remove-effect", "GoldenVolume", "Bloom"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "gfx.feature-list"
+argv = ["gfx", "feature-list"]
+projects = ["dailycooking"]
+
+# ---- phys ---------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "phys.get-settings"
+argv = ["phys", "get-settings"]
+
+[[command]]
+id = "phys.get-collision-matrix"
+argv = ["phys", "get-collision-matrix"]
+
+[[command]]
+id = "phys.get-rigidbody"
+argv = ["phys", "get-rigidbody", "GoldenBody"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.configure-rigidbody"
+argv = ["phys", "configure-rigidbody", "GoldenBody", "--set", "mass=2"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.create-physics-material"
+argv = ["phys", "create-physics-material", "GoldenPhysMat", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+
+[[command]]
+id = "phys.configure-physics-material"
+argv = ["phys", "configure-physics-material", "Assets/__ucli_golden/GoldenPhysMat.physicMaterial", "properties={\"bounciness\":0.5}"]
+setup = "temp_assets"
+
+[[command]]
+id = "phys.assign-physics-material"
+argv = ["phys", "assign-physics-material", "GoldenBody", "Assets/__ucli_golden/GoldenPhysMat.physicMaterial"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.add-joint"
+argv = ["phys", "add-joint", "GoldenBody", "fixed"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.configure-joint"
+argv = ["phys", "configure-joint", "GoldenBody", "--joint-type", "fixed", "properties={\"breakForce\":100}"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.remove-joint"
+argv = ["phys", "remove-joint", "GoldenBody", "--joint-type", "fixed"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.raycast"
+argv = ["phys", "raycast", "origin=[0,10,0]", "direction=[0,-1,0]", "--max-distance", "100"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.raycast-all"
+argv = ["phys", "raycast-all", "origin=[0,10,0]", "direction=[0,-1,0]", "--max-distance", "100"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.linecast"
+argv = ["phys", "linecast", "start=[0,10,0]", "end=[0,-10,0]"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.shapecast"
+argv = ["phys", "shapecast", "--shape", "sphere", "origin=[0,10,0]", "direction=[0,-1,0]", "size=0.5", "--max-distance", "100"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.overlap"
+argv = ["phys", "overlap", "--shape", "sphere", "position=[0,0,0]", "size=1"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.apply-force"
+argv = ["phys", "apply-force", "GoldenBody", "force=[0,1,0]"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.validate"
+argv = ["phys", "validate", "--target", "GoldenBody"]
+setup = "temp_scene"
+
+[[command]]
+id = "phys.simulate-step"
+argv = ["phys", "simulate-step", "--steps", "1"]
+setup = "temp_scene"
+
+# ---- vfx (particle / line / trail; the vfx-* VisualEffect actions need VFX Graph: dailycooking) ------------
+
+[[command]]
+id = "vfx.particle-get-info"
+argv = ["vfx", "particle-get-info", "GoldenParticles"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-create"
+argv = ["vfx", "particle-create", "--target", "GoldenParticles2"]
+setup = "temp_scene"
+before = [["go", "create", "GoldenParticles2"]]
+after = [["go", "delete", "GoldenParticles2"]]
+
+[[command]]
+id = "vfx.particle-set-main"
+argv = ["vfx", "particle-set-main", "GoldenParticles", "duration=2", "looping=false"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-set-emission"
+argv = ["vfx", "particle-set-emission", "GoldenParticles", "rateOverTime=5"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-set-shape"
+argv = ["vfx", "particle-set-shape", "GoldenParticles", "shapeType=Sphere", "radius=2"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-set-color-over-lifetime"
+argv = ["vfx", "particle-set-color-over-lifetime", "GoldenParticles", "gradient={\"colorKeys\":[{\"color\":[1,0,0,1],\"time\":0},{\"color\":[0,0,1,1],\"time\":1}]}"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-set-size-over-lifetime"
+argv = ["vfx", "particle-set-size-over-lifetime", "GoldenParticles", "size=0.5"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-set-velocity-over-lifetime"
+argv = ["vfx", "particle-set-velocity-over-lifetime", "GoldenParticles", "y=1"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-set-noise"
+argv = ["vfx", "particle-set-noise", "GoldenParticles", "strength=0.5"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-set-renderer"
+argv = ["vfx", "particle-set-renderer", "GoldenParticles", "renderMode=Billboard"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-enable-module"
+argv = ["vfx", "particle-enable-module", "GoldenParticles", "noise", "--enabled", "true"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-add-burst"
+argv = ["vfx", "particle-add-burst", "GoldenParticles", "--time", "0", "--count", "10"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-clear-bursts"
+argv = ["vfx", "particle-clear-bursts", "GoldenParticles"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-play"
+argv = ["vfx", "particle-play", "GoldenParticles"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-pause"
+argv = ["vfx", "particle-pause", "GoldenParticles"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-restart"
+argv = ["vfx", "particle-restart", "GoldenParticles"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-stop"
+argv = ["vfx", "particle-stop", "GoldenParticles"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.particle-clear"
+argv = ["vfx", "particle-clear", "GoldenParticles"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-set-positions"
+argv = ["vfx", "line-set-positions", "GoldenLine", "positions=[[0,0,0],[1,1,0],[2,0,0]]"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-get-info"
+argv = ["vfx", "line-get-info", "GoldenLine"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-add-position"
+argv = ["vfx", "line-add-position", "GoldenLine", "position=[3,1,0]"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-set-position"
+argv = ["vfx", "line-set-position", "GoldenLine", "--index", "0", "position=[0,0,1]"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-set-width"
+argv = ["vfx", "line-set-width", "GoldenLine", "startWidth=0.2", "endWidth=0.1"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-set-color"
+argv = ["vfx", "line-set-color", "GoldenLine", "startColor=[1,0,0,1]", "endColor=[0,0,1,1]"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-set-material"
+argv = ["vfx", "line-set-material", "GoldenLine", "--material", "Assets/__ucli_golden/GoldenMat.mat"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-set-properties"
+argv = ["vfx", "line-set-properties", "GoldenLine", "loop=true", "useWorldSpace=false"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-clear"
+argv = ["vfx", "line-clear", "GoldenLine"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.line-create-line"
+argv = ["vfx", "line-create-line", "target=GoldenLine2", "start=[0,0,0]", "end=[5,0,0]"]
+setup = "temp_scene"
+before = [["go", "create", "GoldenLine2"], ["comp", "add", "GoldenLine2", "LineRenderer"]]
+after = [["go", "delete", "GoldenLine2"]]
+
+[[command]]
+id = "vfx.line-create-circle"
+argv = ["vfx", "line-create-circle", "target=GoldenLine2", "center=[0,0,0]", "radius=2", "segments=8"]
+setup = "temp_scene"
+before = [["go", "create", "GoldenLine2"], ["comp", "add", "GoldenLine2", "LineRenderer"]]
+after = [["go", "delete", "GoldenLine2"]]
+
+[[command]]
+id = "vfx.line-create-arc"
+argv = ["vfx", "line-create-arc", "target=GoldenLine2", "center=[0,0,0]", "radius=2", "startAngle=0", "endAngle=90", "segments=4"]
+setup = "temp_scene"
+before = [["go", "create", "GoldenLine2"], ["comp", "add", "GoldenLine2", "LineRenderer"]]
+after = [["go", "delete", "GoldenLine2"]]
+
+[[command]]
+id = "vfx.line-create-bezier"
+argv = ["vfx", "line-create-bezier", "target=GoldenLine2", "start=[0,0,0]", "end=[4,0,0]", "controlPoint1=[1,2,0]", "controlPoint2=[3,2,0]", "segments=4"]
+setup = "temp_scene"
+before = [["go", "create", "GoldenLine2"], ["comp", "add", "GoldenLine2", "LineRenderer"]]
+after = [["go", "delete", "GoldenLine2"]]
+
+[[command]]
+id = "vfx.trail-get-info"
+argv = ["vfx", "trail-get-info", "GoldenTrail"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.trail-set-time"
+argv = ["vfx", "trail-set-time", "GoldenTrail", "2"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.trail-set-width"
+argv = ["vfx", "trail-set-width", "GoldenTrail", "startWidth=0.3", "endWidth=0"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.trail-set-color"
+argv = ["vfx", "trail-set-color", "GoldenTrail", "startColor=[1,1,1,1]", "endColor=[1,1,1,0]"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.trail-set-material"
+argv = ["vfx", "trail-set-material", "GoldenTrail", "--material", "Assets/__ucli_golden/GoldenMat.mat"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.trail-set-properties"
+argv = ["vfx", "trail-set-properties", "GoldenTrail", "minVertexDistance=0.2", "autodestruct=false"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.trail-emit"
+argv = ["vfx", "trail-emit", "GoldenTrail", "position=[0,1,0]"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.trail-clear"
+argv = ["vfx", "trail-clear", "GoldenTrail"]
+setup = "temp_scene"
+
+[[command]]
+id = "vfx.vfx-list-templates"
+argv = ["vfx", "vfx-list-templates"]
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-list-assets"
+argv = ["vfx", "vfx-list-assets", "--folder", "Assets/__ucli_golden"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+
+# ---- uitk ---------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "uitk.list"
+argv = ["uitk", "list", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+
+[[command]]
+id = "uitk.read"
+argv = ["uitk", "read", "Assets/__ucli_golden/GoldenUi.uxml"]
+setup = "temp_assets"
+
+[[command]]
+id = "uitk.update"
+argv = ["uitk", "update", "Assets/__ucli_golden/GoldenUi.uxml", "contents=<ui:UXML xmlns:ui=\"UnityEngine.UIElements\"><ui:Label name=\"title\" text=\"Golden\" /><ui:Button name=\"go\" text=\"Go\" /></ui:UXML>"]
+setup = "temp_assets"
+
+[[command]]
+id = "uitk.create"
+argv = ["uitk", "create", "Assets/__ucli_golden/GoldenStyle.uss", "contents=.golden { color: red; }"]
+setup = "temp_assets"
+
+[[command]]
+id = "uitk.link-stylesheet"
+argv = ["uitk", "link-stylesheet", "Assets/__ucli_golden/GoldenUi.uxml", "Assets/__ucli_golden/GoldenStyle.uss"]
+setup = "temp_assets"
+
+[[command]]
+id = "uitk.create-panel-settings"
+argv = ["uitk", "create-panel-settings", "Assets/__ucli_golden/GoldenPanelSettings.asset"]
+setup = "temp_assets"
+
+[[command]]
+id = "uitk.update-panel-settings"
+argv = ["uitk", "update-panel-settings", "Assets/__ucli_golden/GoldenPanelSettings.asset", "settings={\"sortingOrder\":2}"]
+setup = "temp_assets"
+
+[[command]]
+id = "uitk.attach-ui-document"
+argv = ["uitk", "attach-ui-document", "GoldenUiDoc", "Assets/__ucli_golden/GoldenUi.uxml", "--panel-settings", "Assets/__ucli_golden/GoldenPanelSettings.asset"]
+setup = "temp_scene"
+
+[[command]]
+id = "uitk.get-visual-tree"
+argv = ["uitk", "get-visual-tree", "GoldenUiDoc", "--max-depth", "3"]
+setup = "temp_scene"
+
+[[command]]
+id = "uitk.modify-visual-element"
+argv = ["uitk", "modify-visual-element", "GoldenUiDoc", "--element-name", "title", "--text", "Changed"]
+setup = "temp_scene"
+
+[[command]]
+id = "uitk.detach-ui-document"
+argv = ["uitk", "detach-ui-document", "GoldenUiDoc"]
+setup = "temp_scene"
+
+[[command]]
+id = "uitk.delete"
+argv = ["uitk", "delete", "Assets/__ucli_golden/GoldenStyle.uss"]
+setup = "temp_assets"
+
+# ---- prof ---------------------------------------------------------------------------------------------------
+
+[[command]]
+id = "prof.profiler-status"
+argv = ["prof", "profiler-status"]
+
+[[command]]
+id = "prof.get-frame-timing"
+argv = ["prof", "get-frame-timing"]
+
+[[command]]
+id = "prof.get-counters"
+argv = ["prof", "get-counters", "Render"]
+
+[[command]]
+id = "prof.get-object-memory"
+argv = ["prof", "get-object-memory", "GoldenCube"]
+setup = "temp_scene"
+
+[[command]]
+id = "prof.memory-list-snapshots"
+argv = ["prof", "memory-list-snapshots", "--search-path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+
+[[command]]
+id = "prof.profiler-start"
+argv = ["prof", "profiler-start"]
+after = [["prof", "profiler-stop"]]
+
+[[command]]
+id = "prof.profiler-stop"
+argv = ["prof", "profiler-stop"]
+before = [["prof", "profiler-start"]]
+
+[[command]]
+id = "prof.profiler-set-areas"
+argv = ["prof", "profiler-set-areas", "areas={\"CPU\":true}"]
+
+[[command]]
+id = "prof.frame-debugger-enable"
+argv = ["prof", "frame-debugger-enable"]
+after = [["prof", "frame-debugger-disable"]]
+
+[[command]]
+id = "prof.frame-debugger-get-events"
+argv = ["prof", "frame-debugger-get-events", "--page-size", "3"]
+before = [["prof", "frame-debugger-enable"]]
+after = [["prof", "frame-debugger-disable"]]
+
+[[command]]
+id = "prof.frame-debugger-disable"
+argv = ["prof", "frame-debugger-disable"]
+
+# ---- pkg (reads only; adding/removing/embedding/resolving rewrites the manifest) ----------------------------
+
+[[command]]
+id = "pkg.list-packages"
+argv = ["pkg", "list-packages"]
+timeout = 300
+
+[[command]]
+id = "pkg.list-registries"
+argv = ["pkg", "list-registries"]
+
+[[command]]
+id = "pkg.get-package-info"
+argv = ["pkg", "get-package-info", "com.unity.ugui"]
+timeout = 300
+
+[[command]]
+id = "pkg.search-packages"
+argv = ["pkg", "search-packages", "com.unity.probuilder"]
+timeout = 300
+
+[[command]]
+id = "pkg.status"
+argv = ["pkg", "status", "--job-id", "ucli-golden-no-such-job"]
+
+# ---- build (reads only) -------------------------------------------------------------------------------------
+
+[[command]]
+id = "build.settings"
+argv = ["build", "settings", "product_name"]
+
+[[command]]
+id = "build.scenes"
+argv = ["build", "scenes"]
+
+[[command]]
+id = "build.platform"
+argv = ["build", "platform"]
+
+[[command]]
+id = "build.profiles"
+argv = ["build", "profiles"]
+
+[[command]]
+id = "build.status"
+argv = ["build", "status", "ucli-golden-no-such-job"]
+
+[[command]]
+id = "build.cancel"
+argv = ["build", "cancel", "ucli-golden-no-such-job"]
+
+# ---- reflect (unity_reflect) --------------------------------------------------------------------------------
+
+[[command]]
+id = "reflect.search"
+argv = ["reflect", "search", "Rigidbody", "--scope", "unity"]
+
+[[command]]
+id = "reflect.get-type"
+argv = ["reflect", "get-type", "UnityEngine.Transform"]
+
+[[command]]
+id = "reflect.get-member"
+argv = ["reflect", "get-member", "UnityEngine.Transform", "position"]
+
+# ---- gen: free provider listings only -----------------------------------------------------------------------
+
+[[command]]
+id = "gen.image-providers"
+argv = ["gen", "image-providers"]
+
+[[command]]
+id = "gen.audio-providers"
+argv = ["gen", "audio-providers"]
+
+[[command]]
+id = "gen.model-providers"
+argv = ["gen", "model-providers"]
+
+[[command]]
+id = "gen.import-providers"
+argv = ["gen", "import-providers"]
+
+[[command]]
+id = "gen.image-status"
+argv = ["gen", "image-status", "ucli-golden-no-such-job"]
+
+# ---- not captured -------------------------------------------------------------------------------------------
+
+[skipped]
+"editor.play" = "enters Play mode: runs the game's RuntimeInitializeOnLoad code (SDK init) in a shared project; EditMode test only"
+"editor.pause" = "needs Play mode (see editor.play)"
+"editor.stop" = "needs Play mode (see editor.play)"
+"console.clear" = "clears the developer's open Console; EditMode test only"
+"close" = "quits the Editor"
+"script.create" = "a new .cs triggers a full recompile + domain reload of the consumer project per run; capture in dailycooking"
+"script.delete" = "same recompile cost as script.create"
+"cam.screenshot" = "writes outside the scratch folder (Assets/Screenshots) and depends on the Game view size"
+"cam.shot" = "alias of cam.screenshot"
+"cam.screenshot-multiview" = "same as cam.screenshot"
+"uitk.render-ui" = "image capture; depends on the Game view and GPU"
+"gfx.bake-start" = "a lightmap bake takes minutes"
+"gfx.bake-reflection-probe" = "writes a cubemap and depends on the GPU"
+"gfx.pipeline-set-quality" = "rewrites ProjectSettings/QualitySettings.asset"
+"gfx.pipeline-set-settings" = "rewrites the pipeline asset (URP) / project graphics settings"
+"gfx.stats-set-scene-debug" = "changes the developer's Scene view draw mode"
+"gfx.feature-add" = "URP renderer asset; capture in dailycooking with a disposable renderer"
+"gfx.feature-configure" = "see gfx.feature-add"
+"gfx.feature-remove" = "see gfx.feature-add"
+"gfx.feature-reorder" = "see gfx.feature-add"
+"gfx.feature-toggle" = "see gfx.feature-add"
+"phys.set-settings" = "rewrites ProjectSettings/DynamicsManager.asset"
+"phys.set-collision-matrix" = "rewrites ProjectSettings/DynamicsManager.asset"
+"prof.memory-take-snapshot" = "writes a large snapshot and takes minutes"
+"prof.memory-compare-snapshots" = "needs two snapshots (see prof.memory-take-snapshot)"
+"pkg.add-package" = "rewrites Packages/manifest.json and resolves (minutes)"
+"pkg.remove-package" = "rewrites Packages/manifest.json and resolves (minutes)"
+"pkg.embed-package" = "copies a package into Packages/"
+"pkg.add-registry" = "rewrites Packages/manifest.json"
+"pkg.remove-registry" = "rewrites Packages/manifest.json"
+"pkg.resolve-packages" = "re-resolves every package (minutes)"
+"build.run" = "a player build takes minutes"
+"build.batch" = "several player builds"
+"gen.image" = "costs money (paid provider API)"
+"gen.image-cancel" = "needs a running paid job"
+"gen.image-remove-background" = "costs money"
+"gen.audio" = "costs money"
+"gen.audio-cancel" = "needs a running paid job"
+"gen.audio-status" = "needs a paid job id"
+"gen.model" = "costs money"
+"gen.model-cancel" = "needs a running paid job"
+"gen.model-status" = "needs a paid job id"
+"gen.import" = "downloads a paid / licensed model"
+"gen.import-cancel" = "needs a running import"
+"gen.import-status" = "needs an import job id"
+"gen.import-preview" = "needs a provider API key"
+"gen.import-search" = "needs a provider API key"
+"gen.import-file" = "imports a model file into the project (needs a sample model)"
+"test.job" = "needs a job id from test.run; its shape is in tests/fixtures/test_job_*.json"

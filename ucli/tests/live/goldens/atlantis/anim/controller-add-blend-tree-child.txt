@@ -1,0 +1,5 @@
+controllerPath: Assets/__ucli_golden/GoldenController.controller
+stateName: Move1D
+clipPath: Assets/__ucli_golden/GoldenClip.anim
+threshold: 1
+childCount: 1

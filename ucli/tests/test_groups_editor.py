@@ -241,7 +241,7 @@ def test_refresh_wait_rides_out_a_domain_reload_in_the_middle(fake_project, caps
         bridge.reset_next_requests(1)  # the first get_editor_state dies like a reload dropping the socket
         return success({"resulting_state": "compiling"})
     bridge.respond_with("refresh_unity", start_compiling)
-    bridge.write_status(reloading=True, reason="reloading")
+    bridge.write_discovery(reloading=True)
     bridge.end_reload(after=0.1)
     code, out = run(capsys, "refresh", "--wait")
     assert (code, out.strip()) == (0, "compiled ok")

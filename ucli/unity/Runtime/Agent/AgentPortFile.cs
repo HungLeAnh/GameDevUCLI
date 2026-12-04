@@ -54,13 +54,16 @@ namespace Ucli
             }
         }
 
-        public static string PathFor(string dataPath)
+        public static string PathFor(string dataPath) =>
+            System.IO.Path.Combine(StateFolder(), $"agent-{ProjectHash(dataPath)}.json");
+
+        /// <summary>`~/.ucli`, or `UCLI_HOME` when set: where the client looks for the agent's and the bridge's files.</summary>
+        public static string StateFolder()
         {
             var home = Environment.GetEnvironmentVariable("UCLI_HOME");
-            var folder = string.IsNullOrEmpty(home)
+            return string.IsNullOrEmpty(home)
                 ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ucli")
                 : home;
-            return System.IO.Path.Combine(folder, $"agent-{ProjectHash(dataPath)}.json");
         }
 
         /// <summary>The token is lowercase hex, so it needs no JSON escaping.</summary>

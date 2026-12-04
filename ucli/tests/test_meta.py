@@ -91,7 +91,7 @@ def test_config_init_never_overwrites_an_existing_file(fake_project, capsys):
     assert path.read_text(encoding="utf-8") == original
 
 
-def test_config_init_outside_a_project_exits_3(tmp_path, status_dir, monkeypatch, capsys):
+def test_config_init_outside_a_project_exits_3(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("UCLI_PROJECT", raising=False)
     code, out = run(capsys, "config", "init")
@@ -144,7 +144,7 @@ def test_install_skill_to_project_writes_under_the_project_claude_folder(fake_pr
     assert not (temp_home / ".claude").exists()
 
 
-def test_install_skill_to_project_outside_a_project_exits_3(tmp_path, status_dir, temp_home, monkeypatch, capsys):
+def test_install_skill_to_project_outside_a_project_exits_3(tmp_path, temp_home, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("UCLI_PROJECT", raising=False)
     code, out = run(capsys, "install-skill", "--to-project")

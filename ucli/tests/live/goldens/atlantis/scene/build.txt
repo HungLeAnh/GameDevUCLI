@@ -1,0 +1,10 @@
+- path=Assets/OwnGame/Scenes/Startup.unity guid=c29514ac6a4fe864da7649118ffb513f enabled=true buildIndex=0
+- path=Assets/OwnGame/Scenes/SplashScreen.unity guid=f25220689fa918d44a15d6e9c51cc110 enabled=true buildIndex=1
+- path=Assets/OwnGame/Scenes/Login.unity guid=1a88386902ca4c94689f32133c38728b enabled=true buildIndex=2
+- path=Assets/OwnGame/Scenes/MainMenu.unity guid=04109806a3758414bafcb507a4b44e6c enabled=true buildIndex=3
+- path=Assets/OwnGame/Scenes/Register.unity guid=f7f83dbf202852d4d9f120f5f7e3d083 enabled=false buildIndex=4
+- path=Assets/OwnGame/Scenes/TestScenes/TESTGAMEPLAY.unity guid=9f8aaeac0d691c545b5cc009a5d0f16c enabled=false buildIndex=5
+- path=Assets/OwnGame/Scenes/GamePlay.unity guid=860d48cffee389e45b93abb1c156ae94 enabled=true buildIndex=6
+- path=Assets/OwnGame/Scenes/Temporary.unity guid=2ec8f96da8bce8e4888e2f470cc73343 enabled=false buildIndex=7
+- path=Assets/OwnGame/IntroScene/Intro.unity guid=f7162f881c08aed4cb31731706efa33a enabled=false buildIndex=8
+- path=Assets/OwnGame/Scenes/GamePlay_Tutorial.unity guid=2bf43f37375a76b4591e187e5936db92 enabled=true buildIndex=9

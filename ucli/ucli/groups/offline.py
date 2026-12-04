@@ -171,16 +171,17 @@ def run_open(ctx: Context, params: dict) -> Result:
 
 def run_close(ctx: Context, params: dict) -> Result:
     """Asks the Editor to exit through the bridge (unsaved changes are lost), then waits for the port to go quiet."""
-    port = bridge.connect_bridge(ctx).port
-    send_exit(port, ctx.timeout)
+    session = bridge.connect_bridge(ctx)
+    port = session.port
+    send_exit(port, session.token, ctx.timeout)
     if not wait_until_port_closes(port, ctx.timeout):
         raise UcliError(f"the Editor is still answering on port {port} after {ctx.timeout:g}s", EXIT_TIMEOUT)
     return Result(True, "editor closed")
 
 
-def send_exit(port: int, timeout: float) -> None:
+def send_exit(port: int, token: str | None, timeout: float) -> None:
     """The request may never be answered (the Editor dies first): a lost connection is the expected outcome."""
-    client = BridgeClient(port, timeout)
+    client = BridgeClient(port, timeout, token)
     try:
         client.request("execute_code", {"action": "execute", "code": EXIT_EDITOR_CODE, "safety_checks": False})
     except BridgeError as exc:

@@ -1,0 +1,127 @@
+gameObjectID: 81218
+gameObjectName: GoldenLight
+components:
+  - typeName=UnityEngine.Transform instanceID=81222 position=(0,0,0) localPosition=(0,0,0) eulerAngles=(0,0,0) localEulerAngles=(0,0,0) localScale=(1,1,1) right=(1,0,0) up=(0,1,0) forward=(0,0,1) parentInstanceID=0 rootInstanceID=81218 childCount=0 name=GoldenLight tag=Untagged gameObjectInstanceID=81218
+  -
+    typeName: UnityEngine.Light
+    instanceID: 81220
+    properties:
+      type: 1
+      shape: 0
+      spotAngle: 30
+      innerSpotAngle: 21.80208
+      color:
+        r: 1
+        g: 1
+        b: 1
+        a: 1
+      colorTemperature: 6570
+      useColorTemperature: false
+      intensity: 1
+      bounceIntensity: 1
+      useBoundingSphereOverride: false
+      boundingSphereOverride:
+        x: 0
+        y: 0
+        z: 0
+        w: 0
+        magnitude: 0
+        sqrMagnitude: 0
+      useViewFrustumForShadowCasterCull: true
+      shadowCustomResolution: -1
+      shadowBias: 0.05
+      shadowNormalBias: 0.4
+      shadowNearPlane: 0.2
+      useShadowMatrixOverride: false
+      shadowMatrixOverride:
+        m00: 1
+        m01: 0
+        m02: 0
+        m03: 0
+        m10: 0
+        m11: 1
+        m12: 0
+        m13: 0
+        m20: 0
+        m21: 0
+        m22: 1
+        m23: 0
+        m30: 0
+        m31: 0
+        m32: 0
+        m33: 1
+      range: 10
+      bakingOutput:
+        probeOcclusionLightIndex: -1
+        occlusionMaskChannel: -1
+        lightmapBakeType: 4
+        mixedLightingMode: 2
+        isBaked: false
+      cullingMask: -1
+      renderingLayerMask: 1
+      lightShadowCasterMode: 0
+      shadowRadius: 0
+      shadowAngle: 0
+      shadows: 0
+      shadowStrength: 1
+      shadowResolution: -1
+      shadowSoftness: 4
+      shadowSoftnessFade: 1
+      layerShadowCullDistances:
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+      cookieSize: 10
+      renderMode: 0
+      bakedIndex: 0
+      areaSize: (1,1)
+      lightmapBakeType: 4
+      commandBufferCount: 0
+      shadowConstantBias: 0
+      shadowObjectSizeBias: 0
+      attenuate: true
+      lightmappingMode: 4
+      isBaked: false
+      alreadyLightmapped: false
+      enabled: true
+      isActiveAndEnabled: true
+      gameObject:
+        name: GoldenLight
+        instanceID: 81218
+      tag: Untagged
+      name: GoldenLight
+      hideFlags: 0
+cursor: 0
+pageSize: 25
+totalCount: 2
+hasMore: false
+includeProperties: true

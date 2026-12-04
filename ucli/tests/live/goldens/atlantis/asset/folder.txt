@@ -1,0 +1,10 @@
+path: Assets/__ucli_golden/Sub
+guid: be181bf215e03b348a3cd7281d2125e2
+assetType: UnityEditor.DefaultAsset
+name: Sub
+fileName: Sub
+isFolder: true
+instanceID: 81640
+lastWriteTimeUtc: 2026-12-04T08:46:26.8603684Z
+previewWidth: 0
+previewHeight: 0

@@ -1,0 +1,3 @@
+clipPath: Assets/__ucli_golden/GoldenClip.anim
+removedCount: 2
+remainingCount: 0

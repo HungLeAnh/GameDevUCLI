@@ -1,0 +1,23 @@
+gameObject: GoldenLine
+positionCount: 3
+positions:
+  - (0,0,0)
+  - (1,1,0)
+  - (2,0,0)
+startWidth: 1
+endWidth: 1
+loop: false
+useWorldSpace: true
+alignment: View
+textureMode: Stretch
+numCornerVertices: 0
+numCapVertices: 0
+generateLightingData: false
+material: Default-Line
+shadowCastingMode: On
+receiveShadows: true
+lightProbeUsage: Off
+reflectionProbeUsage: Off
+sortingOrder: 0
+sortingLayerName: Default
+renderingLayerMask: 1

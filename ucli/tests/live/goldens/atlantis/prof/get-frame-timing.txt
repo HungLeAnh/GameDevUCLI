@@ -1,0 +1,13 @@
+available: true
+cpu_frame_time_ms: 99.8456
+cpu_main_thread_frame_time_ms: 0.0003
+cpu_main_thread_present_wait_time_ms: 0
+cpu_render_thread_frame_time_ms: 0
+gpu_frame_time_ms: 0
+frame_start_timestamp: 5988948170256
+first_submit_timestamp: 0
+cpu_time_present_called: 0
+cpu_time_frame_complete: 0
+height_scale: 1
+width_scale: 1
+sync_interval: 60

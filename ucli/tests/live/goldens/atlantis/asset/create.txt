@@ -1,0 +1,10 @@
+path: Assets/__ucli_golden/Created.mat
+guid: 031a62e45b9bb9f47adea063b11f51fe
+assetType: UnityEngine.Material
+name: Created
+fileName: Created.mat
+isFolder: false
+instanceID: -10282
+lastWriteTimeUtc: 2026-12-04T08:46:27.6271510Z
+previewWidth: 0
+previewHeight: 0

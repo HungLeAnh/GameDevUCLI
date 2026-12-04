@@ -1,0 +1,23 @@
+name: GoldenNew
+instanceID: -9524
+tag: Untagged
+layer: 0
+activeSelf: true
+activeInHierarchy: true
+isStatic: false
+scenePath: Assets/__ucli_golden/GoldenScene.unity
+transform:
+  position: (1,2,3)
+  localPosition: (1,2,3)
+  rotation: (0,0,0)
+  localRotation: (0,0,0)
+  scale: (1,1,1)
+  forward: (0,0,1)
+  up: (0,1,0)
+  right: (1,0,0)
+parentInstanceID: 0
+componentNames:
+  - UnityEngine.Transform
+  - UnityEngine.MeshFilter
+  - UnityEngine.SphereCollider
+  - UnityEngine.MeshRenderer

@@ -1,0 +1,1 @@
+{"name": "LightingSettings", "path": "", "bakedGI": true, "realtimeGI": false, "lightmapper": "ProgressiveCPU", "lightmapResolution": 40.0, "lightmapMaxSize": 1024, "directSampleCount": 32, "indirectSampleCount": 512, "environmentSampleCount": 256, "mixedBakeMode": "Shadowmask", "lightmapCompression": "HighQuality", "ao": false, "aoMaxDistance": 1.0, "maxBounces": 2}

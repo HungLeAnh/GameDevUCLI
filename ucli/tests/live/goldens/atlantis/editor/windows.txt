@@ -1,0 +1,130 @@
+-
+  title: MCP for Unity
+  typeName: MCPForUnity.Editor.Windows.MCPForUnityEditorWindow
+  isFocused: true
+  position:
+    x: 1400
+    y: 45
+    width: 502
+    height: 920
+  instanceID: -1814
+-
+  title: Review Window
+  typeName: SWS.ReviewWindowEditor
+  isFocused: false
+  position:
+    x: 1638
+    y: 408
+    width: 256
+    height: 260
+  instanceID: -1556
+-
+  title: Scene
+  typeName: UnityEditor.SceneView
+  isFocused: false
+  position:
+    x: 0
+    y: 73
+    width: 915
+    height: 586
+  instanceID: 66524
+-
+  title: Recorder
+  typeName: UnityEditor.Recorder.RecorderWindow
+  isFocused: false
+  position:
+    x: 0
+    y: 79
+    width: 951
+    height: 607
+  instanceID: 66526
+-
+  title: Android Logcat
+  typeName: Unity.Android.Logcat.AndroidLogcatConsoleWindow
+  isFocused: false
+  position:
+    x: 1921
+    y: 87
+    width: 971
+    height: 588
+  instanceID: 66528
+-
+  title: Hierarchy
+  typeName: UnityEditor.SceneHierarchyWindow
+  isFocused: false
+  position:
+    x: 0
+    y: 680
+    width: 252
+    height: 319
+  instanceID: 66530
+-
+  title: Project
+  typeName: UnityEditor.ProjectBrowser
+  isFocused: false
+  position:
+    x: 278
+    y: 691
+    width: 720
+    height: 308
+  instanceID: 66532
+-
+  title: Project
+  typeName: UnityEditor.ProjectBrowser
+  isFocused: false
+  position:
+    x: 2289
+    y: 693
+    width: 591
+    height: 301
+  instanceID: 66534
+-
+  title: Console
+  typeName: UnityEditor.ConsoleWindow
+  isFocused: false
+  position:
+    x: 253
+    y: 680
+    width: 661
+    height: 319
+  instanceID: 66536
+-
+  title: Inspector
+  typeName: UnityEditor.InspectorWindow
+  isFocused: false
+  position:
+    x: 1382
+    y: 73
+    width: 537
+    height: 926
+  instanceID: 66538
+-
+  title: Inspector
+  typeName: UnityEditor.InspectorWindow
+  isFocused: false
+  position:
+    x: 1382
+    y: 73
+    width: 537
+    height: 926
+  instanceID: 66540
+-
+  title: Game
+  typeName: UnityEditor.GameView
+  isFocused: false
+  position:
+    x: 916
+    y: 73
+    width: 464
+    height: 926
+  instanceID: 66542
+-
+  title: SROptions
+  typeName: SRDebugger.Editor.SROptionsWindow
+  isFocused: false
+  position:
+    x: 1382
+    y: 73
+    width: 537
+    height: 926
+  instanceID: 66544

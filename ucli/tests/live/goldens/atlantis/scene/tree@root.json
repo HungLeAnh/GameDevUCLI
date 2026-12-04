@@ -1,0 +1,1 @@
+[{"name": "GoldenParent", "components": ["Transform"], "active": true, "_id": -6470, "_child_count": 1, "children": [{"name": "GoldenChild", "components": ["Transform"], "active": true, "_id": -6480, "_child_count": 0, "children": []}]}]

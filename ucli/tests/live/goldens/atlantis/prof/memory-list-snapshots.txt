@@ -1,0 +1,2 @@
+searched_dirs:
+  - Assets/__ucli_golden

@@ -19,7 +19,7 @@ CONTINUATION_INDENT = "    "
 def run_status(ctx: Context, params: dict) -> Result:
     client = connect_bridge(ctx)
     try:
-        state = client.request("get_editor_state", {}).get("data") or {}
+        state = client.request(STATUS_SPEC.wire_type, {}).get("data") or {}
     except PeerError as exc:
         raise runner.to_ucli_error(exc) from exc
     return Result(True, editor_state_line(state, client.port), state)
@@ -125,9 +125,10 @@ def _spec_line(spec: registry.Spec) -> str:
 
 # ---- registration --------------------------------------------------------------------------
 
-registry.register(Spec(
+STATUS_SPEC = Spec(
     group="status", name=None, route="local", handler=run_status,
-    help="Editor state in one line: ready <version> port=N play=yes|no compiling=yes|no"))
+    help="Editor state in one line: ready <version> port=N play=yes|no compiling=yes|no")
+registry.register(STATUS_SPEC)
 
 registry.register(Spec(
     group="call", name=None, route="bridge", tool=None,

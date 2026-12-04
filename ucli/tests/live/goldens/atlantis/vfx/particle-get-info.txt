@@ -1,0 +1,45 @@
+gameObject: GoldenParticles
+isPlaying: false
+isPaused: false
+particleCount: 0
+main:
+  duration: 5
+  looping: true
+  startLifetime:
+    mode: constant
+    value: 2
+  startSpeed:
+    mode: constant
+    value: 1
+  startSize:
+    mode: constant
+    value: 0.1
+  gravityModifier:
+    mode: constant
+    value: 0
+  simulationSpace: World
+  maxParticles: 100
+emission:
+  enabled: true
+  rateOverTime:
+    mode: constant
+    value: 20
+  burstCount: 0
+shape:
+  enabled: true
+  shapeType: Cone
+  radius: 0.25
+  angle: 25
+renderer:
+  renderMode: Billboard
+  sortMode: None
+  material: Default-Particle
+  minParticleSize: 0
+  maxParticleSize: 0.5
+  shadowCastingMode: Off
+  receiveShadows: false
+  lightProbeUsage: Off
+  reflectionProbeUsage: Off
+  sortingOrder: 0
+  sortingLayerName: Default
+  renderingLayerMask: 1

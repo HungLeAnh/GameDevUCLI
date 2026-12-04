@@ -1,0 +1,12 @@
+warning_count: 0
+objects_scanned: 1
+page_size: 50
+cursor: 0
+summary:
+  non_convex_mesh: 0
+  missing_rigidbody: 0
+  non_uniform_scale: 0
+  fast_object_discrete: 0
+  missing_physics_material: 0
+  collision_matrix: 0
+  mixed_2d_3d: 0

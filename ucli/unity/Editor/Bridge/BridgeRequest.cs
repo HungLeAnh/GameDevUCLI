@@ -1,0 +1,44 @@
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+
+namespace Ucli.Editor.Bridge
+{
+    /// <summary>
+    /// One authenticated `{"type", "params"}` request. The main thread answers it exactly once (later answers are
+    /// ignored); the connection's thread waits on <see cref="Reply"/>, the JSON frame it sends back.
+    /// </summary>
+    internal sealed class BridgeRequest
+    {
+        private readonly TaskCompletionSource<string> _reply = new TaskCompletionSource<string>();
+
+        public BridgeRequest(string type, JObject parameters)
+        {
+            Type = type ?? "";
+            Params = parameters ?? new JObject();
+        }
+
+        public string Type { get; }
+
+        public JObject Params { get; }
+
+        public Task<string> Reply => _reply.Task;
+
+        /// <summary>True once answered, failed or expired.</summary>
+        public bool IsDone => _reply.Task.IsCompleted;
+
+        public void Complete(object data, string message = null) => Answer(BridgeReplies.Success(data, message));
+
+        /// <summary>The tool ran and failed: `success: false` plus the reason, and optional detail data.</summary>
+        public void Fail(string error, object data = null) => Answer(BridgeReplies.Failure(error, data));
+
+        public void Pending(string jobId, string pollType, double intervalS) =>
+            Answer(BridgeReplies.Pending(jobId, pollType, intervalS));
+
+        public void Answer(UcliToolResult result) => Answer(BridgeReplies.From(result));
+
+        public void Expire(int timeoutMs) =>
+            Fail($"timed out after {timeoutMs} ms waiting for the Editor's main thread (is a modal dialog open?)");
+
+        private void Answer(string reply) => _reply.TrySetResult(reply);
+    }
+}

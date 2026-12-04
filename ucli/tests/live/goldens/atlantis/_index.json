@@ -1,0 +1,2824 @@
+{
+ "runs": [
+  {
+   "captured_unix": 1796373932,
+   "commands": 255,
+   "groups": "all",
+   "passes": 2
+  },
+  {
+   "captured_unix": 1796374344,
+   "commands": 91,
+   "groups": [
+    "anim",
+    "dump",
+    "get",
+    "invoke",
+    "phys",
+    "set",
+    "so",
+    "vfx"
+   ],
+   "passes": 2
+  }
+ ],
+ "commands": {
+  "anim/animator-crossfade": {
+   "id": "anim.animator-crossfade",
+   "argv": [
+    "anim",
+    "animator-crossfade",
+    "GoldenAnimated",
+    "Idle",
+    "--duration",
+    "0.1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/animator-get-info": {
+   "id": "anim.animator-get-info",
+   "argv": [
+    "anim",
+    "animator-get-info",
+    "GoldenAnimated"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/animator-get-parameter": {
+   "id": "anim.animator-get-parameter",
+   "argv": [
+    "anim",
+    "animator-get-parameter",
+    "GoldenAnimated",
+    "Speed"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/animator-play": {
+   "id": "anim.animator-play",
+   "argv": [
+    "anim",
+    "animator-play",
+    "GoldenAnimated",
+    "Idle"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/animator-set-enabled": {
+   "id": "anim.animator-set-enabled",
+   "argv": [
+    "anim",
+    "animator-set-enabled",
+    "GoldenAnimated",
+    "true"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/animator-set-parameter": {
+   "id": "anim.animator-set-parameter",
+   "argv": [
+    "anim",
+    "animator-set-parameter",
+    "GoldenAnimated",
+    "Speed",
+    "--type",
+    "float",
+    "value=1.5"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/animator-set-speed": {
+   "id": "anim.animator-set-speed",
+   "argv": [
+    "anim",
+    "animator-set-speed",
+    "GoldenAnimated",
+    "1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-add-curve": {
+   "id": "anim.clip-add-curve",
+   "argv": [
+    "anim",
+    "clip-add-curve",
+    "Assets/__ucli_golden/GoldenClip.anim",
+    "localPosition.x",
+    "--type",
+    "Transform",
+    "keys=[[0,0],[1,1]]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-add-event": {
+   "id": "anim.clip-add-event",
+   "argv": [
+    "anim",
+    "clip-add-event",
+    "Assets/__ucli_golden/GoldenClip.anim",
+    "--time",
+    "0.5",
+    "--function",
+    "OnGolden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-assign": {
+   "id": "anim.clip-assign",
+   "argv": [
+    "anim",
+    "clip-assign",
+    "GoldenAnimated",
+    "Assets/__ucli_golden/GoldenClip.anim"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-create": {
+   "id": "anim.clip-create",
+   "argv": [
+    "anim",
+    "clip-create",
+    "Assets/__ucli_golden/GoldenClip2.anim",
+    "--length",
+    "2",
+    "--frame-rate",
+    "60",
+    "--loop",
+    "true"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-create-preset": {
+   "id": "anim.clip-create-preset",
+   "argv": [
+    "anim",
+    "clip-create-preset",
+    "Assets/__ucli_golden/GoldenPreset.anim",
+    "bounce",
+    "GoldenCube",
+    "--duration",
+    "1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-get-info": {
+   "id": "anim.clip-get-info",
+   "argv": [
+    "anim",
+    "clip-get-info",
+    "Assets/__ucli_golden/GoldenClip.anim"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-remove-event": {
+   "id": "anim.clip-remove-event",
+   "argv": [
+    "anim",
+    "clip-remove-event",
+    "Assets/__ucli_golden/GoldenClip.anim",
+    "--function",
+    "OnGolden"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "anim/clip-set-curve": {
+   "id": "anim.clip-set-curve",
+   "argv": [
+    "anim",
+    "clip-set-curve",
+    "Assets/__ucli_golden/GoldenClip.anim",
+    "localPosition.y",
+    "--type",
+    "Transform",
+    "keys=[[0,0],[1,2]]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/clip-set-vector-curve": {
+   "id": "anim.clip-set-vector-curve",
+   "argv": [
+    "anim",
+    "clip-set-vector-curve",
+    "Assets/__ucli_golden/GoldenClip.anim",
+    "localScale",
+    "--type",
+    "Transform",
+    "keys=[{\"time\":0,\"value\":[1,1,1]},{\"time\":1,\"value\":[2,2,2]}]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-add-blend-tree-child": {
+   "id": "anim.controller-add-blend-tree-child",
+   "argv": [
+    "anim",
+    "controller-add-blend-tree-child",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "Move1D",
+    "--clip",
+    "Assets/__ucli_golden/GoldenClip.anim",
+    "--threshold",
+    "1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-add-layer": {
+   "id": "anim.controller-add-layer",
+   "argv": [
+    "anim",
+    "controller-add-layer",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "Upper",
+    "--weight",
+    "0.5"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-add-parameter": {
+   "id": "anim.controller-add-parameter",
+   "argv": [
+    "anim",
+    "controller-add-parameter",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "Speed",
+    "--type",
+    "float"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "anim/controller-add-state": {
+   "id": "anim.controller-add-state",
+   "argv": [
+    "anim",
+    "controller-add-state",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "Idle",
+    "--clip",
+    "Assets/__ucli_golden/GoldenClip.anim"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "anim/controller-add-transition": {
+   "id": "anim.controller-add-transition",
+   "argv": [
+    "anim",
+    "controller-add-transition",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "Idle",
+    "Run"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-assign": {
+   "id": "anim.controller-assign",
+   "argv": [
+    "anim",
+    "controller-assign",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "GoldenAnimated"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-create": {
+   "id": "anim.controller-create",
+   "argv": [
+    "anim",
+    "controller-create",
+    "Assets/__ucli_golden/GoldenController2.controller"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-create-blend-tree-1d": {
+   "id": "anim.controller-create-blend-tree-1d",
+   "argv": [
+    "anim",
+    "controller-create-blend-tree-1d",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "Move1D",
+    "--parameter",
+    "Speed"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-create-blend-tree-2d": {
+   "id": "anim.controller-create-blend-tree-2d",
+   "argv": [
+    "anim",
+    "controller-create-blend-tree-2d",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "Move2D",
+    "--parameter-x",
+    "Speed",
+    "--parameter-y",
+    "Speed"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-get-info": {
+   "id": "anim.controller-get-info",
+   "argv": [
+    "anim",
+    "controller-get-info",
+    "Assets/__ucli_golden/GoldenController.controller"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-remove-layer": {
+   "id": "anim.controller-remove-layer",
+   "argv": [
+    "anim",
+    "controller-remove-layer",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "--name",
+    "Upper3"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "anim/controller-set-layer-weight": {
+   "id": "anim.controller-set-layer-weight",
+   "argv": [
+    "anim",
+    "controller-set-layer-weight",
+    "Assets/__ucli_golden/GoldenController.controller",
+    "0.75",
+    "--name",
+    "Upper2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "asset/components": {
+   "id": "asset.components",
+   "argv": [
+    "asset",
+    "components",
+    "Assets/__ucli_golden/GoldenPrefab.prefab"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "asset/create": {
+   "id": "asset.create",
+   "argv": [
+    "asset",
+    "create",
+    "Assets/__ucli_golden/Created.mat",
+    "Material"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "asset/delete": {
+   "id": "asset.delete",
+   "argv": [
+    "asset",
+    "delete",
+    "Assets/__ucli_golden/ToDelete.mat"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "asset/deps": {
+   "id": "asset.deps",
+   "argv": [
+    "asset",
+    "deps",
+    "Assets/__ucli_golden/GoldenPrefab.prefab"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "asset/duplicate": {
+   "id": "asset.duplicate",
+   "argv": [
+    "asset",
+    "duplicate",
+    "Assets/__ucli_golden/GoldenMat.mat",
+    "Assets/__ucli_golden/GoldenMatCopy.mat"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "asset/folder": {
+   "id": "asset.folder",
+   "argv": [
+    "asset",
+    "folder",
+    "Assets/__ucli_golden/Sub"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "asset/import": {
+   "id": "asset.import",
+   "argv": [
+    "asset",
+    "import",
+    "Assets/__ucli_golden/GoldenTex.png"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "asset/info": {
+   "id": "asset.info",
+   "argv": [
+    "asset",
+    "info",
+    "Assets/__ucli_golden/GoldenMat.mat"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "asset/info@missing": {
+   "id": "asset.info",
+   "argv": [
+    "asset",
+    "info",
+    "Assets/__ucli_golden/NoSuchAsset.mat"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "asset/modify": {
+   "id": "asset.modify",
+   "argv": [
+    "asset",
+    "modify",
+    "Assets/__ucli_golden/GoldenMat.mat",
+    "--set",
+    "color=[1,0,0,1]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "asset/move": {
+   "id": "asset.move",
+   "argv": [
+    "asset",
+    "move",
+    "Assets/__ucli_golden/ToMove.mat",
+    "Assets/__ucli_golden/Moved.mat"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "asset/refs": {
+   "id": "asset.refs",
+   "argv": [
+    "asset",
+    "refs",
+    "Assets/__ucli_golden/GoldenMat.mat",
+    "--in",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "asset/search": {
+   "id": "asset.search",
+   "argv": [
+    "asset",
+    "search",
+    "Golden",
+    "--path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "batch/batch": {
+   "id": "batch",
+   "argv": [
+    "batch",
+    "--file",
+    "tests/live/goldens/batch_golden.txt"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "build/cancel": {
+   "id": "build.cancel",
+   "argv": [
+    "build",
+    "cancel",
+    "ucli-golden-no-such-job"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "build/platform": {
+   "id": "build.platform",
+   "argv": [
+    "build",
+    "platform"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "build/profiles": {
+   "id": "build.profiles",
+   "argv": [
+    "build",
+    "profiles"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "build/scenes": {
+   "id": "build.scenes",
+   "argv": [
+    "build",
+    "scenes"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "build/settings": {
+   "id": "build.settings",
+   "argv": [
+    "build",
+    "settings",
+    "product_name"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "build/status": {
+   "id": "build.status",
+   "argv": [
+    "build",
+    "status",
+    "ucli-golden-no-such-job"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "call/call": {
+   "id": "call",
+   "argv": [
+    "call",
+    "manage_scene",
+    "action=get_active"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "cam/create-camera": {
+   "id": "cam.create-camera",
+   "argv": [
+    "cam",
+    "create-camera",
+    "GoldenCam2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "cam/get-brain-status": {
+   "id": "cam.get-brain-status",
+   "argv": [
+    "cam",
+    "get-brain-status"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "cam/list-cameras": {
+   "id": "cam.list-cameras",
+   "argv": [
+    "cam",
+    "list-cameras"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "cam/set-lens": {
+   "id": "cam.set-lens",
+   "argv": [
+    "cam",
+    "set-lens",
+    "GoldenCamera",
+    "--fov",
+    "50"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "cam/set-priority": {
+   "id": "cam.set-priority",
+   "argv": [
+    "cam",
+    "set-priority",
+    "GoldenCamera",
+    "5"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "comp/add": {
+   "id": "comp.add",
+   "argv": [
+    "comp",
+    "add",
+    "GoldenParent",
+    "BoxCollider"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "comp/remove": {
+   "id": "comp.remove",
+   "argv": [
+    "comp",
+    "remove",
+    "GoldenParent",
+    "SphereCollider"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "comp/remove@missing": {
+   "id": "comp.remove",
+   "argv": [
+    "comp",
+    "remove",
+    "GoldenParent",
+    "CapsuleCollider"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "comp/set": {
+   "id": "comp.set",
+   "argv": [
+    "comp",
+    "set",
+    "GoldenLight",
+    "Light",
+    "--set",
+    "intensity=2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "console/all": {
+   "id": "console.all",
+   "argv": [
+    "console",
+    "all",
+    "--count",
+    "1",
+    "--grep",
+    "UcliGoldenNeverLogged"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "console/console": {
+   "id": "console",
+   "argv": [
+    "console",
+    "--grep",
+    "UcliGoldenNeverLogged"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "console/errors": {
+   "id": "console.errors",
+   "argv": [
+    "console",
+    "errors",
+    "--grep",
+    "UcliGoldenNeverLogged"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "console/log": {
+   "id": "console.log",
+   "argv": [
+    "console",
+    "log",
+    "--grep",
+    "UcliGoldenNeverLogged"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "dump/dump": {
+   "id": "dump",
+   "argv": [
+    "dump",
+    "G:/GoldenLight:Light",
+    "--depth",
+    "1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "editor/redo": {
+   "id": "editor.redo",
+   "argv": [
+    "editor",
+    "redo"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "editor/selection": {
+   "id": "editor.selection",
+   "argv": [
+    "editor",
+    "selection"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "editor/state": {
+   "id": "editor.state",
+   "argv": [
+    "editor",
+    "state"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "editor/tool": {
+   "id": "editor.tool",
+   "argv": [
+    "editor",
+    "tool",
+    "Move"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "editor/undo": {
+   "id": "editor.undo",
+   "argv": [
+    "editor",
+    "undo"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "editor/windows": {
+   "id": "editor.windows",
+   "argv": [
+    "editor",
+    "windows"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "exec/exec": {
+   "id": "exec",
+   "argv": [
+    "exec",
+    "return 6 * 7;"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "exec/exec@blocked": {
+   "id": "exec",
+   "argv": [
+    "exec",
+    "System.IO.File.Delete(\"x\"); return 1;"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "exec/exec@compile-error": {
+   "id": "exec",
+   "argv": [
+    "exec",
+    "return foo bar;"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "find/find": {
+   "id": "find",
+   "argv": [
+    "find",
+    "GoldenCube"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gen/audio-providers": {
+   "id": "gen.audio-providers",
+   "argv": [
+    "gen",
+    "audio-providers"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gen/image-providers": {
+   "id": "gen.image-providers",
+   "argv": [
+    "gen",
+    "image-providers"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gen/image-status": {
+   "id": "gen.image-status",
+   "argv": [
+    "gen",
+    "image-status",
+    "ucli-golden-no-such-job"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "gen/import-providers": {
+   "id": "gen.import-providers",
+   "argv": [
+    "gen",
+    "import-providers"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gen/model-providers": {
+   "id": "gen.model-providers",
+   "argv": [
+    "gen",
+    "model-providers"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "get/get": {
+   "id": "get",
+   "argv": [
+    "get",
+    "G:/GoldenCube:Transform.position"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "gfx/bake-cancel": {
+   "id": "gfx.bake-cancel",
+   "argv": [
+    "gfx",
+    "bake-cancel"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/bake-clear": {
+   "id": "gfx.bake-clear",
+   "argv": [
+    "gfx",
+    "bake-clear"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/bake-create-light-probe-group": {
+   "id": "gfx.bake-create-light-probe-group",
+   "argv": [
+    "gfx",
+    "bake-create-light-probe-group",
+    "--name",
+    "GoldenProbes",
+    "--spacing",
+    "2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/bake-create-reflection-probe": {
+   "id": "gfx.bake-create-reflection-probe",
+   "argv": [
+    "gfx",
+    "bake-create-reflection-probe",
+    "--name",
+    "GoldenReflection",
+    "--resolution",
+    "16"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/bake-get-settings": {
+   "id": "gfx.bake-get-settings",
+   "argv": [
+    "gfx",
+    "bake-get-settings"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/bake-set-probe-positions": {
+   "id": "gfx.bake-set-probe-positions",
+   "argv": [
+    "gfx",
+    "bake-set-probe-positions",
+    "GoldenProbes2",
+    "positions=[[0,0,0],[1,0,0]]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/bake-set-settings": {
+   "id": "gfx.bake-set-settings",
+   "argv": [
+    "gfx",
+    "bake-set-settings",
+    "settings={\"lightmapResolution\":10}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/bake-status": {
+   "id": "gfx.bake-status",
+   "argv": [
+    "gfx",
+    "bake-status"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/pipeline-get-info": {
+   "id": "gfx.pipeline-get-info",
+   "argv": [
+    "gfx",
+    "pipeline-get-info"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/pipeline-get-settings": {
+   "id": "gfx.pipeline-get-settings",
+   "argv": [
+    "gfx",
+    "pipeline-get-settings"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "gfx/skybox-get": {
+   "id": "gfx.skybox-get",
+   "argv": [
+    "gfx",
+    "skybox-get"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/skybox-set-ambient": {
+   "id": "gfx.skybox-set-ambient",
+   "argv": [
+    "gfx",
+    "skybox-set-ambient",
+    "--mode",
+    "Flat",
+    "--intensity",
+    "1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/skybox-set-fog": {
+   "id": "gfx.skybox-set-fog",
+   "argv": [
+    "gfx",
+    "skybox-set-fog",
+    "--enabled",
+    "true",
+    "--mode",
+    "Linear",
+    "--start",
+    "1",
+    "--end",
+    "50"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/skybox-set-material": {
+   "id": "gfx.skybox-set-material",
+   "argv": [
+    "gfx",
+    "skybox-set-material",
+    "Assets/__ucli_golden/GoldenMat.mat"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/skybox-set-properties": {
+   "id": "gfx.skybox-set-properties",
+   "argv": [
+    "gfx",
+    "skybox-set-properties",
+    "properties={\"_Glossiness\":0.5}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/skybox-set-reflection": {
+   "id": "gfx.skybox-set-reflection",
+   "argv": [
+    "gfx",
+    "skybox-set-reflection",
+    "--intensity",
+    "1",
+    "--bounces",
+    "1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/skybox-set-sun": {
+   "id": "gfx.skybox-set-sun",
+   "argv": [
+    "gfx",
+    "skybox-set-sun",
+    "--target",
+    "GoldenLight"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/stats-get": {
+   "id": "gfx.stats-get",
+   "argv": [
+    "gfx",
+    "stats-get"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/stats-get-memory": {
+   "id": "gfx.stats-get-memory",
+   "argv": [
+    "gfx",
+    "stats-get-memory"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "gfx/stats-list-counters": {
+   "id": "gfx.stats-list-counters",
+   "argv": [
+    "gfx",
+    "stats-list-counters",
+    "--category",
+    "Render"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/components": {
+   "id": "go.components",
+   "argv": [
+    "go",
+    "components",
+    "{id:GoldenLight}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/create": {
+   "id": "go.create",
+   "argv": [
+    "go",
+    "create",
+    "GoldenNew",
+    "--primitive",
+    "Sphere",
+    "--position",
+    "[1,2,3]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/delete": {
+   "id": "go.delete",
+   "argv": [
+    "go",
+    "delete",
+    "GoldenVictim"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/duplicate": {
+   "id": "go.duplicate",
+   "argv": [
+    "go",
+    "duplicate",
+    "GoldenCube",
+    "--new-name",
+    "GoldenCopy"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/find": {
+   "id": "go.find",
+   "argv": [
+    "go",
+    "find",
+    "GoldenCube"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/find@component": {
+   "id": "go.find",
+   "argv": [
+    "go",
+    "find",
+    "Light",
+    "--by",
+    "by_component"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/find@none": {
+   "id": "go.find",
+   "argv": [
+    "go",
+    "find",
+    "UcliGoldenNothing"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/get": {
+   "id": "go.get",
+   "argv": [
+    "go",
+    "get",
+    "{id:GoldenCube}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/get@missing": {
+   "id": "go.get",
+   "argv": [
+    "go",
+    "get",
+    "999999999"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "go/modify": {
+   "id": "go.modify",
+   "argv": [
+    "go",
+    "modify",
+    "GoldenCube",
+    "--position",
+    "[0,1,0]",
+    "--scale",
+    "[2,2,2]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "go/modify@missing": {
+   "id": "go.modify",
+   "argv": [
+    "go",
+    "modify",
+    "UcliGoldenNothing",
+    "--position",
+    "[0,1,0]"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "here/here": {
+   "id": "here",
+   "argv": [
+    "here"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "invoke/invoke": {
+   "id": "invoke",
+   "argv": [
+    "invoke",
+    "G:/GoldenCube:Transform.GetSiblingIndex()"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "layer/add": {
+   "id": "layer.add",
+   "argv": [
+    "layer",
+    "add",
+    "UcliGoldenLayer"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "layer/list": {
+   "id": "layer.list",
+   "argv": [
+    "layer",
+    "list"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "layer/remove": {
+   "id": "layer.remove",
+   "argv": [
+    "layer",
+    "remove",
+    "UcliGoldenLayer"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "mat/assign-material-to-renderer": {
+   "id": "mat.assign-material-to-renderer",
+   "argv": [
+    "mat",
+    "assign-material-to-renderer",
+    "GoldenCube",
+    "Assets/__ucli_golden/GoldenMat.mat"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "mat/color": {
+   "id": "mat.color",
+   "argv": [
+    "mat",
+    "color",
+    "Assets/__ucli_golden/GoldenMat.mat",
+    "--property",
+    "_Color",
+    "color=[0,0,1,1]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "mat/create": {
+   "id": "mat.create",
+   "argv": [
+    "mat",
+    "create",
+    "Assets/__ucli_golden/GoldenMat2.mat",
+    "--shader",
+    "Standard"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "mat/get-material-info": {
+   "id": "mat.get-material-info",
+   "argv": [
+    "mat",
+    "get-material-info",
+    "Assets/__ucli_golden/GoldenMat.mat"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "mat/set-material-color": {
+   "id": "mat.set-material-color",
+   "argv": [
+    "mat",
+    "set-material-color",
+    "Assets/__ucli_golden/GoldenMat.mat",
+    "--property",
+    "_Color",
+    "color=[0,1,0,1]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "mat/set-material-shader-property": {
+   "id": "mat.set-material-shader-property",
+   "argv": [
+    "mat",
+    "set-material-shader-property",
+    "Assets/__ucli_golden/GoldenMat.mat",
+    "_Glossiness",
+    "value=0.25"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "mat/set-renderer-color": {
+   "id": "mat.set-renderer-color",
+   "argv": [
+    "mat",
+    "set-renderer-color",
+    "GoldenCube",
+    "color=[1,1,0,1]",
+    "--mode",
+    "property_block"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "menu/list": {
+   "id": "menu.list",
+   "argv": [
+    "menu",
+    "list",
+    "--search",
+    "Edit/Select"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "menu/run": {
+   "id": "menu.run",
+   "argv": [
+    "menu",
+    "run",
+    "Edit/Select All"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "missing/missing": {
+   "id": "missing",
+   "argv": [
+    "missing",
+    "--scene"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/add-joint": {
+   "id": "phys.add-joint",
+   "argv": [
+    "phys",
+    "add-joint",
+    "GoldenBody",
+    "fixed"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/apply-force": {
+   "id": "phys.apply-force",
+   "argv": [
+    "phys",
+    "apply-force",
+    "GoldenBody",
+    "force=[0,1,0]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/assign-physics-material": {
+   "id": "phys.assign-physics-material",
+   "argv": [
+    "phys",
+    "assign-physics-material",
+    "GoldenBody",
+    "Assets/__ucli_golden/GoldenPhysMat.physicMaterial"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/configure-joint": {
+   "id": "phys.configure-joint",
+   "argv": [
+    "phys",
+    "configure-joint",
+    "GoldenBody",
+    "--joint-type",
+    "fixed",
+    "properties={\"breakForce\":100}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/configure-physics-material": {
+   "id": "phys.configure-physics-material",
+   "argv": [
+    "phys",
+    "configure-physics-material",
+    "Assets/__ucli_golden/GoldenPhysMat.physicMaterial",
+    "properties={\"bounciness\":0.5}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/configure-rigidbody": {
+   "id": "phys.configure-rigidbody",
+   "argv": [
+    "phys",
+    "configure-rigidbody",
+    "GoldenBody",
+    "--set",
+    "mass=2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/create-physics-material": {
+   "id": "phys.create-physics-material",
+   "argv": [
+    "phys",
+    "create-physics-material",
+    "GoldenPhysMat",
+    "--path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "phys/get-collision-matrix": {
+   "id": "phys.get-collision-matrix",
+   "argv": [
+    "phys",
+    "get-collision-matrix"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/get-rigidbody": {
+   "id": "phys.get-rigidbody",
+   "argv": [
+    "phys",
+    "get-rigidbody",
+    "GoldenBody"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/get-settings": {
+   "id": "phys.get-settings",
+   "argv": [
+    "phys",
+    "get-settings"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/linecast": {
+   "id": "phys.linecast",
+   "argv": [
+    "phys",
+    "linecast",
+    "start=[0,10,0]",
+    "end=[0,-10,0]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/overlap": {
+   "id": "phys.overlap",
+   "argv": [
+    "phys",
+    "overlap",
+    "--shape",
+    "sphere",
+    "position=[0,0,0]",
+    "size=1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/raycast": {
+   "id": "phys.raycast",
+   "argv": [
+    "phys",
+    "raycast",
+    "origin=[0,10,0]",
+    "direction=[0,-1,0]",
+    "--max-distance",
+    "100"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/raycast-all": {
+   "id": "phys.raycast-all",
+   "argv": [
+    "phys",
+    "raycast-all",
+    "origin=[0,10,0]",
+    "direction=[0,-1,0]",
+    "--max-distance",
+    "100"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/remove-joint": {
+   "id": "phys.remove-joint",
+   "argv": [
+    "phys",
+    "remove-joint",
+    "GoldenBody",
+    "--joint-type",
+    "fixed"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "phys/shapecast": {
+   "id": "phys.shapecast",
+   "argv": [
+    "phys",
+    "shapecast",
+    "--shape",
+    "sphere",
+    "origin=[0,10,0]",
+    "direction=[0,-1,0]",
+    "size=0.5",
+    "--max-distance",
+    "100"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/simulate-step": {
+   "id": "phys.simulate-step",
+   "argv": [
+    "phys",
+    "simulate-step",
+    "--steps",
+    "1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "phys/validate": {
+   "id": "phys.validate",
+   "argv": [
+    "phys",
+    "validate",
+    "--target",
+    "GoldenBody"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "pkg/get-package-info": {
+   "id": "pkg.get-package-info",
+   "argv": [
+    "pkg",
+    "get-package-info",
+    "com.unity.ugui"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "pkg/list-packages": {
+   "id": "pkg.list-packages",
+   "argv": [
+    "pkg",
+    "list-packages"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "pkg/list-registries": {
+   "id": "pkg.list-registries",
+   "argv": [
+    "pkg",
+    "list-registries"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "pkg/search-packages": {
+   "id": "pkg.search-packages",
+   "argv": [
+    "pkg",
+    "search-packages",
+    "com.unity.probuilder"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "pkg/status": {
+   "id": "pkg.status",
+   "argv": [
+    "pkg",
+    "status",
+    "--job-id",
+    "ucli-golden-no-such-job"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "prefab/apply": {
+   "id": "prefab.apply",
+   "argv": [
+    "prefab",
+    "apply",
+    "GoldenPrefabSource"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/close": {
+   "id": "prefab.close",
+   "argv": [
+    "prefab",
+    "close",
+    "--save"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/create": {
+   "id": "prefab.create",
+   "argv": [
+    "prefab",
+    "create",
+    "GoldenParent",
+    "Assets/__ucli_golden/GoldenParent.prefab",
+    "--unlink"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/hierarchy": {
+   "id": "prefab.hierarchy",
+   "argv": [
+    "prefab",
+    "hierarchy",
+    "Assets/__ucli_golden/GoldenPrefab.prefab"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/info": {
+   "id": "prefab.info",
+   "argv": [
+    "prefab",
+    "info",
+    "Assets/__ucli_golden/GoldenPrefab.prefab"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/open": {
+   "id": "prefab.open",
+   "argv": [
+    "prefab",
+    "open",
+    "Assets/__ucli_golden/GoldenPrefab.prefab"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/overrides": {
+   "id": "prefab.overrides",
+   "argv": [
+    "prefab",
+    "overrides",
+    "GoldenPrefabSource"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/revert": {
+   "id": "prefab.revert",
+   "argv": [
+    "prefab",
+    "revert",
+    "GoldenPrefabSource"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/save": {
+   "id": "prefab.save",
+   "argv": [
+    "prefab",
+    "save"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/stage": {
+   "id": "prefab.stage",
+   "argv": [
+    "prefab",
+    "stage"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prefab/stage@open": {
+   "id": "prefab.stage",
+   "argv": [
+    "prefab",
+    "stage"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/frame-debugger-disable": {
+   "id": "prof.frame-debugger-disable",
+   "argv": [
+    "prof",
+    "frame-debugger-disable"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/frame-debugger-enable": {
+   "id": "prof.frame-debugger-enable",
+   "argv": [
+    "prof",
+    "frame-debugger-enable"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/frame-debugger-get-events": {
+   "id": "prof.frame-debugger-get-events",
+   "argv": [
+    "prof",
+    "frame-debugger-get-events",
+    "--page-size",
+    "3"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/get-counters": {
+   "id": "prof.get-counters",
+   "argv": [
+    "prof",
+    "get-counters",
+    "Render"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/get-frame-timing": {
+   "id": "prof.get-frame-timing",
+   "argv": [
+    "prof",
+    "get-frame-timing"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/get-object-memory": {
+   "id": "prof.get-object-memory",
+   "argv": [
+    "prof",
+    "get-object-memory",
+    "GoldenCube"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/memory-list-snapshots": {
+   "id": "prof.memory-list-snapshots",
+   "argv": [
+    "prof",
+    "memory-list-snapshots",
+    "--search-path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/profiler-set-areas": {
+   "id": "prof.profiler-set-areas",
+   "argv": [
+    "prof",
+    "profiler-set-areas",
+    "areas={\"CPU\":true}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/profiler-start": {
+   "id": "prof.profiler-start",
+   "argv": [
+    "prof",
+    "profiler-start"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/profiler-status": {
+   "id": "prof.profiler-status",
+   "argv": [
+    "prof",
+    "profiler-status"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "prof/profiler-stop": {
+   "id": "prof.profiler-stop",
+   "argv": [
+    "prof",
+    "profiler-stop"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "reflect/get-member": {
+   "id": "reflect.get-member",
+   "argv": [
+    "reflect",
+    "get-member",
+    "UnityEngine.Transform",
+    "position"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "reflect/get-type": {
+   "id": "reflect.get-type",
+   "argv": [
+    "reflect",
+    "get-type",
+    "UnityEngine.Transform"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "reflect/search": {
+   "id": "reflect.search",
+   "argv": [
+    "reflect",
+    "search",
+    "Rigidbody",
+    "--scope",
+    "unity"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "refresh/refresh": {
+   "id": "refresh",
+   "argv": [
+    "refresh"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/active": {
+   "id": "scene.active",
+   "argv": [
+    "scene",
+    "active"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/build": {
+   "id": "scene.build",
+   "argv": [
+    "scene",
+    "build"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/create": {
+   "id": "scene.create",
+   "argv": [
+    "scene",
+    "create",
+    "GoldenScene2",
+    "--path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/list": {
+   "id": "scene.list",
+   "argv": [
+    "scene",
+    "list"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/load": {
+   "id": "scene.load",
+   "argv": [
+    "scene",
+    "load",
+    "Assets/__ucli_golden/GoldenScene.unity"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/load@missing": {
+   "id": "scene.load",
+   "argv": [
+    "scene",
+    "load",
+    "Assets/__ucli_golden/NoSuchScene.unity"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "scene/save": {
+   "id": "scene.save",
+   "argv": [
+    "scene",
+    "save"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/tree": {
+   "id": "scene.tree",
+   "argv": [
+    "scene",
+    "tree"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "scene/tree@root": {
+   "id": "scene.tree",
+   "argv": [
+    "scene",
+    "tree",
+    "--root",
+    "GoldenParent",
+    "--depth",
+    "2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "set/set": {
+   "id": "set",
+   "argv": [
+    "set",
+    "G:/GoldenParent:Transform.localScale",
+    "(1,1,1)"
+   ],
+   "exit": 1,
+   "json_exit": 1
+  },
+  "shader/create": {
+   "id": "shader.create",
+   "argv": [
+    "shader",
+    "create",
+    "GoldenShader2",
+    "--path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "shader/delete": {
+   "id": "shader.delete",
+   "argv": [
+    "shader",
+    "delete",
+    "GoldenShader3",
+    "--path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "shader/read": {
+   "id": "shader.read",
+   "argv": [
+    "shader",
+    "read",
+    "GoldenShader",
+    "--path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "shader/update": {
+   "id": "shader.update",
+   "argv": [
+    "shader",
+    "update",
+    "GoldenShader",
+    "--path",
+    "Assets/__ucli_golden",
+    "contents=Shader \"Custom/GoldenShader\" { SubShader { Pass { } } }"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "so/create": {
+   "id": "so.create",
+   "argv": [
+    "so",
+    "create",
+    "UnityEngine.UIElements.PanelSettings",
+    "Assets/__ucli_golden",
+    "GoldenPanel"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "so/modify": {
+   "id": "so.modify",
+   "argv": [
+    "so",
+    "modify",
+    "{\"path\":\"Assets/__ucli_golden/GoldenPanel2.asset\"}",
+    "patches=[{\"propertyPath\":\"m_SortingOrder\",\"value\":3}]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "status/status": {
+   "id": "status",
+   "argv": [
+    "status"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tag/add": {
+   "id": "tag.add",
+   "argv": [
+    "tag",
+    "add",
+    "UcliGoldenTag"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tag/list": {
+   "id": "tag.list",
+   "argv": [
+    "tag",
+    "list"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tag/remove": {
+   "id": "tag.remove",
+   "argv": [
+    "tag",
+    "remove",
+    "UcliGoldenTag"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "test/list": {
+   "id": "test.list",
+   "argv": [
+    "test",
+    "list",
+    "--mode",
+    "EditMode",
+    "--page-size",
+    "5"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "test/run": {
+   "id": "test.run",
+   "argv": [
+    "test",
+    "run",
+    "--mode",
+    "EditMode",
+    "--filter",
+    "UcliGolden.NoSuchTest"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/apply-gradient": {
+   "id": "tex.apply-gradient",
+   "argv": [
+    "tex",
+    "apply-gradient",
+    "Assets/__ucli_golden/GoldenTex.png",
+    "--width",
+    "8",
+    "--height",
+    "8"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/apply-noise": {
+   "id": "tex.apply-noise",
+   "argv": [
+    "tex",
+    "apply-noise",
+    "Assets/__ucli_golden/GoldenTex.png",
+    "--width",
+    "8",
+    "--height",
+    "8"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/apply-pattern": {
+   "id": "tex.apply-pattern",
+   "argv": [
+    "tex",
+    "apply-pattern",
+    "Assets/__ucli_golden/GoldenTex.png",
+    "--width",
+    "8",
+    "--height",
+    "8",
+    "--pattern",
+    "checkerboard"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/create": {
+   "id": "tex.create",
+   "argv": [
+    "tex",
+    "create",
+    "Assets/__ucli_golden/GoldenTex2.png",
+    "--width",
+    "4",
+    "--height",
+    "4",
+    "--fill-color",
+    "[1,0,0,1]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/create-sprite": {
+   "id": "tex.create-sprite",
+   "argv": [
+    "tex",
+    "create-sprite",
+    "Assets/__ucli_golden/GoldenSprite.png",
+    "--width",
+    "4",
+    "--height",
+    "4"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/delete": {
+   "id": "tex.delete",
+   "argv": [
+    "tex",
+    "delete",
+    "Assets/__ucli_golden/GoldenTex3.png"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/modify": {
+   "id": "tex.modify",
+   "argv": [
+    "tex",
+    "modify",
+    "Assets/__ucli_golden/GoldenTex.png",
+    "setPixels={\"x\":0,\"y\":0,\"width\":2,\"height\":2,\"color\":[0,0,1,1]}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "tex/set-import-settings": {
+   "id": "tex.set-import-settings",
+   "argv": [
+    "tex",
+    "set-import-settings",
+    "Assets/__ucli_golden/GoldenTex.png",
+    "--as-sprite"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/attach-ui-document": {
+   "id": "uitk.attach-ui-document",
+   "argv": [
+    "uitk",
+    "attach-ui-document",
+    "GoldenUiDoc",
+    "Assets/__ucli_golden/GoldenUi.uxml",
+    "--panel-settings",
+    "Assets/__ucli_golden/GoldenPanelSettings.asset"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/create": {
+   "id": "uitk.create",
+   "argv": [
+    "uitk",
+    "create",
+    "Assets/__ucli_golden/GoldenStyle.uss",
+    "contents=.golden { color: red; }"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "uitk/create-panel-settings": {
+   "id": "uitk.create-panel-settings",
+   "argv": [
+    "uitk",
+    "create-panel-settings",
+    "Assets/__ucli_golden/GoldenPanelSettings.asset"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "uitk/delete": {
+   "id": "uitk.delete",
+   "argv": [
+    "uitk",
+    "delete",
+    "Assets/__ucli_golden/GoldenStyle.uss"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "uitk/detach-ui-document": {
+   "id": "uitk.detach-ui-document",
+   "argv": [
+    "uitk",
+    "detach-ui-document",
+    "GoldenUiDoc"
+   ],
+   "exit": 0,
+   "json_exit": 1
+  },
+  "uitk/get-visual-tree": {
+   "id": "uitk.get-visual-tree",
+   "argv": [
+    "uitk",
+    "get-visual-tree",
+    "GoldenUiDoc",
+    "--max-depth",
+    "3"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/link-stylesheet": {
+   "id": "uitk.link-stylesheet",
+   "argv": [
+    "uitk",
+    "link-stylesheet",
+    "Assets/__ucli_golden/GoldenUi.uxml",
+    "Assets/__ucli_golden/GoldenStyle.uss"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/list": {
+   "id": "uitk.list",
+   "argv": [
+    "uitk",
+    "list",
+    "--path",
+    "Assets/__ucli_golden"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/modify-visual-element": {
+   "id": "uitk.modify-visual-element",
+   "argv": [
+    "uitk",
+    "modify-visual-element",
+    "GoldenUiDoc",
+    "--element-name",
+    "title",
+    "--text",
+    "Changed"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/read": {
+   "id": "uitk.read",
+   "argv": [
+    "uitk",
+    "read",
+    "Assets/__ucli_golden/GoldenUi.uxml"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/update": {
+   "id": "uitk.update",
+   "argv": [
+    "uitk",
+    "update",
+    "Assets/__ucli_golden/GoldenUi.uxml",
+    "contents=<ui:UXML xmlns:ui=\"UnityEngine.UIElements\"><ui:Label name=\"title\" text=\"Golden\" /><ui:Button name=\"go\" text=\"Go\" /></ui:UXML>"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "uitk/update-panel-settings": {
+   "id": "uitk.update-panel-settings",
+   "argv": [
+    "uitk",
+    "update-panel-settings",
+    "Assets/__ucli_golden/GoldenPanelSettings.asset",
+    "settings={\"sortingOrder\":2}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-add-position": {
+   "id": "vfx.line-add-position",
+   "argv": [
+    "vfx",
+    "line-add-position",
+    "GoldenLine",
+    "position=[3,1,0]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-clear": {
+   "id": "vfx.line-clear",
+   "argv": [
+    "vfx",
+    "line-clear",
+    "GoldenLine"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-create-arc": {
+   "id": "vfx.line-create-arc",
+   "argv": [
+    "vfx",
+    "line-create-arc",
+    "target=GoldenLine2",
+    "center=[0,0,0]",
+    "radius=2",
+    "startAngle=0",
+    "endAngle=90",
+    "segments=4"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-create-bezier": {
+   "id": "vfx.line-create-bezier",
+   "argv": [
+    "vfx",
+    "line-create-bezier",
+    "target=GoldenLine2",
+    "start=[0,0,0]",
+    "end=[4,0,0]",
+    "controlPoint1=[1,2,0]",
+    "controlPoint2=[3,2,0]",
+    "segments=4"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-create-circle": {
+   "id": "vfx.line-create-circle",
+   "argv": [
+    "vfx",
+    "line-create-circle",
+    "target=GoldenLine2",
+    "center=[0,0,0]",
+    "radius=2",
+    "segments=8"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-create-line": {
+   "id": "vfx.line-create-line",
+   "argv": [
+    "vfx",
+    "line-create-line",
+    "target=GoldenLine2",
+    "start=[0,0,0]",
+    "end=[5,0,0]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-get-info": {
+   "id": "vfx.line-get-info",
+   "argv": [
+    "vfx",
+    "line-get-info",
+    "GoldenLine"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-set-color": {
+   "id": "vfx.line-set-color",
+   "argv": [
+    "vfx",
+    "line-set-color",
+    "GoldenLine",
+    "startColor=[1,0,0,1]",
+    "endColor=[0,0,1,1]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-set-material": {
+   "id": "vfx.line-set-material",
+   "argv": [
+    "vfx",
+    "line-set-material",
+    "GoldenLine",
+    "--material",
+    "Assets/__ucli_golden/GoldenMat.mat"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-set-position": {
+   "id": "vfx.line-set-position",
+   "argv": [
+    "vfx",
+    "line-set-position",
+    "GoldenLine",
+    "--index",
+    "0",
+    "position=[0,0,1]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-set-positions": {
+   "id": "vfx.line-set-positions",
+   "argv": [
+    "vfx",
+    "line-set-positions",
+    "GoldenLine",
+    "positions=[[0,0,0],[1,1,0],[2,0,0]]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-set-properties": {
+   "id": "vfx.line-set-properties",
+   "argv": [
+    "vfx",
+    "line-set-properties",
+    "GoldenLine",
+    "loop=true",
+    "useWorldSpace=false"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/line-set-width": {
+   "id": "vfx.line-set-width",
+   "argv": [
+    "vfx",
+    "line-set-width",
+    "GoldenLine",
+    "startWidth=0.2",
+    "endWidth=0.1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-add-burst": {
+   "id": "vfx.particle-add-burst",
+   "argv": [
+    "vfx",
+    "particle-add-burst",
+    "GoldenParticles",
+    "--time",
+    "0",
+    "--count",
+    "10"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-clear": {
+   "id": "vfx.particle-clear",
+   "argv": [
+    "vfx",
+    "particle-clear",
+    "GoldenParticles"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-clear-bursts": {
+   "id": "vfx.particle-clear-bursts",
+   "argv": [
+    "vfx",
+    "particle-clear-bursts",
+    "GoldenParticles"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-create": {
+   "id": "vfx.particle-create",
+   "argv": [
+    "vfx",
+    "particle-create",
+    "--target",
+    "GoldenParticles2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-enable-module": {
+   "id": "vfx.particle-enable-module",
+   "argv": [
+    "vfx",
+    "particle-enable-module",
+    "GoldenParticles",
+    "noise",
+    "--enabled",
+    "true"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-get-info": {
+   "id": "vfx.particle-get-info",
+   "argv": [
+    "vfx",
+    "particle-get-info",
+    "GoldenParticles"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-pause": {
+   "id": "vfx.particle-pause",
+   "argv": [
+    "vfx",
+    "particle-pause",
+    "GoldenParticles"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-play": {
+   "id": "vfx.particle-play",
+   "argv": [
+    "vfx",
+    "particle-play",
+    "GoldenParticles"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-restart": {
+   "id": "vfx.particle-restart",
+   "argv": [
+    "vfx",
+    "particle-restart",
+    "GoldenParticles"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-color-over-lifetime": {
+   "id": "vfx.particle-set-color-over-lifetime",
+   "argv": [
+    "vfx",
+    "particle-set-color-over-lifetime",
+    "GoldenParticles",
+    "gradient={\"colorKeys\":[{\"color\":[1,0,0,1],\"time\":0},{\"color\":[0,0,1,1],\"time\":1}]}"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-emission": {
+   "id": "vfx.particle-set-emission",
+   "argv": [
+    "vfx",
+    "particle-set-emission",
+    "GoldenParticles",
+    "rateOverTime=5"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-main": {
+   "id": "vfx.particle-set-main",
+   "argv": [
+    "vfx",
+    "particle-set-main",
+    "GoldenParticles",
+    "duration=2",
+    "looping=false"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-noise": {
+   "id": "vfx.particle-set-noise",
+   "argv": [
+    "vfx",
+    "particle-set-noise",
+    "GoldenParticles",
+    "strength=0.5"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-renderer": {
+   "id": "vfx.particle-set-renderer",
+   "argv": [
+    "vfx",
+    "particle-set-renderer",
+    "GoldenParticles",
+    "renderMode=Billboard"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-shape": {
+   "id": "vfx.particle-set-shape",
+   "argv": [
+    "vfx",
+    "particle-set-shape",
+    "GoldenParticles",
+    "shapeType=Sphere",
+    "radius=2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-size-over-lifetime": {
+   "id": "vfx.particle-set-size-over-lifetime",
+   "argv": [
+    "vfx",
+    "particle-set-size-over-lifetime",
+    "GoldenParticles",
+    "size=0.5"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-set-velocity-over-lifetime": {
+   "id": "vfx.particle-set-velocity-over-lifetime",
+   "argv": [
+    "vfx",
+    "particle-set-velocity-over-lifetime",
+    "GoldenParticles",
+    "y=1"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/particle-stop": {
+   "id": "vfx.particle-stop",
+   "argv": [
+    "vfx",
+    "particle-stop",
+    "GoldenParticles"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-clear": {
+   "id": "vfx.trail-clear",
+   "argv": [
+    "vfx",
+    "trail-clear",
+    "GoldenTrail"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-emit": {
+   "id": "vfx.trail-emit",
+   "argv": [
+    "vfx",
+    "trail-emit",
+    "GoldenTrail",
+    "position=[0,1,0]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-get-info": {
+   "id": "vfx.trail-get-info",
+   "argv": [
+    "vfx",
+    "trail-get-info",
+    "GoldenTrail"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-set-color": {
+   "id": "vfx.trail-set-color",
+   "argv": [
+    "vfx",
+    "trail-set-color",
+    "GoldenTrail",
+    "startColor=[1,1,1,1]",
+    "endColor=[1,1,1,0]"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-set-material": {
+   "id": "vfx.trail-set-material",
+   "argv": [
+    "vfx",
+    "trail-set-material",
+    "GoldenTrail",
+    "--material",
+    "Assets/__ucli_golden/GoldenMat.mat"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-set-properties": {
+   "id": "vfx.trail-set-properties",
+   "argv": [
+    "vfx",
+    "trail-set-properties",
+    "GoldenTrail",
+    "minVertexDistance=0.2",
+    "autodestruct=false"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-set-time": {
+   "id": "vfx.trail-set-time",
+   "argv": [
+    "vfx",
+    "trail-set-time",
+    "GoldenTrail",
+    "2"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  },
+  "vfx/trail-set-width": {
+   "id": "vfx.trail-set-width",
+   "argv": [
+    "vfx",
+    "trail-set-width",
+    "GoldenTrail",
+    "startWidth=0.3",
+    "endWidth=0"
+   ],
+   "exit": 0,
+   "json_exit": 0
+  }
+ }
+}

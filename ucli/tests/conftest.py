@@ -8,17 +8,9 @@ from ucli import project
 
 
 @pytest.fixture(autouse=True)
-def status_dir(tmp_path, monkeypatch):
-    """Isolated stand-in for ~/.unity-mcp, picked up through UNITY_MCP_STATUS_DIR. Autouse: no test writes to the real one."""
-    directory = tmp_path / "unity-mcp"
-    directory.mkdir()
-    monkeypatch.setenv("UNITY_MCP_STATUS_DIR", str(directory))
-    return directory
-
-
-@pytest.fixture(autouse=True)
 def state_home(tmp_path, monkeypatch):
-    """Isolated ~/.ucli (UCLI_HOME). Autouse: no test writes to the real one."""
+    """Isolated ~/.ucli (UCLI_HOME): the bridge's discovery file, the agent's port file, cursors, snaps.
+    Autouse: no test reads or writes the real one."""
     home = tmp_path / "ucli-state"
     monkeypatch.setenv("UCLI_HOME", str(home))
     return home
@@ -26,9 +18,13 @@ def state_home(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def fast_polling(monkeypatch):
-    """Reload polling runs at 10 ms instead of 250 ms in unit tests."""
+    """Reload polling runs at 10 ms instead of 250 ms, and "not running" is decided after 0.3 s instead of 5 s.
+    The fake bridge has no timeout of its own (the real one answers "timed out" at `timeout_ms`), so the client's
+    socket waits exactly `--timeout`, without the margin that lets the real bridge's error arrive first."""
     import ucli.bridge
     monkeypatch.setattr(ucli.bridge, "POLL_INTERVAL", 0.01)
+    monkeypatch.setattr(ucli.bridge, "REPLY_MARGIN_SECONDS", 0.0)
+    monkeypatch.setattr(ucli.bridge, "NOT_RUNNING_GRACE", 0.3)
 
 
 @pytest.fixture(autouse=True)
@@ -58,8 +54,8 @@ def temp_home(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def fake_project(tmp_path, status_dir, state_home, monkeypatch):
-    """A Unity-project-shaped temp folder plus a FakeBridge registered under its project hash.
+def fake_project(tmp_path, state_home, monkeypatch):
+    """A Unity-project-shaped temp folder plus a FakeBridge announced under its project hash.
 
     cwd is moved inside the project so `ucli` finds it the way it would in real use.
     """
@@ -70,7 +66,7 @@ def fake_project(tmp_path, status_dir, state_home, monkeypatch):
     for name in ("UCLI_PROJECT", "UCLI_TARGET"):
         monkeypatch.delenv(name, raising=False)
     project_hash = project.project_hash(project.data_path(root))
-    with FakeBridge(status_dir=status_dir, project_hash=project_hash) as bridge:
+    with FakeBridge(discovery_dir=state_home, project_hash=project_hash) as bridge:
         yield FakeProject(root=root, bridge=bridge, hash=project_hash)
 
 

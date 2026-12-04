@@ -1,0 +1,8 @@
+path: Assets/__ucli_golden/GoldenPreset.anim
+name: GoldenPreset
+preset: bounce
+duration: 1
+amplitude: 1
+isLooping: true
+offset: (0,0,0)
+curveCount: 1

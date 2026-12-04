@@ -1,3 +1,5 @@
+#if UCLI_MCP_FOR_UNITY
+// MCP for Unity is optional: this adapter compiles only while the package is installed (asmdef versionDefines).
 using MCPForUnity.Editor.Helpers;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -56,3 +58,4 @@ namespace Ucli.Tests
         }
     }
 }
+#endif

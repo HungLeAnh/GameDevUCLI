@@ -1,0 +1,1 @@
+GameObject 'GoldenAnimated' has an Animator component. The clip 'GoldenClip' is available at 'Assets/__ucli_golden/GoldenClip.anim'. Assign it to an Animator Controller state via the Animator window or create an AnimatorOverrideController.

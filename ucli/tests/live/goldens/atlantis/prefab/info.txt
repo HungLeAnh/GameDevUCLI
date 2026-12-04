@@ -1,0 +1,11 @@
+assetPath: Assets/__ucli_golden/GoldenPrefab.prefab
+guid: 0587dfbdbea7c5f42a76bbb6db8b23f2
+prefabType: Regular
+rootObjectName: GoldenPrefab
+rootComponentTypes:
+  - UnityEngine.Transform
+  - UnityEngine.MeshFilter
+  - UnityEngine.SphereCollider
+  - UnityEngine.MeshRenderer
+childCount: 0
+isVariant: false

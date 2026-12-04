@@ -1,0 +1,5 @@
+path: Assets/__ucli_golden/GoldenClip2.anim
+name: GoldenClip2
+length: 2
+frameRate: 60
+isLooping: true

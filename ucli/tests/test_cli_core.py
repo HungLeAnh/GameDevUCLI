@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from tests.fakes import FakeBridge
 from ucli import cli, registry
 from ucli.registry import Arg, Spec
 
@@ -26,7 +27,7 @@ def sent_commands(bridge) -> list[tuple[str, dict]]:
 # ---- status -------------------------------------------------------------------------------
 
 def test_status_prints_one_line_with_version_port_play_and_compiling(fake_project, capsys):
-    fake_project.bridge.respond("get_editor_state", EDITOR_STATE)
+    fake_project.bridge.respond("status", EDITOR_STATE)
     code, out = run(capsys, "status")
     assert code == 0
     assert out == f"ready 2022.3.62f3 port={fake_project.bridge.port} play=yes compiling=no\n"
@@ -36,12 +37,12 @@ def test_status_reports_busy_while_compiling(fake_project, capsys):
     state = json.loads(json.dumps(EDITOR_STATE))
     state["compilation"]["is_compiling"] = True
     state["editor"]["play_mode"]["is_playing"] = False
-    fake_project.bridge.respond("get_editor_state", state)
+    fake_project.bridge.respond("status", state)
     code, out = run(capsys, "status")
     assert out == f"busy 2022.3.62f3 port={fake_project.bridge.port} play=no compiling=yes\n"
 
 
-def test_status_outside_a_project_exits_3_with_use_project_hint(tmp_path, status_dir, monkeypatch, capsys):
+def test_status_outside_a_project_exits_3_with_use_project_hint(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("UCLI_PROJECT", raising=False)
     code, out = run(capsys, "status")
@@ -50,18 +51,46 @@ def test_status_outside_a_project_exits_3_with_use_project_hint(tmp_path, status
 
 
 def test_project_flag_selects_the_project_from_anywhere(fake_project, tmp_path, monkeypatch, capsys):
-    fake_project.bridge.respond("get_editor_state", EDITOR_STATE)
+    fake_project.bridge.respond("status", EDITOR_STATE)
     monkeypatch.chdir(tmp_path)
     code, out = run(capsys, "--project", str(fake_project.root), "status")
     assert code == 0 and out.startswith("ready ")
 
 
-def test_no_editor_running_exits_3(fake_project, status_dir, capsys):
-    (status_dir / f"unity-mcp-status-{fake_project.hash}.json").unlink()
+def test_status_sends_the_status_wire_type_with_the_session_token(fake_project, capsys):
+    fake_project.bridge.respond("status", EDITOR_STATE)
+    run(capsys, "status")
+    envelope, = fake_project.bridge.envelopes
+    assert (envelope["type"], envelope["params"], envelope["token"]) == ("status", {}, fake_project.bridge.token)
+
+
+def test_status_with_the_editor_closed_says_not_running_and_exits_3(fake_project, capsys):
+    fake_project.bridge.quit()
+    code, out = run(capsys, "status")
+    assert (code, out) == (3, "error: Unity Editor not running for this project\n")
+
+
+def test_status_after_an_editor_crash_says_not_running_and_removes_the_stale_discovery_file(fake_project, capsys):
+    fake_project.bridge.crash()
+    code, out = run(capsys, "status")
+    assert (code, out) == (3, "error: Unity Editor not running for this project\n")
+    assert not fake_project.bridge.discovery_file.exists()
+
+
+def test_status_with_the_bridge_turned_off_says_disabled(fake_project, capsys):
+    fake_project.bridge.disable()
     code, out = run(capsys, "status")
     assert code == 3
-    assert out.startswith("error: ")
-    assert out.count("\n") <= 6
+    assert out.startswith("error: the ucli bridge is turned off in this Editor")
+
+
+def test_status_port_flag_overrides_discovery(fake_project, capsys):
+    with FakeBridge() as other:
+        other.token = fake_project.bridge.token  # the same Editor session, reached on another port
+        other.respond("status", EDITOR_STATE)
+        code, out = run(capsys, "--port", str(other.port), "status")
+    assert (code, out) == (0, f"ready 2022.3.62f3 port={other.port} play=yes compiling=no\n")
+    assert fake_project.bridge.requests == []
 
 
 # ---- call ---------------------------------------------------------------------------------
@@ -209,7 +238,7 @@ def test_batch_runs_a_local_line_between_two_bridge_runs_in_order(fake_project, 
     bridge = fake_project.bridge
     bridge.respond("a", {"v": 1})
     bridge.respond("b", {"v": 2})
-    bridge.respond("get_editor_state", EDITOR_STATE)
+    bridge.respond("status", EDITOR_STATE)
     feed_stdin(monkeypatch, "call a\nstatus\ncall b\n")
     code, out = run(capsys, "batch")
     lines = out.splitlines()

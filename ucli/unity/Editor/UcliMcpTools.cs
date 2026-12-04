@@ -1,3 +1,5 @@
+#if UCLI_MCP_FOR_UNITY
+// MCP for Unity is optional: this adapter compiles only while the package is installed (asmdef versionDefines).
 using MCPForUnity.Editor.Helpers;
 using MCPForUnity.Editor.Tools;
 using Newtonsoft.Json.Linq;
@@ -82,3 +84,4 @@ namespace Ucli.Editor
         public static bool IsToolEnabled(string toolName) => EditorPrefs.GetBool(ToolEnabledPrefix + toolName, false);
     }
 }
+#endif

@@ -1,0 +1,275 @@
+layers:
+  - index=0 name=Default
+  - index=1 name=TransparentFX
+  - index=2 name=Ignore Raycast
+  - index=4 name=Water
+  - index=5 name=UI
+  - index=8 name=Enemy
+  - index=9 name=Player
+  - index=10 name=BulletOfEnemy
+  - index=11 name=BulletOfPlayer
+  - index=12 name=SilentGas
+  - index=13 name=Pet
+  - index=14 name=Skill
+  - index=15 name=WallCheckShotMiss
+  - index=16 name=PoisonGas
+  - index=17 name=WallCheckProtectPlayerFromEnemies
+  - index=18 name=BulletproofShield
+  - index=19 name=Obstacle
+  - index=20 name=Hostage
+  - index=21 name=IgnoreBullet
+  - index=22 name=Gold
+  - index=23 name=IgnoreObstacle
+matrix:
+  Default:
+    Default: true
+  TransparentFX:
+    Default: true
+    TransparentFX: true
+  Ignore Raycast:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+  Water:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+  UI:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+  Enemy:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+  Player:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+  BulletOfEnemy:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+  BulletOfPlayer:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+  SilentGas:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+  Pet:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+  Skill:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+  WallCheckShotMiss:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+  PoisonGas:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+  WallCheckProtectPlayerFromEnemies:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+    WallCheckProtectPlayerFromEnemies: true
+  BulletproofShield:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+    WallCheckProtectPlayerFromEnemies: true
+    BulletproofShield: true
+  Obstacle:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+    WallCheckProtectPlayerFromEnemies: true
+    BulletproofShield: true
+    Obstacle: true
+  Hostage:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+    WallCheckProtectPlayerFromEnemies: true
+    BulletproofShield: true
+    Obstacle: true
+    Hostage: true
+  IgnoreBullet:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+    WallCheckProtectPlayerFromEnemies: true
+    BulletproofShield: true
+    Obstacle: true
+    Hostage: true
+    IgnoreBullet: true
+  Gold:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+    WallCheckProtectPlayerFromEnemies: true
+    BulletproofShield: true
+    Obstacle: true
+    Hostage: true
+    IgnoreBullet: true
+    Gold: true
+  IgnoreObstacle:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Enemy: true
+    Player: true
+    BulletOfEnemy: true
+    BulletOfPlayer: true
+    SilentGas: true
+    Pet: true
+    Skill: true
+    WallCheckShotMiss: true
+    PoisonGas: true
+    WallCheckProtectPlayerFromEnemies: true
+    BulletproofShield: true
+    Obstacle: true
+    Hostage: true
+    IgnoreBullet: true
+    Gold: true
+    IgnoreObstacle: true

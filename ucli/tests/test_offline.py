@@ -485,10 +485,9 @@ def test_open_without_the_installed_editor_is_an_error(project_root, monkeypatch
     assert code == 1 and out.startswith("error: Unity 2022.3.62f3 is not installed")
 
 
-def forget_editor(fake_project, status_dir):
-    """No status file and no port file: the project has never had an Editor open."""
-    for path in status_dir.glob("*.json"):
-        path.unlink()
+def forget_editor(fake_project):
+    """No discovery file: no Editor is open for the project."""
+    fake_project.bridge.quit()
 
 
 # ---- close -------------------------------------------------------------------------------------
@@ -514,10 +513,10 @@ def test_close_reports_a_timeout_when_the_editor_keeps_answering(fake_project, c
     assert code == 4 and "still answering" in out
 
 
-def test_close_without_an_editor_is_exit_3(fake_project, status_dir, capsys):
-    forget_editor(fake_project, status_dir)
+def test_close_without_an_editor_is_exit_3(fake_project, capsys):
+    forget_editor(fake_project)
     code, out = run(capsys, "close")
-    assert code == 3 and out.startswith("error: no Unity Editor bridge found")
+    assert code == 3 and out.startswith("error: Unity Editor not running")
 
 
 def test_close_surfaces_a_tool_refusal(fake_project, capsys):
@@ -660,14 +659,14 @@ def test_doctor_flags_an_unpinned_mcp_package_and_a_missing_one(doctor_world, ca
     assert code == 1 and "FAIL mcp-package: com.coplaydev.unity-mcp is not in Packages/manifest.json" in out
 
 
-def test_doctor_without_an_editor_warns_instead_of_failing(doctor_world, capsys, status_dir, state_home, fake_project):
-    forget_editor(fake_project, status_dir)
+def test_doctor_without_an_editor_warns_instead_of_failing(doctor_world, capsys, fake_project):
+    forget_editor(fake_project)
     write_manifest(doctor_world, "1.2.3")
     code, out = run(capsys, "doctor")
-    assert code == 0 and "warn bridge: no status file" in out
+    assert code == 0 and "warn bridge: no discovery file" in out
 
 
-def test_doctor_a_check_that_raises_becomes_a_fail_line_and_the_rest_still_print(doctor_world, capsys, monkeypatch, status_dir):
+def test_doctor_a_check_that_raises_becomes_a_fail_line_and_the_rest_still_print(doctor_world, capsys, monkeypatch):
     write_manifest(doctor_world, "1.2.3")
     monkeypatch.setattr(adb, "devices", lambda: (_ for _ in ()).throw(RuntimeError("adb exploded")))
     code, out = run(capsys, "doctor")

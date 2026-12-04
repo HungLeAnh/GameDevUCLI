@@ -16,6 +16,12 @@
     ],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.coplaydev.unity-mcp",
+            "expression": "0.0.1",
+            "define": "UCLI_MCP_FOR_UNITY"
+        }
+    ],
     "noEngineReferences": false
 }

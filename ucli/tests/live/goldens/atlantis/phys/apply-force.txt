@@ -1,0 +1,8 @@
+target: GoldenBody
+dimension: 3d
+force_type: normal
+force_mode: Force
+force:
+  - 0
+  - 1
+  - 0

@@ -1,0 +1,3 @@
+instanceID: -17722
+cinemachine: false
+hint: Install com.unity.cinemachine for presets, blending, and virtual camera features.

@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .. import adb, agent, bridge, editors, files, project
+from .. import adb, agent, bridge, discovery, editors, files, project
 from ..context import EXIT_FAILED, EXIT_OK, Context, Result
 from .dsl import local_spec
 
@@ -75,13 +75,13 @@ def mcp_package_check(root: Path) -> Check:
 def bridge_checks(ctx: Context) -> list[Check]:
     if ctx.project_root is None:
         return []
-    status = project.read_status(project_hash_of(ctx.project_root))
-    if status is None:
-        return [Check("warn", "bridge", "no status file (Editor closed?)")]
-    answers = bridge.answers_ping(status.port)
-    reloading = " reloading" if status.reloading else ""
-    return [Check("ok", "status", f"port={status.port} unity={status.unity_version}{reloading}"),
-            Check("ok" if answers else "warn", "ping", "answers" if answers else f"port {status.port} does not answer")]
+    found = discovery.read_discovery(project_hash_of(ctx.project_root))
+    if found is None:
+        return [Check("warn", "bridge", "no discovery file (Editor closed?)")]
+    answers = bridge.answers_ping(found.port)
+    reloading = " reloading" if found.reloading else ""
+    return [Check("ok", "status", f"port={found.port} unity={found.unity_version}{reloading}"),
+            Check("ok" if answers else "warn", "ping", "answers" if answers else f"port {found.port} does not answer")]
 
 
 def agent_checks(ctx: Context) -> list[Check]:

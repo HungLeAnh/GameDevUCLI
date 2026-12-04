@@ -1,0 +1,3 @@
+path: Assets/__ucli_golden/GoldenPhysMat.physicMaterial
+changed:
+  - bounciness

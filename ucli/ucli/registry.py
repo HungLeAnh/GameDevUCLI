@@ -51,6 +51,11 @@ class Spec:
     raw_tail: bool = False         # no parsing at all: every remaining token is handed over as params["argv"]
     default_timeout: float | None = None  # seconds for a command that is slow by nature; --timeout still wins
 
+    @property
+    def wire_type(self) -> str:
+        """The request `type` on ucli's own bridge: the command itself, `<group>.<name>`, or `<group>` alone."""
+        return f"{self.group}.{self.name}" if self.name else self.group
+
 
 _specs: dict[tuple[str, str | None], Spec] = {}
 

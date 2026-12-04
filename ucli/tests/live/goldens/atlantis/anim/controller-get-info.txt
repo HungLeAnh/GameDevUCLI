@@ -1,0 +1,6 @@
+path: Assets/__ucli_golden/GoldenController.controller
+name: GoldenController
+layerCount: 1
+parameterCount: 0
+layers:
+  - index=0 name=Base Layer stateCount=0

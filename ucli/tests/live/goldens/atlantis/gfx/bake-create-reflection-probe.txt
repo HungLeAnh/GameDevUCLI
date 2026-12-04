@@ -1,0 +1,13 @@
+instanceID: -17938
+mode: Baked
+resolution: 16
+hdr: true
+boxProjection: false
+size:
+  - 10
+  - 10
+  - 10
+position:
+  - 0
+  - 0
+  - 0
