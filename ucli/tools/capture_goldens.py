@@ -58,15 +58,17 @@ EXIT_UNREACHABLE = 3  # ucli's exit code when the bridge is down or drops the co
 # Editor is unfocused), so its `observed_at` can predate the request by a few seconds; the own bridge's is fresh and
 # the live tests keep json_compare's default skew.
 MCP_SKEW_MS = 10_000
+MCP_PORTS = range(6400, 6500)  # MCP for Unity's bridge ports, which the captured goldens hold
 REPORT_HEADER = "#"
 
-sys.path.insert(0, str(PACKAGE_ROOT / "tests" / "live"))
-# Sibling test helpers, not part of the ucli package.
-from golden_state import (  # noqa: E402
+sys.path.insert(0, str(PACKAGE_ROOT))
+# Test helpers, not part of the ucli package.
+from tests.live.golden_state import (  # noqa: E402
     SCRATCH, Ucli, enter_golden_scene, foreground_window, leave_golden_scene, normalise_window_layout,
     restore_window_layout, return_focus, save_window_layout,
 )
-from json_compare import RunWindow, compare, load_rules  # noqa: E402
+from tests.live.json_compare import RunWindow, compare, load_rules  # noqa: E402
+from tests.live.text_compare import compare_text, text_rules  # noqa: E402
 
 
 @dataclass
@@ -108,6 +110,7 @@ class Capture:
     json_text: str
     json_exit: int
     json_window: RunWindow
+    text_window: RunWindow
 
 
 @dataclass
@@ -144,7 +147,8 @@ class CaptureRunner:
         """Both forms, each in its own run from the golden state."""
         text = self.run_form(commands, with_setup, "text")
         json_ = self.run_form(commands, with_setup, "json")
-        return {stem: Capture(text[stem][1], text[stem][0], json_[stem][1], json_[stem][0], json_[stem][2])
+        return {stem: Capture(text[stem][1], text[stem][0], json_[stem][1], json_[stem][0], json_[stem][2],
+                              text[stem][2])
                 for stem in text}
 
     def run_form(self, commands: list[Command], with_setup: bool, form: str) -> dict[str, tuple[int, str, RunWindow]]:
@@ -298,23 +302,33 @@ def write_goldens(out: Path, captures: dict[str, Capture], commands: list[Comman
 
 def rule_check(golden: dict[str, Capture], second: dict[str, Capture], commands: list[Command],
                rule_table: dict) -> dict[str, list[str]]:
-    """Pass 2 against pass 1 under the rule table: per golden stem, the differences no rule allows."""
+    """Pass 2 against pass 1 under the rule table, both forms: per golden stem, the differences no rule allows."""
     by_stem = {command.golden_stem: command for command in commands}
     problems: dict[str, list[str]] = {}
     for stem, capture in sorted(golden.items()):
         other = second.get(stem)
-        if other is None:
-            continue
-        try:
-            expected, actual = json.loads(capture.json_text), json.loads(other.json_text)
-        except ValueError:
-            found = [] if capture.json_text == other.json_text else ["non-JSON output differs between the passes"]
-        else:
-            rules = load_rules(rule_table, by_stem[stem].key)
-            # No `earlier`: a sequence restarts with every domain reload, and the passes are reloads apart.
-            found = compare(expected, actual, rules, other.json_window)
-        problems[stem] = found
+        if other is not None:
+            key = by_stem[stem].key
+            problems[stem] = ([f"text: {line}" for line in check_text(capture.text, other.text, key, rule_table,
+                                                                         other.text_window)]
+                              + check_json(capture.json_text, other.json_text, key, rule_table, other.json_window))
     return problems
+
+
+def check_text(golden: str, actual: str, key: str, rule_table: dict, window: RunWindow) -> list[str]:
+    """MCP for Unity's ports (6400 up) stand in for the own bridge's while the goldens come from it."""
+    return compare_text(golden, actual, text_rules(rule_table, key), window, ports=MCP_PORTS)
+
+
+def check_json(golden: str, actual: str, key: str, rule_table: dict, window: RunWindow) -> list[str]:
+    """`--json` output: a document field for field; an error line (not JSON) as text, with the text rules."""
+    try:
+        expected, document = json.loads(golden), json.loads(actual)
+    except ValueError:
+        return [f"json-form text: {line}" for line in check_text(golden, actual, key, rule_table, window)]
+    # No `earlier`: a sequence restarts with every domain reload, and the passes are reloads apart.
+    return [f"json: {line}" for line in compare(expected, document, load_rules(rule_table, key), window,
+                                                ports=MCP_PORTS)]
 
 
 def write_rule_check(report: Path, problems: dict[str, list[str]], started: int) -> int:

@@ -45,7 +45,11 @@ namespace Ucli.Tests
             Debug.Log("ucli-marker-size");
             yield return null;  // the console picks new entries up on the next editor update
 
-            Assert.AreEqual(before + 1, (int)Read(before)["count"]);
+            var read = Read(before);
+
+            // Other code may log during that update too, so the cursor is checked against the size right now.
+            Assert.AreEqual(CurrentCount(), (int)read["count"]);
+            CollectionAssert.Contains(Messages(read), "ucli-marker-size");
         }
 
         [Test]

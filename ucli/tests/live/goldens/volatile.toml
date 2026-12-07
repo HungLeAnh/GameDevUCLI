@@ -7,6 +7,14 @@
 # <project>/_rule_check.txt). Fields that only varied because the Editor was in a different state (focus, active
 # scene, window layout, last test run, profiler areas) are not here: the goldens and the live tests put the Editor
 # into one fixed state instead (tests/live/golden_state.py).
+#
+# Text goldens (.txt) follow the same rules (tests/live/text_compare.py): each line is compared exactly except the
+# tokens a pattern captures, which must satisfy the pattern's rule. A command's patterns are derived from its
+# [json] rules (a rule on a leaf named K covers the text tokens `K: <v>` and `K=<v>`) plus its [text] table below
+# (regex with one capture group -> rule) for tokens worded differently in text: map keys (profiler counters), bare
+# list items (`- <guid>`), `port=`. A pattern with the rule any_order (no capture group) marks where each item of a
+# list starts, for lists whose order the Editor does not keep stable. `port` is the own bridge's range
+# (6500-6599); the goldens themselves hold MCP for Unity's ports, which only the capture's own check accepts.
 
 [json."asset.components"]
 "data[*].instanceID" = "instance_id"
@@ -263,3 +271,18 @@
 
 [json."vfx.vfx-list-assets"]
 "data.assets[*].guid" = "guid"
+
+[text."editor.selection"]
+"^  - ([0-9a-f]{32})$" = "guid"
+
+[text."editor.windows"]
+"^-$" = "any_order"
+
+[text."prof.get-counters"]
+"^  .+: (-?[0-9][0-9.eE+-]*)$" = "non_negative_number"
+
+[text."status"]
+"port=([0-9]+)" = "port"
+
+[text."test.run"]
+"[(]([0-9.]+)s[)]$" = "duration"

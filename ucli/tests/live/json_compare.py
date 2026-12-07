@@ -20,6 +20,7 @@ Rules (`RULES`):
   non_negative_number  an int or float >= 0 (memory, counters, frame times)
   job_id               a 32-digit lowercase hex string
   duration             a number of seconds, 0 <= v <= the run window's length + skew
+  port                 a TCP port in the bridge's range (`ports`: 6500-6599 for ucli's own bridge)
   exact                compared exactly: for the fixed leaves under a broader wildcard rule (a counter's unit)
   any_order            (on a list) the same items, each compared as above, in any order: for lists whose order
                        is an enumeration order the Editor does not keep stable (e.g. open windows)
@@ -35,13 +36,14 @@ from typing import Any, Callable, Mapping
 
 ROOT = "data"
 VALUE_RULES = ("instance_id", "guid", "unix_ms", "unix_ms_past", "iso_time", "sequence", "non_negative_number",
-               "job_id", "duration")
+               "job_id", "duration", "port")
 RULES = VALUE_RULES + ("exact", "any_order")
 TIME_RULES = ("unix_ms", "unix_ms_past", "iso_time", "duration")
 DEFAULT_SKEW_MS = 2000
 ISO_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|\+00:00)$")
 HEX32 = re.compile(r"^[0-9a-f]{32}$")
 IDENTITY_RULES = ("instance_id", "guid")
+BRIDGE_PORTS = range(6500, 6600)  # ucli's own bridge (BridgeHost.FirstPort..LastPort)
 
 
 @dataclass(frozen=True)
@@ -53,12 +55,13 @@ class RunWindow:
 
 
 def compare(expected: Any, actual: Any, rules: Mapping[str, str] | None = None, window: RunWindow | None = None,
-            earlier: Any = None) -> list[str]:
+            earlier: Any = None, ports: range = BRIDGE_PORTS) -> list[str]:
     """One line per difference or rule violation; empty when `actual` matches the golden `expected`.
 
     `rules` maps a JSON path to a rule name. `window` is required when a time rule is used. `earlier` is the same
-    command's reply from an earlier call in the same test, for the `sequence` rule's "strictly greater"."""
-    checker = _Checker(_compiled(rules or {}), window, earlier)
+    command's reply from an earlier call in the same test, for the `sequence` rule's "strictly greater". `ports` is
+    the `port` rule's range."""
+    checker = _Checker(_compiled(rules or {}), window, earlier, ports)
     checker.walk(ROOT, expected, actual)
     checker.check_identities()
     return checker.out
@@ -89,6 +92,7 @@ class _Checker:
     rules: list[tuple[re.Pattern, str]]
     window: RunWindow | None
     earlier: Any
+    ports: range = BRIDGE_PORTS
     out: list[str] = field(default_factory=list)
     identities: list[_IdentityLeaf] = field(default_factory=list)
 
@@ -149,7 +153,7 @@ class _Checker:
             self.out.append(f"{path}: any_order: unexpected item {_short(actual[j])}")
 
     def matches(self, path: str, expected: Any, actual: Any) -> bool:
-        trial = _Checker(self.rules, self.window, self.earlier)
+        trial = _Checker(self.rules, self.window, self.earlier, self.ports)
         trial.walk(path, expected, actual)
         return not trial.out
 
@@ -222,6 +226,11 @@ class _Checker:
         if not _is_number(value):
             return "expected a number of seconds"
         return None if 0 <= value <= longest else f"expected in [0, {longest}] s"
+
+    def port(self, path: str, value: Any) -> str | None:
+        if not _is_int(value):
+            return "expected an int"
+        return None if value in self.ports else f"expected a port in [{self.ports.start}, {self.ports.stop - 1}]"
 
     def _latest_ms(self) -> int:
         return self.window.until_ms + self.window.skew_ms

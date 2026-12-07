@@ -1,1 +1,13 @@
-# pass 2 vs pass 1 under volatile.toml (last run 1796609292): 0 problem(s)
+# pass 2 vs pass 1 under volatile.toml (last run 1796612812): 12 problem(s)
+prof/get-counters: json: data.counters.Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera: missing
+prof/get-counters: json: data.counters.Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_unit: missing
+prof/get-counters: json: data.counters.Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_valid: missing
+prof/get-counters: json: data.counters.UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera: missing
+prof/get-counters: json: data.counters.UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_unit: missing
+prof/get-counters: json: data.counters.UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_valid: missing
+prof/get-counters: text: text line 1758: expected '  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera: <non_negative_number>', got '  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Preview Scene Camera: <non_negative_number>'
+prof/get-counters: text: text line 1759: expected '  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_valid: true', got '  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Preview Scene Camera_valid: true'
+prof/get-counters: text: text line 1760: expected '  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_unit: TimeNanoseconds', got '  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Preview Scene Camera_unit: TimeNanoseconds'
+prof/get-counters: text: text line 3021: expected '  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera: <non_negative_number>', got '  UniversalRenderPipeline.RenderSingleCameraInternal: Preview Scene Camera: <non_negative_number>'
+prof/get-counters: text: text line 3022: expected '  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_valid: true', got '  UniversalRenderPipeline.RenderSingleCameraInternal: Preview Scene Camera_valid: true'
+prof/get-counters: text: text line 3023: expected '  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_unit: TimeNanoseconds', got '  UniversalRenderPipeline.RenderSingleCameraInternal: Preview Scene Camera_unit: TimeNanoseconds'

@@ -1,8 +1,8 @@
 """ucli's own Editor bridge, against the real Editor of the project ucli is invoked from. Opt in with UCLI_LIVE=1.
 
 `status` is compared with the golden captured from the same project (`UCLI_GOLDEN_PROJECT`, default `atlantis`)
-on the MCP path: the text line with its port masked, and the `--json` document field for field, every leaf exactly
-except those the rule table (`goldens/volatile.toml`) gives a rule, which must then satisfy it.
+on the MCP path: the text line and the `--json` document, every token and leaf exactly except those the rule table
+(`goldens/volatile.toml`) gives a rule, which must then satisfy it (the port: one in the own bridge's range).
 
 The JSON comparison needs the Editor in the golden state (`golden_state.py`): the golden scene active (it is
 created for the test and removed afterwards; nothing else in the project changes), Edit mode, the Editor not the
@@ -26,6 +26,7 @@ from ucli.discovery import discovery_path, pid_alive, read_discovery
 from ucli.project import data_path, find_project_root, project_hash
 from tests.live.golden_state import Ucli, enter_golden_scene, leave_golden_scene
 from tests.live.json_compare import RunWindow, compare, load_rules
+from tests.live.text_compare import compare_text, text_rules
 
 pytestmark = [
     pytest.mark.live,
@@ -33,7 +34,6 @@ pytestmark = [
 ]
 
 GOLDENS = Path(__file__).parent / "goldens"
-PORT = re.compile(r"port=\d+")
 TOKEN_REJECTED = "bad or missing bridge token"
 IO_TIMEOUT = 5.0
 
@@ -42,8 +42,12 @@ def golden_project() -> Path:
     return GOLDENS / os.environ.get("UCLI_GOLDEN_PROJECT", "atlantis")
 
 
+def rule_table() -> dict:
+    return tomllib.loads((GOLDENS / "volatile.toml").read_text(encoding="utf-8"))
+
+
 def rules_of(command: str) -> dict[str, str]:
-    return load_rules(tomllib.loads((GOLDENS / "volatile.toml").read_text(encoding="utf-8")), command)
+    return load_rules(rule_table(), command)
 
 
 def project_root() -> Path:
@@ -104,11 +108,13 @@ def framed_exchange(port: int, payload: str, *, expect_close: bool = False) -> t
 
 
 def test_status_prints_the_golden_line_with_the_bridge_port(capsys):
-    golden = (golden_project() / "status" / "status.txt").read_text(encoding="utf-8").strip()
+    golden = (golden_project() / "status" / "status.txt").read_text(encoding="utf-8")
+    since = time.time_ns() // 1_000_000
 
     assert cli.main(["status"]) == 0
 
-    assert PORT.sub("port=N", capsys.readouterr().out.strip()) == PORT.sub("port=N", golden)
+    window = RunWindow(since, time.time_ns() // 1_000_000)
+    assert compare_text(golden, capsys.readouterr().out, text_rules(rule_table(), "status"), window) == []
 
 
 def test_status_json_matches_the_golden_field_for_field(golden_scene, capsys):

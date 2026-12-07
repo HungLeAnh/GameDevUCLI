@@ -2,7 +2,7 @@ enabled: false
 recording: false
 allocation_callstacks: false
 areas:
-  CPU: true
+  CPU: false
   GPU: false
   Rendering: true
   Memory: true
