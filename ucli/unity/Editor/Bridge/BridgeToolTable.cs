@@ -20,11 +20,14 @@ namespace Ucli.Editor.Bridge
         /// <summary>Like <see cref="Register"/>, for a handler that starts a job the client polls.</summary>
         public void RegisterPending(string wireType, Handler handler, params string[] paramKeys) => Add(wireType, handler, paramKeys, true);
 
-        private void Add(string wireType, Handler handler, string[] paramKeys, bool pending)
+        /// <summary>Like <see cref="Register"/>, for a handler that runs up to <paramref name="maxCommands"/> other commands (the manifest advertises it).</summary>
+        public void RegisterBatch(string wireType, Handler handler, int maxCommands, params string[] paramKeys) => Add(wireType, handler, paramKeys, false, maxCommands);
+
+        private void Add(string wireType, Handler handler, string[] paramKeys, bool pending, int maxCommands = 0)
         {
             if (string.IsNullOrEmpty(wireType)) throw new ArgumentException("a wire type is required", nameof(wireType));
             if (_entries.ContainsKey(wireType)) throw new ArgumentException($"wire type '{wireType}' is registered twice", nameof(wireType));
-            _entries[wireType] = new BridgeToolEntry(wireType, handler ?? throw new ArgumentNullException(nameof(handler)), paramKeys, pending);
+            _entries[wireType] = new BridgeToolEntry(wireType, handler ?? throw new ArgumentNullException(nameof(handler)), paramKeys, pending, maxCommands);
         }
 
         public bool TryGet(string wireType, out BridgeToolEntry entry) => _entries.TryGetValue(wireType ?? "", out entry);

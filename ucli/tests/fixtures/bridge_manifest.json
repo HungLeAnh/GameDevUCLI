@@ -7,11 +7,73 @@
     "pending": false
   },
   {
+    "type": "asset.create",
+    "params": [
+      "assetType",
+      "path",
+      "properties"
+    ],
+    "pending": false
+  },
+  {
+    "type": "asset.delete",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
     "type": "asset.deps",
     "params": [
       "limit",
       "path",
       "recursive"
+    ],
+    "pending": false
+  },
+  {
+    "type": "asset.duplicate",
+    "params": [
+      "destination",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "asset.folder",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "asset.import",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "asset.info",
+    "params": [
+      "generatePreview",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "asset.modify",
+    "params": [
+      "path",
+      "properties"
+    ],
+    "pending": false
+  },
+  {
+    "type": "asset.move",
+    "params": [
+      "destination",
+      "path"
     ],
     "pending": false
   },
@@ -23,6 +85,26 @@
       "path"
     ],
     "pending": false
+  },
+  {
+    "type": "asset.search",
+    "params": [
+      "filterType",
+      "pageNumber",
+      "pageSize",
+      "path",
+      "searchPattern"
+    ],
+    "pending": false
+  },
+  {
+    "type": "bridge.batch",
+    "params": [
+      "commands",
+      "stop_on_error"
+    ],
+    "pending": false,
+    "maxCommands": 25
   },
   {
     "type": "bridge.manifest",
@@ -334,7 +416,39 @@
     "pending": false
   },
   {
+    "type": "prefab.close",
+    "params": [
+      "saveBeforeClose"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prefab.create",
+    "params": [
+      "allowOverwrite",
+      "prefabPath",
+      "searchInactive",
+      "target",
+      "unlinkIfInstance"
+    ],
+    "pending": false
+  },
+  {
     "type": "prefab.hierarchy",
+    "params": [
+      "prefabPath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prefab.info",
+    "params": [
+      "prefabPath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prefab.open",
     "params": [
       "prefabPath"
     ],
@@ -354,6 +468,16 @@
       "limit",
       "path"
     ],
+    "pending": false
+  },
+  {
+    "type": "prefab.save",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "prefab.stage",
+    "params": [],
     "pending": false
   },
   {
@@ -433,6 +557,50 @@
   {
     "type": "scene.save",
     "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "script.create",
+    "params": [
+      "contents",
+      "name",
+      "namespace",
+      "path",
+      "scriptType"
+    ],
+    "pending": false
+  },
+  {
+    "type": "script.delete",
+    "params": [
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "script.read",
+    "params": [
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "script.sha",
+    "params": [
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "script.validate",
+    "params": [
+      "level",
+      "name",
       "path"
     ],
     "pending": false

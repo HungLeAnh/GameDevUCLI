@@ -19,6 +19,12 @@ namespace Ucli.Editor.Bridge.Tools
             if (string.IsNullOrWhiteSpace(raw)) return false;
             var candidate = raw.Trim().Replace('\\', '/');
             if (Array.IndexOf(candidate.Split('/'), "..") >= 0) return false;
+            var bare = candidate.TrimEnd('/');
+            if (bare.Equals("Assets", StringComparison.OrdinalIgnoreCase) || bare.Equals("Packages", StringComparison.OrdinalIgnoreCase))
+            {
+                path = bare;
+                return true;
+            }
             var isProjectPath = candidate.StartsWith(AssetsRoot, StringComparison.OrdinalIgnoreCase)
                                 || candidate.StartsWith(PackagesRoot, StringComparison.OrdinalIgnoreCase);
             path = isProjectPath ? candidate : AssetsRoot + candidate.TrimStart('/');

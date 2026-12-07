@@ -73,17 +73,17 @@ def test_the_runner_knows_no_mcp_pending_markers():
 def test_call_batch_splits_into_chunks_of_25_and_keeps_command_order(fake_project):
     bridge = fake_project.bridge
     bridge.respond_with("echo", lambda params: success({"n": params["n"]}))
-    commands = [{"tool": "echo", "params": {"n": n}} for n in range(30)]
+    commands = [{"type": "echo", "params": {"n": n}} for n in range(30)]
     outcomes = runner.call_batch(make_context(fake_project), commands)
     assert [o["data"]["n"] for o in outcomes] == list(range(30))
-    assert len(bridge.requests_of("batch_execute")) == 2
+    assert [len(p["commands"]) for p in bridge.requests_of("bridge.batch")] == [25, 5]
 
 
 def test_call_batch_gives_none_for_a_failed_command(fake_project):
     bridge = fake_project.bridge
     bridge.respond("ok_tool", {"fine": 1})
     bridge.respond_failure("bad_tool", "nope")
-    outcomes = runner.call_batch(make_context(fake_project), [{"tool": "ok_tool", "params": {}},
-                                                              {"tool": "bad_tool", "params": {}}])
+    outcomes = runner.call_batch(make_context(fake_project), [{"type": "ok_tool", "params": {}},
+                                                              {"type": "bad_tool", "params": {}}])
     assert outcomes[0]["data"] == {"fine": 1}
     assert outcomes[1] is None

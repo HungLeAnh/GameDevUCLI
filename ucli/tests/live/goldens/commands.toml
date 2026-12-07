@@ -79,8 +79,9 @@ argv = ["status"]
 
 [[command]]
 id = "call"
-argv = ["call", "manage_scene", "action=get_active"]
+argv = ["call", "scene.active"]
 setup = "temp_scene"
+note = "captured as `call manage_scene action=get_active` on the MCP path; on the own bridge the same tool is `scene.active`, so the catalog runs that (the output is the same scene description)"
 
 [[command]]
 id = "exec"

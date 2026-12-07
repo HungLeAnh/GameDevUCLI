@@ -37,6 +37,21 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void OnlyABatchEntryAdvertisesItsCommandLimit()
+        {
+            var table = new BridgeToolTable();
+            table.Register("plain", p => UcliToolResult.Ok(), "x");
+            BatchTool.Register(table);
+
+            var manifest = ManifestOf(table);
+
+            var batch = manifest.Single(e => (string)e["type"] == BatchTool.WireType);
+            Assert.AreEqual(BatchTool.MaxCommands, (int)batch["maxCommands"]);
+            CollectionAssert.AreEqual(new[] { "type", "params", "pending", "maxCommands" }, ((JObject)batch).Properties().Select(p => p.Name));
+            Assert.IsNull(manifest.Single(e => (string)e["type"] == "plain")["maxCommands"]);
+        }
+
+        [Test]
         public void TheManifestListsItself()
         {
             var manifest = ManifestOf(new BridgeToolTable());

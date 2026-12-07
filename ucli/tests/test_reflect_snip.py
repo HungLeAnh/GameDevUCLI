@@ -93,13 +93,13 @@ def test_find_with_no_hits_says_so(fake_project, capsys):
 
 # ---- batch ------------------------------------------------------------------------------------------
 
-def test_batch_sends_consecutive_reflect_lines_as_one_batch_execute(fake_project, capsys, monkeypatch):
-    fake_project.bridge.respond("batch_execute", {"results": [
-        {"tool": "get", "callSucceeded": True, "result": success({"value": "1"})["result"]},
-        {"tool": "get", "callSucceeded": True, "result": success({"value": "2"})["result"]}]})
+def test_batch_sends_consecutive_reflect_lines_as_one_batch(fake_project, capsys, monkeypatch):
+    fake_project.bridge.respond("bridge.batch", {"results": [
+        {"ok": True, "result": success({"value": "1"})["result"]},
+        {"ok": True, "result": success({"value": "2"})["result"]}]})
     monkeypatch.setattr("sys.stdin", __import__("io").StringIO("get S:A.x\nget S:A.y\n"))
     code, out = run(capsys, "batch")
-    assert len(fake_project.bridge.requests_of("batch_execute")) == 1
+    assert len(fake_project.bridge.requests_of("bridge.batch")) == 1
     assert "[1] 1" in out and "[2] 2" in out
 
 

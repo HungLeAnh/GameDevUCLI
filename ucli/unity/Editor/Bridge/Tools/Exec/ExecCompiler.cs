@@ -75,10 +75,26 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>
-        /// The references go through a response file: a project with many assemblies would overflow the Windows command
-        /// line. The assembly is written to a temporary file and loaded from its bytes, then both files are removed.
+        /// Compiles a whole source file (not a snippet) and answers the compiler's errors with the file's own line numbers;
+        /// empty when it compiles. Nothing is loaded or kept.
         /// </summary>
+        public static IReadOnlyList<CompilerError> CheckFile(string source) => Build(source, false).Errors;
+
         private static ExecCompilation CompileSource(string source)
+        {
+            var build = Build(source, true);
+            if (build.Errors.Count > 0) return ExecCompilation.Failed(build.Errors.Select(ErrorLine).ToList());
+            return build.Assembly != null
+                ? ExecCompilation.Compiled(build.Assembly)
+                : ExecCompilation.Failed(new[] { "the compiler reported success but wrote no assembly" });
+        }
+
+        /// <summary>
+        /// The references go through a response file: a project with many assemblies would overflow the Windows command
+        /// line. The assembly is written to a temporary file and, with <paramref name="load"/>, loaded from its bytes; both
+        /// files are removed.
+        /// </summary>
+        private static BuildOutcome Build(string source, bool load)
         {
             var stem = Path.Combine(Path.GetTempPath(), "ucli-exec-" + Guid.NewGuid().ToString("N"));
             var responseFile = stem + ".rsp";
@@ -97,10 +113,9 @@ namespace Ucli.Editor.Bridge.Tools
                         CompilerOptions = "@\"" + responseFile + "\"",
                     };
                     var results = provider.CompileAssemblyFromSource(options, source);
-                    var errors = results.Errors.Cast<CompilerError>().Where(IsRealError).Select(ErrorLine).ToList();
-                    if (errors.Count > 0) return ExecCompilation.Failed(errors);
-                    if (!File.Exists(output)) return ExecCompilation.Failed(new[] { "the compiler reported success but wrote no assembly" });
-                    return ExecCompilation.Compiled(Assembly.Load(File.ReadAllBytes(output)));
+                    var errors = results.Errors.Cast<CompilerError>().Where(IsRealError).ToList();
+                    if (errors.Count > 0 || !load || !File.Exists(output)) return new BuildOutcome(errors, null);
+                    return new BuildOutcome(errors, Assembly.Load(File.ReadAllBytes(output)));
                 }
             }
             finally
@@ -108,6 +123,19 @@ namespace Ucli.Editor.Bridge.Tools
                 TryDelete(responseFile);
                 TryDelete(output);
             }
+        }
+
+        private sealed class BuildOutcome
+        {
+            public BuildOutcome(List<CompilerError> errors, Assembly assembly)
+            {
+                Errors = errors;
+                Assembly = assembly;
+            }
+
+            public List<CompilerError> Errors { get; }
+
+            public Assembly Assembly { get; }
         }
 
         /// <summary>

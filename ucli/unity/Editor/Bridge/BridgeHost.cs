@@ -77,10 +77,14 @@ namespace Ucli.Editor.Bridge
             EditorTools.Register(table);
             SceneTools.Register(table);
             GameObjectTools.Register(table);
+            AssetTools.Register(table);
+            ScriptTools.Register(table);
+            PrefabTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);
             TestTools.Register(table);
+            BatchTool.Register(table);
             BridgeManifest.Register(table);
             return table;
         }

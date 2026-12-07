@@ -18,6 +18,8 @@ from ucli import framing
 
 HANDSHAKE = "WELCOME UCLI-BRIDGE 1"
 AGENT_HANDSHAKE = "WELCOME UCLI-AGENT 1"
+BATCH_TYPE = "bridge.batch"
+BATCH_LIMIT = 25  # BatchTool.MaxCommands
 RESET = object()  # sentinel a responder returns to make the server drop the connection with a TCP reset
 BRIDGE_TOKEN_REJECTED = "bad or missing bridge token"
 BRIDGE_RELOADING = "the bridge is reloading"  # a request still queued when a domain reload began: it never ran
@@ -258,7 +260,7 @@ class FakeBridge:
             if self._pending_resets > 0:
                 self._pending_resets -= 1
                 return RESET
-        if type_ == "batch_execute" and type_ not in self._handlers:
+        if type_ == BATCH_TYPE and type_ not in self._handlers:
             return self._run_batch(params)
         handler = self._handlers.get(type_)
         if handler is None:
@@ -266,26 +268,29 @@ class FakeBridge:
         return handler(params)
 
     def _run_batch(self, params: dict) -> dict:
-        """Mimics BatchExecute.cs: per-command results; one failure marks the whole batch failed."""
-        results, failed = [], 0
-        for command in params.get("commands", []):
-            tool, tool_params = command["tool"], command.get("params", {})
-            self.requests.append((tool, tool_params))
-            handler = self._handlers.get(tool)
-            reply = handler(tool_params) if handler else protocol_error(f"Unknown command type: {tool}")
+        """Mimics BatchTool.cs: refuses more than the limit before running anything; otherwise one entry per command that
+        ran, `{ok: true, result}` or `{ok: false, error}`; stop_on_error ends it at the first failure."""
+        commands = params.get("commands", [])
+        if len(commands) > BATCH_LIMIT:
+            return tool_failure(f"Too many commands: {len(commands)} (at most {BATCH_LIMIT} in one batch).")
+        results = []
+        for command in commands:
+            type_, command_params = command["type"], command.get("params", {})
+            self.requests.append((type_, command_params))
+            handler = self._handlers.get(type_)
+            reply = handler(command_params) if handler else protocol_error(f"unknown tool {type_}")
             if reply.get("status") == "error":
-                results.append({"tool": tool, "callSucceeded": False, "error": reply["error"]})
-                failed += 1
+                results.append({"ok": False, "error": reply["error"]})
+            elif reply["result"].get("success", True):
+                results.append({"ok": True, "result": reply["result"]})
             else:
-                succeeded = reply["result"].get("success", True)
-                results.append({"tool": tool, "callSucceeded": succeeded, "result": reply["result"]})
-                failed += 0 if succeeded else 1
-            if failed and params.get("failFast"):
+                failed = {"ok": False, "error": reply["result"]["error"]}
+                if "data" in reply["result"]:
+                    failed["data"] = reply["result"]["data"]
+                results.append(failed)
+            if not results[-1]["ok"] and params.get("stop_on_error"):
                 break
-        data = {"results": results, "callSuccessCount": len(results) - failed, "callFailureCount": failed}
-        if failed:
-            return tool_failure("One or more commands failed.", data)
-        return success(data, "Batch execution completed.")
+        return success({"results": results}, f"Ran {len(results)} of {len(commands)} command(s).")
 
 
 class FakeAgent(FakeBridge):

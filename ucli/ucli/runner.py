@@ -11,7 +11,8 @@ from .output import format_result, render
 from .peer import PeerError
 from .registry import Spec
 
-MAX_COMMANDS_PER_BATCH_EXECUTE = 25  # BatchExecute.cs default; the bridge rejects larger batches
+BATCH_WIRE_TYPE = "bridge.batch"
+MAX_COMMANDS_PER_BATCH = 25  # BatchTool.MaxCommands: the bridge refuses larger batches (the manifest advertises it)
 DEFAULT_POLL_SECONDS = 1.0
 _EXIT_CODE_BY_KIND = {"unreachable": EXIT_UNREACHABLE, "timeout": EXIT_TIMEOUT, "tool": EXIT_FAILED,
                       "protocol": EXIT_FAILED}
@@ -76,30 +77,23 @@ def call_agent_data(ctx: Context, op: str, params: dict, wait: float | None = No
 
 
 def call_batch(ctx: Context, commands: list[dict]) -> list[dict | None]:
-    """Run `[{tool, params}]` through batch_execute (chunks of 25); one entry per command with its
+    """Run `[{type, params}]` through `bridge.batch` (chunks of MAX_COMMANDS_PER_BATCH); one entry per command with its
     `result` object, or None when that command failed."""
     outcomes: list[dict | None] = []
-    for start in range(0, len(commands), MAX_COMMANDS_PER_BATCH_EXECUTE):
-        chunk = commands[start:start + MAX_COMMANDS_PER_BATCH_EXECUTE]
-        outcomes.extend(_batch_chunk(ctx, chunk))
+    for start in range(0, len(commands), MAX_COMMANDS_PER_BATCH):
+        chunk = commands[start:start + MAX_COMMANDS_PER_BATCH]
+        report = batch_report(connect_bridge(ctx), {"commands": chunk})
+        outcomes.extend(entry.get("result") if entry.get("ok") else None for entry in report.get("results", []))
     return outcomes
 
 
-def _batch_chunk(ctx: Context, chunk: list[dict]) -> list[dict | None]:
-    report = batch_report(connect_bridge(ctx), {"commands": chunk})
-    entries = report.get("results", [])
-    return [entry.get("result") if entry.get("callSucceeded") else None for entry in entries]
-
-
 def batch_report(client, params: dict) -> dict:
-    """Send one batch_execute; returns its report (`results` per command). A batch where some command
-    failed is a tool-level failure that still carries the per-command results; any other failure is raised."""
+    """Send one `bridge.batch`; returns its report: `results`, one `{ok, result}` or `{ok: false, error}` per command
+    that ran. A command's failure is in its entry; a refusal of the whole batch (too many commands) is raised."""
     try:
-        return client.request("batch_execute", params).get("data") or {}
+        return client.request(BATCH_WIRE_TYPE, params).get("data") or {}
     except PeerError as exc:
-        if exc.kind != "tool" or not isinstance(exc.data, dict) or "results" not in exc.data:
-            raise to_ucli_error(exc) from exc
-        return exc.data
+        raise to_ucli_error(exc) from exc
 
 
 def pending_of(result: dict) -> dict | None:

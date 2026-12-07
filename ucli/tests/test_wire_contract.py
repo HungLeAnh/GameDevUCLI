@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from tests.fakes import success
-from ucli import cli, registry
+from ucli import cli, registry, runner
 from ucli.groups import __path__ as group_dir
 from ucli.groups import console as console_group
 from ucli.groups import load_group
@@ -19,12 +19,10 @@ from ucli.groups import load_group
 MANIFEST = Path(__file__).parent / "fixtures" / "bridge_manifest.json"
 
 # Whole groups whose bridge commands still use an MCP for Unity tool.
-PENDING_GROUPS = {"anim", "build", "cam", "gen", "gfx", "mat", "pb", "phys", "pkg", "prof", "script", "shader", "so", "tex",
+PENDING_GROUPS = {"anim", "build", "cam", "gen", "gfx", "mat", "pb", "phys", "pkg", "prof", "shader", "so", "tex",
                   "uitk", "vfx"}
 # Single specs of a group that is otherwise migrated.
-PENDING_SPECS = {("asset", name) for name in ("search", "info", "create", "modify", "folder", "import", "delete",
-                                              "move", "duplicate")}
-PENDING_SPECS |= {("prefab", name) for name in ("info", "create", "open", "save", "close", "stage")}
+PENDING_SPECS: set[tuple[str, str]] = set()
 
 
 def manifest() -> dict[str, dict]:
@@ -57,8 +55,17 @@ def sent_keys(spec: registry.Spec) -> set[str]:
 
 def test_the_manifest_lists_every_entry_as_type_params_pending():
     for entry in manifest().values():
-        assert set(entry) == {"type", "params", "pending"}
+        assert set(entry) - {"maxCommands"} == {"type", "params", "pending"}
         assert isinstance(entry["params"], list) and isinstance(entry["pending"], bool)
+
+
+def test_only_the_batch_entry_advertises_a_command_limit():
+    assert [t for t, entry in manifest().items() if "maxCommands" in entry] == [runner.BATCH_WIRE_TYPE]
+
+
+def test_the_batch_limit_is_the_same_on_both_sides():
+    assert manifest()[runner.BATCH_WIRE_TYPE]["maxCommands"] == runner.MAX_COMMANDS_PER_BATCH
+    assert manifest()[runner.BATCH_WIRE_TYPE]["params"] == ["commands", "stop_on_error"]
 
 
 def test_the_manifest_is_sorted_by_type_without_duplicates():
@@ -159,6 +166,45 @@ def test_a_handler_sends_only_wire_types_and_keys_the_bridge_serves(fake_project
         assert type_ in served, f"`{' '.join(argv)}` sends `{type_}`, which the bridge does not serve"
         unread = set(params) - set(served[type_]["params"])
         assert not unread, f"`{' '.join(argv)}` sends {sorted(unread)} to `{type_}` but the bridge never reads them"
+
+
+BATCH_SCRIPT = """asset search Hero --type Prefab --path Assets/Art --page 2 --page-size 5
+asset info Assets/A.mat --preview
+asset create Assets/M.mat Material --set color=[1,0,0,1]
+asset modify Assets/M.mat --set color=[0,1,0,1]
+asset folder Assets/New
+asset import Assets/T.png
+asset move Assets/M.mat Assets/N.mat
+asset duplicate Assets/N.mat Assets/O.mat
+asset delete Assets/O.mat
+script read Foo --path Scripts
+script create Foo --path Scripts --contents x --script-type MonoBehaviour --namespace G
+script validate Foo --level basic
+script sha Foo
+script delete Foo
+prefab info Assets/P.prefab
+prefab create Door Assets/Door.prefab --overwrite --unlink --inactive
+prefab open Assets/P.prefab
+prefab save
+prefab close --save
+prefab stage
+call scene.active
+"""
+
+
+def test_batch_lines_go_out_under_wire_types_and_keys_the_bridge_serves(fake_project, capsys, monkeypatch):
+    import io
+    monkeypatch.setattr("sys.stdin", io.StringIO(BATCH_SCRIPT))
+    cli.main(["batch"])
+    capsys.readouterr()
+    served = manifest()
+    commands = [c for envelope in fake_project.bridge.envelopes if envelope["type"] == runner.BATCH_WIRE_TYPE
+                for c in envelope["params"]["commands"]]
+    assert len(commands) == len(BATCH_SCRIPT.splitlines())
+    for command in commands:
+        assert command["type"] in served, f"batch sends `{command['type']}`, which the bridge does not serve"
+        unread = set(command["params"]) - set(served[command["type"]]["params"])
+        assert not unread, f"batch sends {sorted(unread)} to `{command['type']}` but the bridge never reads them"
 
 
 def test_the_pending_test_wire_types_are_marked_pending_in_the_manifest():

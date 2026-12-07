@@ -102,13 +102,13 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 
 ## Slice 6: Assets, scripts, prefab stage, batch and raw calls
 
-- [ ] `asset search|info|create|modify|move|duplicate|delete|folder|import` work
-- [ ] `script read|create|delete|sha|validate` work
-- [ ] `prefab create|open|close|save|stage|info` work
-- [ ] `ucli batch` sends consecutive bridge lines in one round trip and reports each line's result
-- [ ] `ucli batch --stop-on-error` stops at the first failing line
-- [ ] Deleting or moving an asset behaves as today (no silent loss beyond today's behaviour)
-- [ ] `ucli call <tool> key=value …` reaches any tool of ucli's bridge by its new name
+- [x] `asset search|info|create|modify|move|duplicate|delete|folder|import` work
+- [x] `script read|create|delete|sha|validate` work
+- [x] `prefab create|open|close|save|stage|info` work
+- [x] `ucli batch` sends consecutive bridge lines in one round trip and reports each line's result
+- [x] `ucli batch --stop-on-error` stops at the first failing line
+- [x] Deleting or moving an asset behaves as today (no silent loss beyond today's behaviour)
+- [x] `ucli call <tool> key=value …` reaches any tool of ucli's bridge by its new name
 
 ## Slice 7: Content tools: materials, shaders, textures, ScriptableObjects, UI Toolkit, packages, builds
 

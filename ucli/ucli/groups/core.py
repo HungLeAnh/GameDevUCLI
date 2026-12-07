@@ -32,7 +32,7 @@ def run_batch(ctx: Context, params: dict) -> Result:
     stop_on_error = bool(params.get("stop_on_error"))
 
     def execute_run(run_ctx: Context, run: list[BatchLine]) -> list[Result]:
-        """A run of plain bridge lines goes out as one batch_execute; any other line runs on its own."""
+        """A run of plain bridge lines goes out as one bridge.batch; any other line runs on its own."""
         return _run_bridge_batch(run_ctx, run, stop_on_error) if _is_bridge_run(run) else [run_line(run_ctx, run[0])]
 
     return run_lines(ctx, partition_runs(lines), stop_on_error, _render_block, execute_run)
@@ -40,7 +40,7 @@ def run_batch(ctx: Context, params: dict) -> Result:
 
 def settle_dual_routes(ctx: Context, lines: list[BatchLine]) -> list[BatchLine]:
     """A dual spec (agent while the game runs, else a bridge tool) is a plain bridge call when the game is not
-    running, so consecutive Edit-mode reflect lines still share one batch_execute. One route probe per script."""
+    running, so consecutive Edit-mode reflect lines still share one bridge.batch. One route probe per script."""
     duals = [line for line in lines if _is_dual_bridge_tool(line.spec)]
     if not duals or route.resolve_route(duals[0].spec, ctx) == "agent":
         return lines
@@ -58,7 +58,7 @@ def partition_runs(lines: list[BatchLine]) -> list[list[BatchLine]]:
     for line in lines:
         previous = runs[-1] if runs else None
         extends_run = (previous is not None and _is_bridge_run(previous) and runner.is_plain_bridge_spec(line.spec)
-                       and len(previous) < runner.MAX_COMMANDS_PER_BATCH_EXECUTE)
+                       and len(previous) < runner.MAX_COMMANDS_PER_BATCH)
         if extends_run:
             previous.append(line)
         else:
@@ -71,17 +71,15 @@ def _is_bridge_run(run: list[BatchLine]) -> bool:
 
 
 def _run_bridge_batch(ctx: Context, run: list[BatchLine], stop_on_error: bool) -> list[Result]:
-    commands = [dict(zip(("tool", "params"), runner.bridge_command(l.spec, l.params))) for l in run]
-    report = runner.batch_report(connect_bridge(ctx), {"commands": commands, "failFast": stop_on_error})
+    commands = [dict(zip(("type", "params"), runner.bridge_command(l.spec, l.params))) for l in run]
+    report = runner.batch_report(connect_bridge(ctx), {"commands": commands, "stop_on_error": stop_on_error})
     return [_command_outcome(ctx, line.spec, entry) for line, entry in zip(run, report.get("results", []))]
 
 
 def _command_outcome(ctx: Context, spec: registry.Spec, entry: dict) -> Result:
-    result = entry.get("result") or {}
-    if entry.get("callSucceeded"):
-        return runner.result_from_bridge(ctx, spec, result)
-    message = entry.get("error") or result.get("error") or result.get("message") or "failed"
-    return Result(False, f"error: {message}", result.get("data"), EXIT_FAILED)
+    if entry.get("ok"):
+        return runner.result_from_bridge(ctx, spec, entry.get("result") or {})
+    return Result(False, f"error: {entry.get('error') or 'failed'}", entry.get("data"), EXIT_FAILED)
 
 
 def _render_block(line: BatchLine, outcome: Result) -> str:
@@ -132,14 +130,14 @@ registry.register(STATUS_SPEC)
 
 registry.register(Spec(
     group="call", name=None, route="bridge", tool=None,
-    args=[Arg("tool", "tool", "pos", "str", required=True, help="bridge tool name")],
-    help="Call any bridge tool: call <tool> key=value ... (JSON values, dotted keys nest)"))
+    args=[Arg("tool", "tool", "pos", "str", required=True, help="wire type, e.g. scene.active (see `call bridge.manifest`)")],
+    help="Call any bridge wire type: call <type> key=value ... (e.g. scene.active; JSON values, dotted keys nest)"))
 
 registry.register(Spec(
     group="batch", name=None, route="local", handler=run_batch,
     args=[Arg("file", "file", "opt", "str", short="f", help="script file (default: stdin)"),
           Arg("stop-on-error", "stop_on_error", "flag", "bool")],
-    help="Run ucli lines from stdin or a file; consecutive bridge lines go in one batch_execute"))
+    help="Run ucli lines from stdin or a file; consecutive bridge lines go in one bridge.batch"))
 
 registry.register(Spec(
     group="help", name=None, route="local", handler=run_help,
