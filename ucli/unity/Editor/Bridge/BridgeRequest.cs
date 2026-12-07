@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 
@@ -30,6 +31,10 @@ namespace Ucli.Editor.Bridge
 
         /// <summary>The tool ran and failed: `success: false` plus the reason, and optional detail data.</summary>
         public void Fail(string error, object data = null) => Answer(BridgeReplies.Failure(error, data));
+
+        /// <summary>The handler threw: a tool failure naming the type and the exception, never the stack.</summary>
+        public void FailWithException(Exception exception) =>
+            Fail($"{Type} failed: {exception.GetType().Name}: {exception.Message}");
 
         public void Pending(string jobId, string pollType, double intervalS) =>
             Answer(BridgeReplies.Pending(jobId, pollType, intervalS));

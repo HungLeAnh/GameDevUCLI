@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from tests.fakes import BRIDGE_TOKEN_REJECTED, RESET, FakeBridge
+from tests.fakes import BRIDGE_RELOADED_WHILE_RUNNING, BRIDGE_RELOADING, BRIDGE_TOKEN_REJECTED, RESET, FakeBridge, FinalReply, tool_failure
 from ucli.bridge import MAX_REQUEST_BYTES, BridgeClient, BridgeError, connect_bridge
 from ucli.context import Context, UcliError
 
@@ -285,3 +285,77 @@ def test_a_real_reload_is_waited_out_even_past_the_grace_period(fake_project, mo
     bridge.begin_reload()
     bridge.end_reload(after=0.4)
     assert connect_bridge(make_context(fake_project)).request("get_editor_state", {})["data"] == {"ok": True}
+
+
+def reload_then_reply(bridge, *replies):
+    """A responder whose first answers are replies the bridge sends as a reload begins; later answers succeed."""
+    pending = list(replies)
+
+    def respond(params):
+        if not pending:
+            return {"status": "success", "result": {"success": True, "data": {"ok": True}}}
+        bridge.begin_reload(drop_connections=False)
+        bridge.end_reload(after=0.1)
+        return FinalReply(tool_failure(pending.pop(0)))
+    return respond
+
+
+def test_a_request_a_reload_kept_from_running_is_sent_again_once_the_editor_is_back(fake_project):
+    bridge = fake_project.bridge
+    bridge.respond_with("asset.create", reload_then_reply(bridge, BRIDGE_RELOADING))
+    started = time.monotonic()
+    result = connect_bridge(make_context(fake_project)).request("asset.create", {})
+    assert result["data"] == {"ok": True}
+    assert time.monotonic() - started >= 0.08
+    assert len(bridge.requests_of("asset.create")) == 2
+
+
+def test_a_second_reload_before_the_request_could_run_is_reported_as_not_run_with_exit_3(fake_project):
+    bridge = fake_project.bridge
+    bridge.respond_with("asset.create", reload_then_reply(bridge, BRIDGE_RELOADING, BRIDGE_RELOADING))
+    with pytest.raises(BridgeError) as caught:
+        connect_bridge(make_context(fake_project)).request("asset.create", {})
+    assert caught.value.kind == "unreachable"
+    assert "nothing ran" in str(caught.value)
+    assert len(bridge.requests_of("asset.create")) == 2
+
+
+def test_a_request_running_when_a_reload_began_waits_for_the_editor_then_reports_may_have_run(fake_project):
+    bridge = fake_project.bridge
+    bridge.respond_with("asset.create", reload_then_reply(bridge, BRIDGE_RELOADED_WHILE_RUNNING))
+    started = time.monotonic()
+    with pytest.raises(UcliError) as caught:
+        connect_bridge(make_context(fake_project)).request("asset.create", {})
+    assert caught.value.exit_code == 3
+    assert "it may have run" in str(caught.value)
+    assert time.monotonic() - started >= 0.08
+    assert len(bridge.requests_of("asset.create")) == 1
+
+
+def test_after_a_may_have_run_reload_the_session_serves_the_next_request(fake_project):
+    bridge = fake_project.bridge
+    bridge.respond_with("status", reload_then_reply(bridge, BRIDGE_RELOADED_WHILE_RUNNING))
+    client = connect_bridge(make_context(fake_project))
+    with pytest.raises(UcliError):
+        client.request("status", {})
+    assert client.request("status", {})["data"] == {"ok": True}
+
+
+def test_a_reload_that_never_came_back_fails_fast_instead_of_waiting_out_the_timeout(fake_project):
+    fake_project.bridge.abandon_reload(seconds_ago=600)
+    started = time.monotonic()
+    with pytest.raises(UcliError) as caught:
+        connect_bridge(make_context(fake_project, timeout=30)).request("status", {})
+    assert time.monotonic() - started < 2
+    assert caught.value.exit_code == 3
+    assert "domain reload" in str(caught.value) and "com.gamedev.ucli" in str(caught.value)
+
+
+def test_a_reload_younger_than_the_stale_limit_is_still_waited_for(fake_project, monkeypatch):
+    import ucli.bridge
+    monkeypatch.setattr(ucli.bridge, "RELOAD_STALE_AFTER", 60.0)
+    bridge = fake_project.bridge
+    bridge.respond("status", {"ok": True})
+    bridge.abandon_reload(seconds_ago=30)
+    bridge.end_reload(after=0.15)
+    assert connect_bridge(make_context(fake_project)).request("status", {})["data"] == {"ok": True}

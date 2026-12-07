@@ -28,6 +28,7 @@ namespace Ucli.Tests
         private BridgeSessionState _session;
         private BridgeDiscoveryFile _discoveryFile;
         private bool _isEnabled;
+        private BridgeMainThread _mainThread;
         private BridgeHost _host;
 
         [SetUp]
@@ -39,7 +40,8 @@ namespace Ucli.Tests
             _session.Clear();
             _discoveryFile = new BridgeDiscoveryFile(Path.Combine(_folder, "bridge-test.json"));
             _isEnabled = true;
-            _host = new BridgeHost(_table, _session, _discoveryFile, () => _isEnabled, FirstPort, LastPort, null);
+            _mainThread = new BridgeMainThread(null);
+            _host = NewHost(_discoveryFile);
         }
 
         [TearDown]
@@ -49,6 +51,9 @@ namespace Ucli.Tests
             _session.Clear();
             if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
         }
+
+        private BridgeHost NewHost(BridgeDiscoveryFile discoveryFile) =>
+            new BridgeHost(_table, _session, discoveryFile, () => _isEnabled, FirstPort, LastPort, _mainThread);
 
         private int StartHost()
         {
@@ -70,7 +75,7 @@ namespace Ucli.Tests
             var clock = Stopwatch.StartNew();
             while (!reply.IsCompleted && clock.ElapsedMilliseconds < IoTimeoutMs)
             {
-                _host.Pump();
+                _mainThread.DrainFromUpdate();
                 Thread.Sleep(5);
             }
             Assert.IsTrue(reply.IsCompleted, "a reply within the timeout");
@@ -123,6 +128,19 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void AfterAHandlerThrowsTheBridgeKeepsServing()
+        {
+            _table.Register("test.boom", _ => throw new InvalidOperationException("kaput"));
+            _table.Register("test.fine", _ => UcliToolResult.Ok(null, "fine"));
+            var port = StartHost();
+            AskPumping(port, Request("test.boom"));
+
+            var result = AskPumping(port, Request("test.fine"))["result"];
+
+            Assert.AreEqual("fine", (string)result["message"]);
+        }
+
+        [Test]
         public void StatusAnswersTheEditorStateSnapshot()
         {
             EditorTools.Register(_table);
@@ -171,10 +189,10 @@ namespace Ucli.Tests
         public void TheListeningPortIsRememberedForTheNextStartInThisSession()
         {
             var port = StartHost();
-            _host.Pump();
+            _mainThread.DrainFromUpdate();
             _host.Shutdown();
 
-            var again = new BridgeHost(_table, _session, _discoveryFile, () => true, FirstPort, LastPort, null);
+            var again = NewHost(_discoveryFile);
             try
             {
                 Assert.AreEqual(port, _session.LastPort);
@@ -185,6 +203,77 @@ namespace Ucli.Tests
             {
                 again.Shutdown();
             }
+        }
+
+        // ---- domain reloads -------------------------------------------------------------------
+
+        [Test]
+        public void BeforeAReloadTheDiscoveryFileSaysReloadingAndThePortCloses()
+        {
+            var port = StartHost();
+
+            _host.OnBeforeAssemblyReload();
+
+            var discovery = JObject.Parse(File.ReadAllText(_discoveryFile.Path));
+            Assert.IsTrue((bool)discovery["reloading"]);
+            Assert.AreEqual(port, (int)discovery["port"]);
+            Assert.Throws<System.Net.Sockets.SocketException>(() => Connect(port).Dispose());
+        }
+
+        [Test]
+        public void ARequestWaitingForTheMainThreadAtAReloadFailsWithTheBridgeIsReloadingAndNeverRuns()
+        {
+            var ran = false;
+            _table.Register("test.mutate", _ => { ran = true; return UcliToolResult.Ok(null); });
+            var port = StartHost();
+            var request = Request("test.mutate"); // SessionState: main thread only
+            var reply = Task.Run(() => Exchange(port, request));
+            Thread.Sleep(300); // the request reaches the queue; the main thread (this test) does not drain it
+
+            _host.OnBeforeAssemblyReload();
+            _mainThread.DrainFromUpdate();
+
+            Assert.IsTrue(reply.Wait(IoTimeoutMs));
+            Assert.IsFalse((bool)reply.Result["result"]["success"]);
+            Assert.AreEqual("the bridge is reloading", (string)reply.Result["result"]["error"]);
+            Assert.IsFalse(ran);
+        }
+
+        [Test]
+        public void ARequestWhoseHandlerIsRunningWhenAReloadBeginsIsReportedAsMayHaveRun()
+        {
+            _table.Register("test.reloads", _ =>
+            {
+                _host.OnBeforeAssemblyReload(); // a reload that begins inside the handler
+                return UcliToolResult.Ok(null);
+            });
+            var port = StartHost();
+
+            var result = AskPumping(port, Request("test.reloads"))["result"];
+
+            Assert.IsFalse((bool)result["success"]);
+            Assert.AreEqual("the bridge began a domain reload while the request was running; it may have run",
+                (string)result["error"]);
+        }
+
+        [Test]
+        public void AfterAReloadTheBridgeIsBackOnTheSamePortWithTheSameTokenAndReady()
+        {
+            var port = StartHost();
+            _mainThread.DrainFromUpdate();
+            var token = _session.LoadOrCreateToken();
+            _host.OnBeforeAssemblyReload();
+
+            // A reload rebuilds every object: a new host and discovery file over the same SessionState.
+            _host = NewHost(new BridgeDiscoveryFile(_discoveryFile.Path));
+            StartHost();
+
+            var discovery = JObject.Parse(File.ReadAllText(_discoveryFile.Path));
+            Assert.AreEqual(port, _host.Port);
+            Assert.AreEqual(port, (int)discovery["port"]);
+            Assert.AreEqual(token, (string)discovery["token"]);
+            Assert.IsFalse((bool)discovery["reloading"]);
+            Assert.AreEqual("success", (string)AskPumping(port, Request("no.such-tool"))["status"]);
         }
 
         // ---- the per-user switch --------------------------------------------------------------

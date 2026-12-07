@@ -59,13 +59,13 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 
 ## Slice 2: Resilience: reloads, unfocused Editor, several clients
 
-- [ ] A command sent during a script-compile domain reload waits for the reload and then succeeds, without the caller retrying
-- [ ] The discovery file reports `reloading` for the whole reload window, and the port and token stay valid afterwards
-- [ ] Commands are answered while the Editor window is unfocused or minimized, with no added latency of more than 1 s
-- [ ] Two ucli processes calling the bridge at the same time both get their replies (neither connection is dropped)
-- [ ] ucli commands do not stall while another program (for example Claude Code's MCP server on MCP for Unity's bridge) is connected to the same Editor
-- [ ] A request cut off after it was fully sent is reported as "may have run" (exit 3), not re-sent, as today
-- [ ] A tool that throws returns a tool error with the exception message, and the bridge keeps serving
+- [x] A command sent during a script-compile domain reload waits for the reload and then succeeds, without the caller retrying
+- [x] The discovery file reports `reloading` for the whole reload window, and the port and token stay valid afterwards
+- [x] Commands are answered while the Editor window is unfocused or minimized, with no added latency of more than 1 s
+- [x] Two ucli processes calling the bridge at the same time both get their replies (neither connection is dropped)
+- [x] ucli commands do not stall while another program (for example Claude Code's MCP server on MCP for Unity's bridge) is connected to the same Editor
+- [x] A request cut off after it was fully sent is reported as "may have run" (exit 3), not re-sent, as today
+- [x] A tool that throws returns a tool error with the exception message, and the bridge keeps serving
 - [ ] Round trip for `ucli status` (bridge time, excluding Python start-up) is no worse than today: median at most 30 ms over 20 calls
 
 ## Slice 3: ucli's own tools off MCP (reflect ops, console, missing, assets, prefab)

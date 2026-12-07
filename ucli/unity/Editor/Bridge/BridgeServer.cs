@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Ucli.Editor.Bridge
 {
@@ -14,7 +15,8 @@ namespace Ucli.Editor.Bridge
     /// frames, `ping`, the token rule, the deadline for strangers). Up to <see cref="MaxClients"/> connections, one
     /// thread each; a connection over the limit is greeted, told <see cref="TooManyClients"/> and closed. Each
     /// authenticated request is raised through <see cref="RequestReceived"/> and its reply awaited for the client's
-    /// `timeout_ms`. Knows nothing about tools: the host answers the requests.
+    /// `timeout_ms`; a handler that throws answers a tool error and the connection keeps serving. Every connection's
+    /// failures stay on its own thread. Knows nothing about tools: the host answers the requests.
     /// </summary>
     internal sealed class BridgeServer
     {
@@ -26,6 +28,7 @@ namespace Ucli.Editor.Bridge
         public const string StoppedMessage = "the bridge stopped";
         public const int DefaultUnauthenticatedDeadlineMs = 5000;
         private const int SendTimeoutMs = 30000; // a client that stops reading cannot hold its thread forever
+        private const int ReplyDeliveryWaitMs = 2000; // Stop's wait for the replies it failed to be written
         private const int Backlog = 16;
 
         private readonly object _gate = new object();
@@ -35,6 +38,7 @@ namespace Ucli.Editor.Bridge
         private TcpListener _listener;
         private string _token;
         private bool _stopped;
+        private string _stopReason = StoppedMessage;
 
         public BridgeServer(int unauthenticatedDeadlineMs = DefaultUnauthenticatedDeadlineMs)
         {
@@ -63,25 +67,43 @@ namespace Ucli.Editor.Bridge
         }
 
         /// <summary>
-        /// Closes the listener, fails every request in flight (its client still gets that reply, then the connection
-        /// closes) and closes every idle client. Idempotent.
+        /// Closes the listener, fails every request in flight with <paramref name="reason"/> and closes every idle
+        /// client. Returns once the failed requests' clients have their reply (bounded by a short wait): a domain
+        /// reload that follows at once must not cut those replies off. Idempotent.
         /// </summary>
-        public void Stop()
+        public void Stop(string reason = StoppedMessage)
         {
             TcpListener listener;
-            List<BridgeRequest> inFlight;
+            List<KeyValuePair<TcpClient, BridgeRequest>> inFlight;
             List<TcpClient> idleClients;
             lock (_gate)
             {
                 if (_stopped) return;
                 _stopped = true;
+                _stopReason = reason;
                 listener = _listener;
-                inFlight = new List<BridgeRequest>(_inFlight.Values);
+                inFlight = _inFlight.ToList();
                 idleClients = _clients.Where(client => !_inFlight.ContainsKey(client)).ToList();
             }
             listener?.Stop();
-            foreach (var request in inFlight) request.Fail(StoppedMessage);
+            foreach (var pair in inFlight) pair.Value.Fail(reason);
             foreach (var client in idleClients) client.Close();
+            AwaitDeparture(inFlight.Select(pair => pair.Key).ToList());
+        }
+
+        /// <summary>Waits until each of <paramref name="clients"/> has left (its last reply written), at most a moment.</summary>
+        private void AwaitDeparture(List<TcpClient> clients)
+        {
+            var clock = Stopwatch.StartNew();
+            lock (_gate)
+            {
+                while (clients.Any(_clients.Contains))
+                {
+                    var remainingMs = ReplyDeliveryWaitMs - (int)clock.ElapsedMilliseconds;
+                    if (remainingMs <= 0) return;
+                    Monitor.Wait(_gate, remainingMs);
+                }
+            }
         }
 
         private bool IsStopped
@@ -187,8 +209,12 @@ namespace Ucli.Editor.Bridge
             }
             finally
             {
-                lock (_gate) _clients.Remove(client);
                 client.Close();
+                lock (_gate)
+                {
+                    _clients.Remove(client);
+                    Monitor.PulseAll(_gate);
+                }
             }
         }
 
@@ -203,7 +229,7 @@ namespace Ucli.Editor.Bridge
         {
             lock (_gate)
             {
-                if (_stopped) request.Fail(StoppedMessage);
+                if (_stopped) request.Fail(_stopReason);
                 else _inFlight[client] = request;
             }
             if (!request.IsDone) Raise(request, timeoutMs);
@@ -215,8 +241,20 @@ namespace Ucli.Editor.Bridge
         {
             var handler = RequestReceived;
             if (handler == null) request.Fail("the bridge has no request handler");
-            else handler(request);
+            else RaiseIsolated(handler, request);
             if (!request.Reply.Wait(timeoutMs)) request.Expire(timeoutMs);
+        }
+
+        private static void RaiseIsolated(Action<BridgeRequest> handler, BridgeRequest request)
+        {
+            try
+            {
+                handler(request);
+            }
+            catch (Exception ex)
+            {
+                request.FailWithException(ex);
+            }
         }
     }
 }

@@ -20,6 +20,8 @@ HANDSHAKE = "WELCOME UCLI-BRIDGE 1"
 AGENT_HANDSHAKE = "WELCOME UCLI-AGENT 1"
 RESET = object()  # sentinel a responder returns to make the server drop the connection with a TCP reset
 BRIDGE_TOKEN_REJECTED = "bad or missing bridge token"
+BRIDGE_RELOADING = "the bridge is reloading"  # a request still queued when a domain reload began: it never ran
+BRIDGE_RELOADED_WHILE_RUNNING = "the bridge began a domain reload while the request was running; it may have run"
 AGENT_TOKEN_REJECTED = "bad or missing agent token"
 
 
@@ -130,11 +132,21 @@ class FakeBridge:
         self.discovery_file.parent.mkdir(parents=True, exist_ok=True)
         self.discovery_file.write_text(json.dumps(payload), encoding="utf-8")
 
-    def begin_reload(self) -> None:
-        """Editor starts a domain reload: the discovery file says reloading and the port refuses connections."""
+    def begin_reload(self, drop_connections: bool = True) -> None:
+        """Editor starts a domain reload: the discovery file says reloading and the port refuses connections.
+        `drop_connections=False` from inside a responder: its reply still goes out before that connection closes
+        (what the real bridge does with a request in flight)."""
         self._close_listener()
-        self._drop_connections()
+        if drop_connections:
+            self._drop_connections()
         self.write_discovery(reloading=True)
+
+    def abandon_reload(self, seconds_ago: float) -> None:
+        """A reload began `seconds_ago` and its bridge never came back (e.g. com.gamedev.ucli was removed or
+        downgraded): the Editor is alive, the port refuses connections, the file still says reloading."""
+        self.begin_reload()
+        marked_at = time.time() - seconds_ago
+        os.utime(self.discovery_file, (marked_at, marked_at))
 
     def close_editor(self) -> None:
         """The Editor stopped answering: the port refuses connections, the discovery file still says not reloading."""

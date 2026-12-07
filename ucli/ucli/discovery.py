@@ -1,7 +1,8 @@
 """Finds the Editor's ucli bridge: `~/.ucli/bridge-<project hash>.json` (`UCLI_HOME` moves it), written by the Editor.
 
 `{"port", "pid", "token", "reloading", "unity_version", "project_path", "started_at"}`. A file whose Editor pid is no
-longer alive is left over from a crash: it is deleted and ignored. While the user has the bridge turned off, the
+longer alive is left over from a crash: it is deleted and ignored. The Editor rewrites the file when a domain reload
+begins, so a reloading file's modification time tells when that reload began. While the user has the bridge turned off, the
 Editor writes only `bridge-<hash>.disabled` (`{"pid"}`) so the client can say so instead of "not running".
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ class BridgeDiscovery:
     reloading: bool
     unity_version: str
     project_path: str
+    reloading_since: float | None = None  # epoch seconds the reload was marked; None when not reloading
 
 
 def discovery_path(hash_: str) -> Path:
@@ -45,9 +47,11 @@ def read_discovery(hash_: str) -> BridgeDiscovery | None:
     if not pid_alive(pid):
         _remove(path)
         return None
-    return BridgeDiscovery(port=port, pid=pid, token=token, reloading=bool(payload.get("reloading", False)),
+    reloading = bool(payload.get("reloading", False))
+    return BridgeDiscovery(port=port, pid=pid, token=token, reloading=reloading,
                            unity_version=str(payload.get("unity_version") or ""),
-                           project_path=str(payload.get("project_path") or ""))
+                           project_path=str(payload.get("project_path") or ""),
+                           reloading_since=_modified_at(path) if reloading else None)
 
 
 def is_disabled(hash_: str) -> bool:
@@ -110,6 +114,13 @@ def _read_object(path: Path) -> dict[str, Any] | None:
     except (OSError, ValueError):
         return None
     return payload if isinstance(payload, dict) else None
+
+
+def _modified_at(path: Path) -> float | None:
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return None  # removed since it was read
 
 
 def _is_int(value: Any) -> bool:

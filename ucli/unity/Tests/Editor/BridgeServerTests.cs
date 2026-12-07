@@ -40,9 +40,9 @@ namespace Ucli.Tests
 
         private int StartServer() => _server.Start(0, FirstPort, LastPort, Token);
 
-        private static string Json(string type, string token = Token, int? timeoutMs = null)
+        private static string Json(string type, string token = Token, int? timeoutMs = null, JObject parameters = null)
         {
-            var envelope = new JObject { ["type"] = type, ["params"] = new JObject() };
+            var envelope = new JObject { ["type"] = type, ["params"] = parameters ?? new JObject() };
             if (token != null) envelope["token"] = token;
             if (timeoutMs != null) envelope["timeout_ms"] = timeoutMs;
             return envelope.ToString();
@@ -259,6 +259,52 @@ namespace Ucli.Tests
             StringAssert.Contains("type", (string)reply["error"]);
         }
 
+        // ---- failures -----------------------------------------------------------------------
+
+        [Test]
+        public void AThrowingRequestHandlerBecomesAToolErrorAndTheNextRequestIsServed()
+        {
+            var calls = 0;
+            _server.RequestReceived += request =>
+            {
+                if (calls++ == 0) throw new InvalidOperationException("kaput");
+                request.Complete(new JObject { ["served"] = true });
+            };
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                var failed = Ask(stream, Json("test.boom"))["result"];
+                var served = Ask(stream, Json("test.boom"))["result"];
+
+                Assert.IsFalse((bool)failed["success"]);
+                Assert.AreEqual("test.boom failed: InvalidOperationException: kaput", (string)failed["error"]);
+                Assert.IsTrue((bool)served["data"]["served"]);
+            }
+        }
+
+        [Test]
+        public void AThrowingRequestHandlerLeavesOtherConnectionsOpen()
+        {
+            _server.RequestReceived += request =>
+            {
+                if (request.Type == "test.boom") throw new InvalidOperationException("kaput");
+                request.Complete(null);
+            };
+            var port = StartServer();
+
+            using (var bystander = Connect(port))
+            {
+                var bystanderStream = Greeted(bystander);
+                Assert.IsTrue((bool)Ask(bystanderStream, Json("test.fine"))["result"]["success"]);
+
+                Exchange(port, Json("test.boom"));
+
+                Assert.IsTrue((bool)Ask(bystanderStream, Json("test.fine"))["result"]["success"]);
+            }
+        }
+
         // ---- several clients ------------------------------------------------------------------
 
         [Test]
@@ -278,6 +324,31 @@ namespace Ucli.Tests
             Assert.IsTrue(Task.WaitAll(new Task[] { first, second }, IoTimeoutMs), "neither client blocks the other");
             Assert.AreEqual("first", (string)first.Result["result"]["data"]["type"]);
             Assert.AreEqual("second", (string)second.Result["result"]["data"]["type"]);
+        }
+
+        [Test]
+        public void TwoClientsInterleavedAreEachAnsweredInOrder()
+        {
+            _server.RequestReceived += request => request.Complete(request.Params);
+            var port = StartServer();
+
+            using (var first = Connect(port))
+            using (var second = Connect(port))
+            {
+                var firstStream = Greeted(first);
+                var secondStream = Greeted(second);
+                for (var round = 0; round < 3; round++)
+                {
+                    SendFrame(firstStream, Json("echo", parameters: new JObject { ["from"] = "first", ["round"] = round }));
+                    SendFrame(secondStream, Json("echo", parameters: new JObject { ["from"] = "second", ["round"] = round }));
+
+                    var firstData = JObject.Parse(ReadFrame(firstStream))["result"]["data"];
+                    var secondData = JObject.Parse(ReadFrame(secondStream))["result"]["data"];
+
+                    Assert.AreEqual(new JObject { ["from"] = "first", ["round"] = round }, firstData);
+                    Assert.AreEqual(new JObject { ["from"] = "second", ["round"] = round }, secondData);
+                }
+            }
         }
 
         [Test]
@@ -353,6 +424,46 @@ namespace Ucli.Tests
 
                 Assert.IsTrue(pending.Wait(IoTimeoutMs));
                 Assert.AreEqual("the bridge stopped", (string)pending.Result["result"]["error"]);
+            }
+        }
+
+        [Test]
+        public void StopWithAReasonFailsTheRequestInFlightWithThatReason()
+        {
+            var received = new ManualResetEventSlim();
+            _server.RequestReceived += request => received.Set();
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                var pending = Task.Run(() => Ask(stream, Json("status", timeoutMs: 30000)));
+                Assert.IsTrue(received.Wait(IoTimeoutMs));
+
+                _server.Stop("the bridge is reloading");
+
+                Assert.IsTrue(pending.Wait(IoTimeoutMs));
+                Assert.AreEqual("the bridge is reloading", (string)pending.Result["result"]["error"]);
+            }
+        }
+
+        [Test]
+        public void StopReturnsOnlyOnceTheRequestInFlightHasItsReply()
+        {
+            var received = new ManualResetEventSlim();
+            _server.RequestReceived += request => received.Set();
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                SendFrame(stream, Json("status", timeoutMs: 30000));
+                Assert.IsTrue(received.Wait(IoTimeoutMs));
+
+                _server.Stop();
+
+                Assert.IsTrue(stream.DataAvailable, "the reply was written before Stop returned (a domain reload may follow at once)");
+                Assert.AreEqual("the bridge stopped", (string)JObject.Parse(ReadFrame(stream))["result"]["error"]);
             }
         }
 

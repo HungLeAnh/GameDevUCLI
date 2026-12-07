@@ -1,5 +1,6 @@
 import json
 import os
+import time
 
 import pytest
 
@@ -20,10 +21,24 @@ def test_the_discovery_file_lives_in_ucli_home(state_home):
 
 
 def test_a_live_editors_discovery_file_is_read(state_home):
-    write_discovery(state_home, reloading=True)
+    write_discovery(state_home)
     found = discovery.read_discovery("abcd1234")
-    assert found == discovery.BridgeDiscovery(port=6501, pid=os.getpid(), token="f" * 32, reloading=True,
+    assert found == discovery.BridgeDiscovery(port=6501, pid=os.getpid(), token="f" * 32, reloading=False,
                                               unity_version="2022.3.62f3", project_path="D:/Game")
+
+
+def test_a_reloading_discovery_file_tells_when_the_reload_was_marked(state_home):
+    write_discovery(state_home, reloading=True)
+    marked_at = time.time() - 42
+    os.utime(discovery.discovery_path("abcd1234"), (marked_at, marked_at))
+    found = discovery.read_discovery("abcd1234")
+    assert found.reloading is True
+    assert found.reloading_since == pytest.approx(marked_at, abs=1)
+
+
+def test_a_discovery_file_that_is_not_reloading_has_no_reload_time(state_home):
+    write_discovery(state_home)
+    assert discovery.read_discovery("abcd1234").reloading_since is None
 
 
 def test_a_missing_discovery_file_reads_as_none(state_home):
