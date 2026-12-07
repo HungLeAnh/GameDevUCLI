@@ -19,8 +19,8 @@ from ucli.groups import load_group
 MANIFEST = Path(__file__).parent / "fixtures" / "bridge_manifest.json"
 
 # Whole groups whose bridge commands still use an MCP for Unity tool.
-PENDING_GROUPS = {"anim", "build", "cam", "comp", "gen", "gfx", "go", "mat", "menu", "pb", "phys", "pkg", "prof",
-                  "scene", "script", "shader", "so", "tex", "uitk", "vfx", "editor", "tag", "layer"}
+PENDING_GROUPS = {"anim", "build", "cam", "gen", "gfx", "mat", "pb", "phys", "pkg", "prof", "script", "shader", "so", "tex",
+                  "uitk", "vfx"}
 # Single specs of a group that is otherwise migrated.
 PENDING_SPECS = {("asset", name) for name in ("search", "info", "create", "modify", "folder", "import", "delete",
                                               "move", "duplicate")}
@@ -101,7 +101,7 @@ def test_the_pending_lists_name_only_specs_that_are_still_on_mcp():
     assert not [pair for pair in PENDING_SPECS if pair in migrated_keys]
     for group in PENDING_GROUPS:
         specs = registry.specs_of(group)
-        assert not specs or any(spec.tool is not None for spec in specs) or group in {"editor"}, group
+        assert not specs or any(spec.tool is not None for spec in specs), group
 
 
 def test_the_console_cursor_read_has_its_own_wire_type_in_the_manifest():
@@ -126,6 +126,9 @@ def answer_like_the_bridge(bridge) -> None:
     started = success({"job_id": "j1", "status": "running"})
     started["result"]["pending"] = {"job_id": "j1", "poll": "test.job", "interval_s": 0.01}
     bridge.respond("exec", {"result": "x"})
+    bridge.respond("close", None)
+    bridge.respond("go.find", {"objects": [], "totalCount": 0})
+    bridge.respond("scene.hierarchy", {"nodes": [], "total": 0, "truncated": False})
     bridge.respond("refresh", {"resulting_state": "idle"})
     bridge.respond("status", idle)
     bridge.respond("console", [])
@@ -140,6 +143,8 @@ HANDLER_COMMANDS = [
     ["test", "run", "--mode", "EditMode", "--group", "A", "--filter", "X.Y,Bare", "--category", "c", "--assembly", "a"],
     ["test", "job", "j1"],
     ["dev", "agent-define", "on"],
+    ["go", "find", "x"],
+    ["scene", "tree"],
 ]
 
 

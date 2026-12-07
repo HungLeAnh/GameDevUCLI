@@ -30,6 +30,42 @@
     "pending": false
   },
   {
+    "type": "close",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "comp.add",
+    "params": [
+      "componentType",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "comp.remove",
+    "params": [
+      "componentIndex",
+      "componentType",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "comp.set",
+    "params": [
+      "componentIndex",
+      "componentType",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
     "type": "console",
     "params": [
       "count",
@@ -93,6 +129,53 @@
     "pending": false
   },
   {
+    "type": "editor.pause",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "editor.play",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "editor.redo",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "editor.selection",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "editor.state",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "editor.stop",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "editor.tool",
+    "params": [
+      "toolName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "editor.undo",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "editor.windows",
+    "params": [],
+    "pending": false
+  },
+  {
     "type": "exec",
     "params": [
       "code",
@@ -116,9 +199,120 @@
     "pending": false
   },
   {
+    "type": "go.components",
+    "params": [
+      "cursor",
+      "id",
+      "includeProperties",
+      "pageSize"
+    ],
+    "pending": false
+  },
+  {
+    "type": "go.create",
+    "params": [
+      "componentProperties",
+      "layer",
+      "name",
+      "parent",
+      "position",
+      "primitiveType",
+      "rotation",
+      "scale",
+      "tag"
+    ],
+    "pending": false
+  },
+  {
+    "type": "go.delete",
+    "params": [
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "go.duplicate",
+    "params": [
+      "new_name",
+      "parent",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "go.find",
+    "params": [
+      "includeInactive",
+      "pageSize",
+      "searchMethod",
+      "searchTerm"
+    ],
+    "pending": false
+  },
+  {
+    "type": "go.get",
+    "params": [
+      "id"
+    ],
+    "pending": false
+  },
+  {
+    "type": "go.modify",
+    "params": [
+      "componentProperties",
+      "layer",
+      "name",
+      "parent",
+      "position",
+      "rotation",
+      "scale",
+      "searchMethod",
+      "setActive",
+      "tag",
+      "target"
+    ],
+    "pending": false
+  },
+  {
     "type": "invoke",
     "params": [
       "expr"
+    ],
+    "pending": false
+  },
+  {
+    "type": "layer.add",
+    "params": [
+      "layerName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "layer.list",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "layer.remove",
+    "params": [
+      "layerName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "menu.list",
+    "params": [
+      "refresh",
+      "search"
+    ],
+    "pending": false
+  },
+  {
+    "type": "menu.run",
+    "params": [
+      "menu_path"
     ],
     "pending": false
   },
@@ -195,6 +389,55 @@
     "pending": false
   },
   {
+    "type": "scene.active",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "scene.build",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "scene.create",
+    "params": [
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "scene.hierarchy",
+    "params": [
+      "depth",
+      "pageSize",
+      "root"
+    ],
+    "pending": false
+  },
+  {
+    "type": "scene.list",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "scene.load",
+    "params": [
+      "additive",
+      "buildIndex",
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "scene.save",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
     "type": "set",
     "params": [
       "expr",
@@ -205,6 +448,25 @@
   {
     "type": "status",
     "params": [],
+    "pending": false
+  },
+  {
+    "type": "tag.add",
+    "params": [
+      "tagName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tag.list",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "tag.remove",
+    "params": [
+      "tagName"
+    ],
     "pending": false
   },
   {

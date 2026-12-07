@@ -117,7 +117,7 @@ namespace Ucli.Tests
         public void DumpInvokeAndFindAnswerThroughTheirOwnTypes()
         {
             Assert.IsTrue(HandlerOf("dump")(new JObject { ["expr"] = "G:/UcliTestRoot:SampleBehaviour", ["depth"] = 1 }).IsSuccess);
-            Assert.AreEqual("0", (string)HandlerOf("invoke")(new JObject { ["expr"] = "G:/UcliTestRoot.transform.GetSiblingIndex()" }).Data["value"]);
+            Assert.AreEqual(Root.transform.GetSiblingIndex().ToString(), (string)HandlerOf("invoke")(new JObject { ["expr"] = "G:/UcliTestRoot.transform.GetSiblingIndex()" }).Data["value"]);
             var found = HandlerOf("find")(new JObject { ["expr"] = "UcliTestRoot" });
             CollectionAssert.Contains(((JArray)found.Data["items"]).Select(i => (string)i), "/UcliTestRoot (GameObject)");
         }

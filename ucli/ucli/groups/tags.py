@@ -1,12 +1,12 @@
-"""tag / layer: list, add and remove project tags and layers (get_tags/get_layers + manage_editor)."""
+"""tag / layer: list, add and remove project tags and layers (served by ucli's own bridge)."""
 from __future__ import annotations
 
-from .dsl import bridge_spec, pos
+from .dsl import native_spec, pos
 
-bridge_spec("tag", "list", "get_tags", help="project tags")
-bridge_spec("tag", "add", "manage_editor", "add_tag", [pos("name", "tagName")], help="add a tag")
-bridge_spec("tag", "remove", "manage_editor", "remove_tag", [pos("name", "tagName")], help="remove a tag")
+native_spec("tag", "list", help="project tags")
+native_spec("tag", "add", [pos("name", "tagName")], help="add a tag")
+native_spec("tag", "remove", [pos("name", "tagName")], help="remove a tag")
 
-bridge_spec("layer", "list", "get_layers", help="project layers as index: name")
-bridge_spec("layer", "add", "manage_editor", "add_layer", [pos("name", "layerName")], help="add a layer")
-bridge_spec("layer", "remove", "manage_editor", "remove_layer", [pos("name", "layerName")], help="remove a layer")
+native_spec("layer", "list", help="project layers as index: name")
+native_spec("layer", "add", [pos("name", "layerName")], help="add a layer")
+native_spec("layer", "remove", [pos("name", "layerName")], help="remove a layer")

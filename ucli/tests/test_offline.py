@@ -498,18 +498,17 @@ def test_close_asks_the_bridge_to_exit_and_waits_until_the_port_stops_answering(
     def exit_editor(params):
         bridge.close_editor()  # the Editor goes away before it can answer
         return RESET
-    bridge.respond_with("exec", exit_editor)
+    bridge.respond_with("close", exit_editor)
     code, out = run(capsys, "close")
     assert (code, out.strip()) == (0, "editor closed")
-    sent = bridge.requests_of("exec")[0]
-    assert "EditorApplication.Exit(0)" in sent["code"] and sent["safety_checks"] is False
-    assert "action" not in sent
+    assert bridge.requests_of("close") == [{}]
+    assert not bridge.requests_of("exec")
 
 
 def test_close_reports_a_timeout_when_the_editor_keeps_answering(fake_project, capsys, monkeypatch):
     import ucli.groups.offline as offline
     monkeypatch.setattr(offline, "CLOSE_POLL_SECONDS", 0.01)
-    fake_project.bridge.respond("exec", {"result": None})
+    fake_project.bridge.respond("close", None)
     code, out = run(capsys, "close", "--timeout", "0.2")
     assert code == 4 and "still answering" in out
 
@@ -521,7 +520,7 @@ def test_close_without_an_editor_is_exit_3(fake_project, capsys):
 
 
 def test_close_surfaces_a_tool_refusal(fake_project, capsys):
-    fake_project.bridge.respond_failure("exec", "Blocked pattern detected")
+    fake_project.bridge.respond_failure("close", "Blocked pattern detected")
     code, out = run(capsys, "close")
     assert code == 1 and "refused to exit" in out
 

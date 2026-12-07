@@ -25,7 +25,8 @@ Pass 1 is written as the golden (`<out>/<name>/<group>/<command>.txt|.json`, `_i
 codes). Pass 2 is then checked against pass 1 with the reviewed rule table (`tests/live/goldens/volatile.toml`,
 through `json_compare.compare` with each invocation's time window): every remaining difference is written to
 `<out>/<name>/_rule_check.txt` (merged with earlier runs' lines for commands not captured this time). The project's
-`git status` is checked before and after. A command in `[single_pass_in.<name>]` runs in pass 1 only; the report
+`git status` and the content of every file it lists are checked before and after (tests/live/repo_guard.py): a run that
+leaves the game repo different fails. A command in `[single_pass_in.<name>]` runs in pass 1 only; the report
 explains it with its reason instead of checking it.
 """
 from __future__ import annotations
@@ -33,7 +34,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
 import tempfile
 import time
@@ -69,6 +69,7 @@ from tests.live.golden_state import (  # noqa: E402
     SCRATCH, Ucli, enter_golden_scene, foreground_window, leave_golden_scene, normalise_window_layout,
     restore_window_layout, return_focus, save_window_layout,
 )
+from tests.live import repo_guard  # noqa: E402
 from tests.live.json_compare import RunWindow, compare, load_rules  # noqa: E402
 from tests.live.text_compare import compare_text, text_rules  # noqa: E402
 
@@ -279,11 +280,6 @@ def run_all(runner: CaptureRunner, commands: list[Command], passes: int, restart
     return results
 
 
-def git_status(project: Path) -> str:
-    done = subprocess.run(["git", "status", "--porcelain"], cwd=project, capture_output=True, text=True)
-    return done.stdout
-
-
 def write_goldens(out: Path, captures: dict[str, Capture], commands: list[Command], meta: dict) -> None:
     """Writes one .txt/.json pair per command and merges them into `_index.json` (a partial run keeps the rest)."""
     index_path = out / "_index.json"
@@ -319,20 +315,23 @@ def rule_check(golden: dict[str, Capture], second: dict[str, Capture], commands:
     return problems
 
 
-def check_text(golden: str, actual: str, key: str, rule_table: dict, window: RunWindow) -> list[str]:
-    """MCP for Unity's ports (6400 up) stand in for the own bridge's while the goldens come from it."""
-    return compare_text(golden, actual, text_rules(rule_table, key), window, ports=MCP_PORTS)
+def check_text(golden: str, actual: str, key: str, rule_table: dict, window: RunWindow,
+               ports: range = MCP_PORTS) -> list[str]:
+    """`ports` is the range the output under test may hold in a `port` leaf: MCP for Unity's (6400 up) while the goldens
+    are captured from it (the default), ucli's own bridge's (6500-6599) when the output comes from our bridge."""
+    return compare_text(golden, actual, text_rules(rule_table, key), window, ports=ports)
 
 
-def check_json(golden: str, actual: str, key: str, rule_table: dict, window: RunWindow) -> list[str]:
+def check_json(golden: str, actual: str, key: str, rule_table: dict, window: RunWindow,
+               ports: range = MCP_PORTS) -> list[str]:
     """`--json` output: a document field for field; an error line (not JSON) as text, with the text rules."""
     try:
         expected, document = json.loads(golden), json.loads(actual)
     except ValueError:
-        return [f"json-form text: {line}" for line in check_text(golden, actual, key, rule_table, window)]
+        return [f"json-form text: {line}" for line in check_text(golden, actual, key, rule_table, window, ports)]
     # No `earlier`: a sequence restarts with every domain reload, and the passes are reloads apart.
     return [f"json: {line}" for line in compare(expected, document, load_rules(rule_table, key), window,
-                                                ports=MCP_PORTS)]
+                                                ports=ports)]
 
 
 def write_rule_check(report: Path, problems: dict[str, list[str]], started: int,
@@ -425,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
     ucli = Ucli(args.project.resolve(), args.ucli_path.resolve() if args.ucli_path else None)
     runner = CaptureRunner(ucli, catalog, args.name)
     rule_table = tomllib.loads(args.rules.read_text(encoding="utf-8"))
-    status_before = git_status(args.project)
+    repo_before = repo_guard.snapshot(args.project)
     started = int(time.time())
     saved_layout = save_window_layout(ucli, Path(tempfile.gettempdir()) / f"ucli-golden-layout-{args.name}.wlt")
     try:

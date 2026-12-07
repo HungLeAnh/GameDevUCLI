@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
@@ -12,7 +13,7 @@ namespace Ucli.Editor.Bridge.Tools
     /// <summary>
     /// `test.run` (keys `mode`, `testNames`, `groupNames`, `categoryNames`, `assemblyNames`, `includeFailedTests`): starts a
     /// Test Runner run as a job and answers `pending` (poll `test.job`) with `{job_id, status, mode, include_details,
-    /// include_failed_tests}`. Dirty scenes that have a file are saved first, so no save dialog blocks the run.
+    /// include_failed_tests}`. A dirty scene outside ucli's scratch folders stops the run with an error (never saved: see TestRunGuard); dirty scratch scenes are saved first, so no save dialog blocks the run.
     /// </summary>
     internal static class TestRunOps
     {
@@ -35,7 +36,10 @@ namespace Ucli.Editor.Bridge.Tools
                 categoryNames = Names(parameters, "categoryNames"),
                 assemblyNames = Names(parameters, "assemblyNames"),
             };
-            SaveDirtyScenes();
+            var scenes = OpenScenes();
+            var problem = TestRunGuard.Problem(scenes);
+            if (problem != null) return UcliToolResult.Fail(problem);
+            SaveScratchScenes(scenes);
             var job = store.Start(mode.Value.ToString(), TestJobStore.Now());
             try
             {
@@ -72,13 +76,23 @@ namespace Ucli.Editor.Bridge.Tools
             return kept.Length == 0 ? null : kept;
         }
 
-        private static void SaveDirtyScenes()
+        private static List<OpenSceneInfo> OpenScenes()
         {
+            var scenes = new List<OpenSceneInfo>();
             for (var i = 0; i < SceneManager.sceneCount; i++)
             {
                 var scene = SceneManager.GetSceneAt(i);
-                if (!scene.isDirty || string.IsNullOrEmpty(scene.path)) continue;
-                if (!EditorSceneManager.SaveScene(scene)) Debug.LogWarning($"[ucli] test run: could not save the scene {scene.path}");
+                scenes.Add(new OpenSceneInfo(scene.path, scene.isDirty));
+            }
+            return scenes;
+        }
+
+        private static void SaveScratchScenes(IReadOnlyList<OpenSceneInfo> scenes)
+        {
+            foreach (var path in TestRunGuard.ScenesToSave(scenes))
+            {
+                var scene = SceneManager.GetSceneByPath(path);
+                if (scene.IsValid() && !EditorSceneManager.SaveScene(scene)) Debug.LogWarning($"[ucli] test run: could not save the scene {path}");
             }
         }
     }

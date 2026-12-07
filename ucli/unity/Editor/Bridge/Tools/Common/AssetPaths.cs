@@ -1,4 +1,5 @@
 using System;
+using UnityEditor;
 
 namespace Ucli.Editor.Bridge.Tools
 {
@@ -22,6 +23,23 @@ namespace Ucli.Editor.Bridge.Tools
                                 || candidate.StartsWith(PackagesRoot, StringComparison.OrdinalIgnoreCase);
             path = isProjectPath ? candidate : AssetsRoot + candidate.TrimStart('/');
             return true;
+        }
+
+        /// <summary>
+        /// Makes every missing folder of an Assets/ path through the AssetDatabase (each gets its .meta). A folder made with
+        /// Directory.CreateDirectory and filled by a save makes the Editor ask "The open scene(s) have been modified
+        /// externally" the next time it is focused.
+        /// </summary>
+        public static void EnsureFolder(string folder)
+        {
+            var parts = folder.Trim('/').Split('/');
+            var current = parts[0];
+            for (var i = 1; i < parts.Length; i++)
+            {
+                var next = current + "/" + parts[i];
+                if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(current, parts[i]);
+                current = next;
+            }
         }
     }
 }

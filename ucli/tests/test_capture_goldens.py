@@ -117,3 +117,47 @@ def test_every_single_pass_command_is_in_the_catalog_and_explained_in_its_report
             stem = by_key[key].golden_stem
             assert f"# {stem}: not checked: {reason}" in report.splitlines()
             assert not [line for line in report.splitlines() if line.startswith(f"{stem}: ")]
+
+
+# ---- the `port` rule's range depends on which bridge produced the output under test ----------------------------------
+
+def _status_rules():
+    import tomllib
+    return tomllib.loads(cg.DEFAULT_RULES.read_text(encoding="utf-8"))
+
+
+def _window():
+    return cg.RunWindow(0, 1)
+
+
+def test_a_status_line_from_our_bridge_passes_with_the_own_bridge_port_range():
+    from tests.live.json_compare import BRIDGE_PORTS
+    golden = "ready 2022.3.62f3 port=6403 play=no compiling=no\n"
+    ours = "ready 2022.3.62f3 port=6500 play=no compiling=no\n"
+
+    assert cg.check_text(golden, ours, "status", _status_rules(), _window(), ports=BRIDGE_PORTS) == []
+
+
+def test_a_status_line_from_our_bridge_fails_the_mcp_range_that_captures_use():
+    golden = "ready 2022.3.62f3 port=6403 play=no compiling=no\n"
+    ours = "ready 2022.3.62f3 port=6500 play=no compiling=no\n"
+
+    assert cg.check_text(golden, ours, "status", _status_rules(), _window()) != []
+
+
+def test_the_own_bridge_range_is_not_widened_to_accept_mcp_ports():
+    from tests.live.json_compare import BRIDGE_PORTS
+    golden = "ready 2022.3.62f3 port=6403 play=no compiling=no\n"
+    from_mcp = "ready 2022.3.62f3 port=6403 play=no compiling=no\n"
+
+    assert cg.check_text(golden, from_mcp, "status", _status_rules(), _window(), ports=BRIDGE_PORTS) != []
+    assert (BRIDGE_PORTS.start, BRIDGE_PORTS.stop) == (6500, 6600)
+
+
+def test_the_json_check_takes_the_range_too():
+    from tests.live.json_compare import BRIDGE_PORTS
+    rules = {"json": {"x": {"data.port": "port"}}}
+    golden, ours = '{"port": 6403}', '{"port": 6501}'
+
+    assert cg.check_json(golden, ours, "x", rules, _window(), ports=BRIDGE_PORTS) == []
+    assert cg.check_json(golden, ours, "x", rules, _window()) != []

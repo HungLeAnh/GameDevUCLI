@@ -75,6 +75,8 @@ namespace Ucli.Editor.Bridge
         {
             var table = new BridgeToolTable();
             EditorTools.Register(table);
+            SceneTools.Register(table);
+            GameObjectTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);

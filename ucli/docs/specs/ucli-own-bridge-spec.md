@@ -92,13 +92,13 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 
 ## Slice 5: Scene and object editing
 
-- [ ] `editor state|play|stop|pause|undo|redo|selection|tool|windows` work
-- [ ] `scene active|list|tree|load|save|create|build` work
-- [ ] `go find|get|components|create|modify|delete|duplicate` work
-- [ ] `comp add|remove|set` work
-- [ ] `go`/`comp` on a target that does not exist give a "not found" error naming the target
-- [ ] `menu list|run`, `tag list|add|remove` and `layer list|add|remove` work
-- [ ] `ucli close` quits the Editor and waits for it to exit
+- [x] `editor state|play|stop|pause|undo|redo|selection|tool|windows` work
+- [x] `scene active|list|tree|load|save|create|build` work
+- [x] `go find|get|components|create|modify|delete|duplicate` work
+- [x] `comp add|remove|set` work
+- [x] `go`/`comp` on a target that does not exist give a "not found" error naming the target
+- [x] `menu list|run`, `tag list|add|remove` and `layer list|add|remove` work
+- [x] `ucli close` quits the Editor and waits for it to exit
 
 ## Slice 6: Assets, scripts, prefab stage, batch and raw calls
 

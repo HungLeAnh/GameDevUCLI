@@ -35,36 +35,46 @@ def fast_job_polling(monkeypatch):
     monkeypatch.setattr(test_group, "JOB_POLL_SECONDS", 0.01)
 
 
-def hierarchy_by_parent(roots, children_by_parent):
-    """manage_scene get_hierarchy answers: roots without `parent`, one scripted page per parent id."""
-    def answer(params):
-        if params.get("parent") is None:
-            return success(roots)
-        return success(children_by_parent.get(params["parent"], {"items": [], "truncated": False, "total": 0}))
-    return answer
+def hierarchy_page(*nodes, total=None, truncated=False):
+    """A `scene.hierarchy` answer: nodes carry name, instanceID, activeSelf, componentTypes, childCount, children."""
+    return {"nodes": list(nodes), "total": len(nodes) if total is None else total, "truncated": truncated}
+
+
+def hnode(name, components=(), active=True, children=(), more=0):
+    node = {"name": name, "instanceID": abs(hash(name)) % 100000, "activeSelf": active,
+            "componentTypes": ["Transform", *components], "childCount": len(children), "children": list(children)}
+    if more:
+        node["moreChildren"] = more
+    return node
 
 
 # ---- scene tree -------------------------------------------------------------------------------
 
 def test_scene_tree_indents_children_and_lists_components_without_transforms(fake_project, capsys):
-    roots, children = fixture("hierarchy_roots.json"), fixture("hierarchy_children.json")
-    canvas_id = next(item["instanceID"] for item in roots["items"] if item["name"] == "Canvas")
-    fake_project.bridge.respond_with("manage_scene", hierarchy_by_parent(roots, {canvas_id: children}))
+    page = hierarchy_page(hnode("Main Camera", ["Camera"]),
+                          hnode("Canvas", ["Canvas", "CanvasScaler"], children=[hnode("PanelGameLoader", ["CanvasGroup"])]))
+    fake_project.bridge.respond("scene.hierarchy", page)
     code, out = run(capsys, "scene", "tree", "--depth", "2")
     lines = out.splitlines()
     assert code == 0
     assert "Main Camera [Camera]" in lines
-    assert "Canvas [Canvas,CanvasScaler,GraphicRaycaster,LoadScene1,CanvasIphoneXSupport]" in lines
+    assert "Canvas [Canvas,CanvasScaler]" in lines
     assert "  PanelGameLoader [CanvasGroup]" in lines
+    assert last_params(fake_project.bridge, "scene.hierarchy")["depth"] == 2
 
 
-def test_scene_tree_depth_one_shows_roots_only_and_sends_no_child_requests(fake_project, capsys):
-    roots = fixture("hierarchy_roots.json")
-    fake_project.bridge.respond_with("manage_scene", hierarchy_by_parent(roots, {}))
+def test_scene_tree_is_one_request_whatever_the_depth(fake_project, capsys):
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("A", children=[hnode("B")])))
+    run(capsys, "scene", "tree", "--depth", "5")
+    assert len(fake_project.bridge.requests_of("scene.hierarchy")) == 1
+
+
+def test_scene_tree_depth_one_shows_roots_only(fake_project, capsys):
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("A"), hnode("B")))
     code, out = run(capsys, "scene", "tree", "--depth", "1")
     assert code == 0
     assert not any(line.startswith(" ") for line in out.splitlines())
-    assert all("parent" not in params for params in fake_project.bridge.requests_of("manage_scene"))
+    assert last_params(fake_project.bridge, "scene.hierarchy")["depth"] == 1
 
 
 def test_scene_tree_marks_inactive_objects():
@@ -72,59 +82,62 @@ def test_scene_tree_marks_inactive_objects():
     assert formatters.tree(nodes, Context()) == "Hidden [Light] (inactive)"
 
 
-def test_scene_tree_root_option_starts_at_that_object(fake_project, capsys):
-    bridge = fake_project.bridge
-    bridge.respond("find_gameobjects", fixture("find_gameobjects.json"))
-    bridge.respond("get_gameobject", fixture("get_gameobject.json"))
-    bridge.respond_with("manage_scene", lambda params: success(fixture("hierarchy_children.json")))
+def test_scene_tree_root_option_is_sent_to_the_bridge(fake_project, capsys):
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("Canvas", ["Canvas"], children=[hnode("Panel")])))
     code, out = run(capsys, "scene", "tree", "--root", "Canvas", "--depth", "2")
     assert code == 0
-    assert out.splitlines()[0].startswith("Canvas [Canvas")
-    assert out.splitlines()[1] == "  PanelGameLoader [CanvasGroup]"
-    assert last_params(bridge, "find_gameobjects")["searchMethod"] == "by_path"
+    assert out.splitlines()[:2] == ["Canvas [Canvas]", "  Panel"]
+    assert last_params(fake_project.bridge, "scene.hierarchy")["root"] == "Canvas"
 
 
 def test_scene_tree_root_that_does_not_exist_is_a_failure(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", {"instanceIDs": [], "totalCount": 0})
+    fake_project.bridge.respond_failure("scene.hierarchy", "GameObject 'Nope' not found.")
     code, out = run(capsys, "scene", "tree", "--root", "Nope")
     assert code == 1
-    assert out.startswith("error: no GameObject at 'Nope'")
+    assert "Nope" in out and "not found" in out
 
 
 def test_scene_tree_notes_children_left_out_of_a_truncated_page(fake_project, capsys):
-    roots = copy.deepcopy(fixture("hierarchy_roots.json"))
-    roots["truncated"], roots["total"] = True, len(roots["items"]) + 7
-    fake_project.bridge.respond_with("manage_scene", hierarchy_by_parent(roots, {}))
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("A"), total=8, truncated=True))
     code, out = run(capsys, "scene", "tree", "--depth", "1")
     assert out.splitlines()[-1] == "… +7 more"
 
 
 # ---- go find ----------------------------------------------------------------------------------
 
+def go_summary(path="Canvas", components=("Canvas",), active=True):
+    return {"instanceID": 7, "name": path.split("/")[-1], "path": path, "activeInHierarchy": active,
+            "componentTypes": ["Transform", *components]}
+
+
 def test_go_find_prints_path_components_and_active_state_per_object(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", fixture("find_gameobjects.json"))
-    fake_project.bridge.respond("get_gameobject", fixture("get_gameobject.json"))
+    fake_project.bridge.respond("go.find", {"objects": [go_summary()], "totalCount": 1})
     code, out = run(capsys, "go", "find", "Canvas")
     assert code == 0
-    assert out.strip() == "/Canvas [Canvas,CanvasScaler,GraphicRaycaster,LoadScene1,CanvasIphoneXSupport] active"
-    assert last_params(fake_project.bridge, "find_gameobjects")["searchMethod"] == "by_name"
+    assert out.strip() == "/Canvas [Canvas] active"
+    assert last_params(fake_project.bridge, "go.find")["searchMethod"] == "by_name"
 
 
 def test_go_list_marks_inactive_objects():
-    inactive = {**fixture("get_gameobject.json"), "activeInHierarchy": False}
-    assert formatters.go_list([inactive], Context()).endswith(" inactive")
+    assert formatters.go_list([go_summary(active=False)], Context()).endswith(" inactive")
 
 
 def test_go_find_without_matches_says_so(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", {"instanceIDs": [], "totalCount": 0})
+    fake_project.bridge.respond("go.find", {"objects": [], "totalCount": 0})
     code, out = run(capsys, "go", "find", "Nothing")
     assert (code, out.strip()) == (0, "no matches")
 
 
-def test_go_find_search_method_and_inactive_flag_reach_the_tool(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", {"instanceIDs": [], "totalCount": 0})
+def test_go_find_says_how_many_more_matches_the_page_left_out(fake_project, capsys):
+    fake_project.bridge.respond("go.find", {"objects": [go_summary()], "totalCount": 4})
+    code, out = run(capsys, "go", "find", "Canvas")
+    assert out.splitlines()[-1] == "… +3 more (--limit)"
+
+
+def test_go_find_search_method_and_inactive_flag_reach_the_bridge(fake_project, capsys):
+    fake_project.bridge.respond("go.find", {"objects": [], "totalCount": 0})
     run(capsys, "go", "find", "Button", "--by", "component", "--inactive")
-    sent = last_params(fake_project.bridge, "find_gameobjects")
+    sent = last_params(fake_project.bridge, "go.find")
     assert (sent["searchMethod"], sent["searchTerm"], sent["includeInactive"]) == ("by_component", "Button", True)
 
 
@@ -407,20 +420,27 @@ def test_exec_returning_nothing_prints_nothing(fake_project, capsys):
 # ---- spec -> params mapping, one representative action per group ------------------------------
 
 MAPPING_CASES = [
-    (["editor", "play"], "manage_editor", {"action": "play"}),
-    (["editor", "tool", "Move"], "manage_editor", {"action": "set_active_tool", "toolName": "Move"}),
-    (["editor", "state"], "get_editor_state", {}),
-    (["tag", "add", "Boss"], "manage_editor", {"action": "add_tag", "tagName": "Boss"}),
-    (["layer", "remove", "Fog"], "manage_editor", {"action": "remove_layer", "layerName": "Fog"}),
-    (["menu", "run", "Assets/Refresh"], "execute_menu_item", {"menu_path": "Assets/Refresh"}),
-    (["menu", "list", "--search", "Edit", "--refresh"], "get_menu_items", {"search": "Edit", "refresh": True}),
-    (["scene", "load", "Assets/Scenes/A.unity"], "manage_scene", {"action": "load", "path": "Assets/Scenes/A.unity"}),
-    (["go", "get", "42"], "get_gameobject", {"id": 42}),
+    (["editor", "play"], "editor.play", {}),
+    (["editor", "tool", "Move"], "editor.tool", {"toolName": "Move"}),
+    (["editor", "state"], "editor.state", {}),
+    (["tag", "add", "Boss"], "tag.add", {"tagName": "Boss"}),
+    (["layer", "remove", "Fog"], "layer.remove", {"layerName": "Fog"}),
+    (["editor", "undo"], "editor.undo", {}),
+    (["editor", "selection"], "editor.selection", {}),
+    (["scene", "active"], "scene.active", {}),
+    (["scene", "save"], "scene.save", {}),
+    (["tag", "list"], "tag.list", {}),
+    (["layer", "add", "Fog"], "layer.add", {"layerName": "Fog"}),
+    (["go", "components", "42"], "go.components", {"id": 42}),
+    (["menu", "run", "Assets/Refresh"], "menu.run", {"menu_path": "Assets/Refresh"}),
+    (["menu", "list", "--search", "Edit", "--refresh"], "menu.list", {"search": "Edit", "refresh": True}),
+    (["scene", "load", "Assets/Scenes/A.unity"], "scene.load", {"path": "Assets/Scenes/A.unity"}),
+    (["go", "get", "42"], "go.get", {"id": 42}),
     (["go", "modify", "Canvas", "--active", "false", "--position", "[1,2,3]", "--set", "Image.color.a=0.5"],
-     "manage_gameobject", {"action": "modify", "target": "Canvas", "setActive": False, "position": [1, 2, 3],
+     "go.modify", {"target": "Canvas", "setActive": False, "position": [1, 2, 3],
                            "componentProperties": {"Image": {"color": {"a": 0.5}}}}),
     (["comp", "set", "Player", "Rigidbody", "--set", "mass=3", "--set", "useGravity=false"],
-     "manage_components", {"action": "set_property", "target": "Player", "componentType": "Rigidbody",
+     "comp.set", {"target": "Player", "componentType": "Rigidbody",
                            "properties": {"mass": 3, "useGravity": False}}),
     (["prefab", "close", "--save"], "manage_prefabs", {"action": "close_prefab_stage", "saveBeforeClose": True}),
     (["asset", "search", "Hero", "--type", "Prefab", "--path", "Assets/Art"], "manage_asset",

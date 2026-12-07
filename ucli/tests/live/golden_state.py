@@ -75,6 +75,10 @@ _RESTORE_LAYOUT = (
     '{{ if (w.GetType().FullName == "{focused}") {{ w.Focus(); break; }} }} '
     'return loaded;'
 )
+_NEW_UNTITLED_SCENE = (
+    "UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects, "
+    "UnityEditor.SceneManagement.NewSceneMode.Single); return 1;"
+)
 _GUID_OF = 'return UnityEditor.AssetDatabase.AssetPathToGUID("{path}");'
 
 
@@ -141,7 +145,10 @@ def leave_golden_scene(ucli: Ucli, original: str) -> None:
     if active != original:
         if active.startswith(SCRATCH + "/"):
             ucli.step(["scene", "save"])
-        ucli.step(["scene", "load", original])
+        if original:
+            ucli.step(["scene", "load", original])
+        else:  # the Editor started on an untitled scene: there is no file to load, so open a fresh one
+            ucli.exec_json(_NEW_UNTITLED_SCENE)
     ucli.step(["asset", "delete", SCRATCH])
 
 

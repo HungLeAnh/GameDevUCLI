@@ -8,7 +8,8 @@ commit); the command under test then runs with THIS checkout, through ucli's own
     python tools/compare_goldens.py --project D:/UnityProject/ai-source-client-2025 --name atlantis \
         --setup-ucli-path <checkout at the capture commit>/ucli [--ids reflect.search,get] [--groups console]
 
-Exit 0 when every compared command matches; 1 when one differs (the differences are printed).
+Exit 0 when every compared command matches; 1 when one differs (the differences are printed) or when the run left the
+game repo different from how it found it (`git status` and file contents, tests/live/repo_guard.py).
 """
 from __future__ import annotations
 
@@ -22,8 +23,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capture_goldens as capture  # noqa: E402
 from capture_goldens import FORMS, GOLDENS_DIR, CaptureRunner, load_catalog, selected  # noqa: E402
+from tests.live import repo_guard  # noqa: E402
 from tests.live.golden_state import Ucli  # noqa: E402
-from tests.live.json_compare import RunWindow  # noqa: E402
+from tests.live.json_compare import BRIDGE_PORTS, RunWindow  # noqa: E402
 
 
 class CompareRunner(CaptureRunner):
@@ -57,7 +59,8 @@ def differences(stem: str, command, got: capture.Capture, golden_dir: Path, inde
             found.append(f"{form}: exit {actual_exit}, golden {expected_exit[exit_key]}")
         golden = (golden_dir / f"{stem}.{'txt' if form == 'text' else 'json'}").read_text(encoding="utf-8")
         check = capture.check_text if form == "text" else capture.check_json
-        found += [f"{form}: {line}" for line in check(golden, actual, command.key, rules, window)]
+        # The output under test comes from OUR bridge: its `port` leaves are in 6500-6599, not MCP's 6400-6499.
+        found += [f"{form}: {line}" for line in check(golden, actual, command.key, rules, window, ports=BRIDGE_PORTS)]
     return found
 
 
@@ -84,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     golden_dir = GOLDENS_DIR / args.name
     index = json.loads((golden_dir / "_index.json").read_text(encoding="utf-8"))
     started = time.time()
+    repo_before = repo_guard.snapshot(project)
     got = runner.run_pass(commands, with_setup=True)
     failed = 0
     commands = [command for command in commands if command.key not in prelude]
@@ -94,6 +98,11 @@ def main(argv: list[str] | None = None) -> int:
         for line in problems:
             print(f"     {line}")
     print(f"{len(commands) - failed}/{len(commands)} match the {args.name} goldens ({time.time() - started:.0f}s)")
+    try:
+        repo_guard.assert_unchanged(repo_before, project)
+    except repo_guard.RepoChanged as changed:
+        print(f"FAILED: {changed}")
+        return 1
     return 1 if failed else 0
 
 
