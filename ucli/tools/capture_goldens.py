@@ -25,7 +25,8 @@ Pass 1 is written as the golden (`<out>/<name>/<group>/<command>.txt|.json`, `_i
 codes). Pass 2 is then checked against pass 1 with the reviewed rule table (`tests/live/goldens/volatile.toml`,
 through `json_compare.compare` with each invocation's time window): every remaining difference is written to
 `<out>/<name>/_rule_check.txt` (merged with earlier runs' lines for commands not captured this time). The project's
-`git status` is checked before and after.
+`git status` is checked before and after. A command in `[single_pass_in.<name>]` runs in pass 1 only; the report
+explains it with its reason instead of checking it.
 """
 from __future__ import annotations
 
@@ -39,6 +40,7 @@ import time
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Collection, Mapping
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 GOLDENS_DIR = PACKAGE_ROOT / "tests" / "live" / "goldens"
@@ -119,6 +121,7 @@ class Catalog:
     setup: list[Step]
     skipped: dict[str, str]
     skipped_in: dict[str, dict[str, str]]
+    single_pass_in: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 def load_catalog(path: Path) -> Catalog:
@@ -132,7 +135,7 @@ def load_catalog(path: Path) -> Catalog:
     steps = [Step(step) if isinstance(step, list) else Step(**step) for step in raw["setup"]["steps"]]
     if raw["settings"]["scratch"] != SCRATCH:
         raise ValueError(f"[settings] scratch must be {SCRATCH} (golden_state.SCRATCH)")
-    return Catalog(commands, steps, raw.get("skipped", {}), raw.get("skipped_in", {}))
+    return Catalog(commands, steps, raw.get("skipped", {}), raw.get("skipped_in", {}), raw.get("single_pass_in", {}))
 
 
 class CaptureRunner:
@@ -257,21 +260,22 @@ class CaptureRunner:
             return "0"
 
 
-def run_all(runner: CaptureRunner, commands: list[Command], passes: int, restart: bool) -> list[dict[str, Capture]]:
-    """`passes` passes of the ordinary commands (with fixtures), then `passes` passes of the `last` ones."""
-    ordinary = [command for command in commands if not command.last]
-    last = [command for command in commands if command.last]
+def run_all(runner: CaptureRunner, commands: list[Command], passes: int, restart: bool,
+            single_pass: Collection[str] = ()) -> list[dict[str, Capture]]:
+    """`passes` passes of the ordinary commands (with fixtures), then `passes` passes of the `last` ones. A command
+    in `single_pass` (id or id@variant) runs in the first pass only."""
     results: list[dict[str, Capture]] = [{} for _ in range(passes)]
-    for number in range(passes if ordinary else 0):
-        if restart:
-            runner.restart_editor()
-        print(f"pass {number + 1}: {len(ordinary)} commands", file=sys.stderr)
-        results[number].update(runner.run_pass(ordinary, with_setup=True))
-    for number in range(passes if last else 0):
-        if restart:
-            runner.restart_editor()
-        print(f"pass {number + 1} (last): {len(last)} commands", file=sys.stderr)
-        results[number].update(runner.run_pass(last, with_setup=False))
+    for is_last, with_setup in ((False, True), (True, False)):
+        group = [command for command in commands if command.last == is_last]
+        for number in range(passes):
+            chosen = [command for command in group
+                      if number == 0 or not {command.id, command.key} & set(single_pass)]
+            if not chosen:
+                continue
+            if restart:
+                runner.restart_editor()
+            print(f"pass {number + 1}{' (last)' if is_last else ''}: {len(chosen)} commands", file=sys.stderr)
+            results[number].update(runner.run_pass(chosen, with_setup=with_setup))
     return results
 
 
@@ -331,17 +335,31 @@ def check_json(golden: str, actual: str, key: str, rule_table: dict, window: Run
                                                 ports=MCP_PORTS)]
 
 
-def write_rule_check(report: Path, problems: dict[str, list[str]], started: int) -> int:
-    """Merges this run's lines into the report (earlier lines of stems not checked now are kept); returns the total."""
+def write_rule_check(report: Path, problems: dict[str, list[str]], started: int,
+                     explained: Mapping[str, str] | None = None) -> int:
+    """Merges this run's lines into the report (earlier lines of stems not checked now are kept, unless the stem no
+    longer has a golden); returns the total. `explained` (stem -> reason) are the project's single-pass commands: a
+    comment line each, not a problem."""
+    explained = explained or {}
     kept = []
     if report.exists():
         for line in report.read_text(encoding="utf-8").splitlines():
-            if line and not line.startswith(REPORT_HEADER) and line.split(": ", 1)[0] not in problems:
+            stem = line.split(": ", 1)[0]
+            is_current = stem not in problems and stem not in explained and (report.parent / f"{stem}.txt").exists()
+            if line and not line.startswith(REPORT_HEADER) and is_current:
                 kept.append(line)
     lines = sorted(kept + [f"{stem}: {problem}" for stem, found in problems.items() for problem in found])
     header = f"{REPORT_HEADER} pass 2 vs pass 1 under volatile.toml (last run {started}): {len(lines)} problem(s)\n"
-    report.write_text(header + "".join(f"{line}\n" for line in lines), encoding="utf-8", newline="\n")
+    notes = "".join(f"{REPORT_HEADER} {stem}: not checked: {reason}\n" for stem, reason in sorted(explained.items()))
+    report.write_text(header + notes + "".join(f"{line}\n" for line in lines), encoding="utf-8", newline="\n")
     return len(lines)
+
+
+def single_pass_stems(catalog: Catalog, project_name: str) -> dict[str, str]:
+    """The project's single-pass commands as golden stem -> reason."""
+    reasons = catalog.single_pass_in.get(project_name, {})
+    return {command.golden_stem: reasons.get(command.key, reasons.get(command.id))
+            for command in catalog.commands if {command.id, command.key} & set(reasons)}
 
 
 def uncovered(catalog: Catalog, project_name: str | None) -> list[str]:
@@ -411,7 +429,7 @@ def main(argv: list[str] | None = None) -> int:
     started = int(time.time())
     saved_layout = save_window_layout(ucli, Path(tempfile.gettempdir()) / f"ucli-golden-layout-{args.name}.wlt")
     try:
-        passes = run_all(runner, commands, args.passes, args.restart)
+        passes = run_all(runner, commands, args.passes, args.restart, catalog.single_pass_in.get(args.name, {}))
     finally:
         restore_window_layout(ucli, saved_layout)
     out = args.out / args.name
@@ -420,7 +438,7 @@ def main(argv: list[str] | None = None) -> int:
     write_goldens(out, passes[0], commands, meta)
     if len(passes) > 1:
         total = write_rule_check(out / "_rule_check.txt", rule_check(passes[0], passes[1], commands, rule_table),
-                                 started)
+                                 started, single_pass_stems(catalog, args.name))
         print(f"rule check: {total} problem(s), see {out / '_rule_check.txt'}", file=sys.stderr)
     status_after = git_status(args.project)
     if status_after != status_before:

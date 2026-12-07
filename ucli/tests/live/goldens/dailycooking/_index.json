@@ -6,6 +6,16 @@
    "groups": "all",
    "ids": "all",
    "passes": 2
+  },
+  {
+   "captured_unix": 1796615207,
+   "commands": 2,
+   "groups": "all",
+   "ids": [
+    "gfx.stats-list-counters",
+    "prof.get-counters"
+   ],
+   "passes": 2
   }
  ],
  "commands": {
@@ -335,18 +345,6 @@
    ],
    "exit": 0,
    "json_exit": 0
-  },
-  "asset/move": {
-   "id": "asset.move",
-   "argv": [
-    "asset",
-    "move",
-    "Assets/__ucli_golden/MoveSource-{form}.mat",
-    "Assets/__ucli_golden/MoveTarget-{form}.mat"
-   ],
-   "exit": 1,
-   "json_exit": 1,
-   "note": "MCP for Unity's manage_asset move fails here (\"MoveAsset call failed unexpectedly\") even with fresh paths; the golden records that failure"
   },
   "asset/search": {
    "id": "asset.search",
@@ -825,10 +823,11 @@
     "gfx",
     "stats-list-counters",
     "--category",
-    "Render"
+    "Memory"
    ],
    "exit": 0,
-   "json_exit": 0
+   "json_exit": 0,
+   "note": "Memory, as prof.get-counters: Render's list holds per-camera counters whose number changes across Editor restarts"
   },
   "gfx/volume-add-effect": {
    "id": "gfx.volume-add-effect",
@@ -1444,10 +1443,11 @@
    "argv": [
     "prof",
     "get-counters",
-    "Render"
+    "Memory"
    ],
    "exit": 0,
-   "json_exit": 0
+   "json_exit": 0,
+   "note": "Memory: fixed counter names. Render's set holds per-camera counters (RenderSingleCameraInternal: <camera>) that come and go with what the Editor rendered, so it differs across Editor restarts"
   },
   "prof/get-frame-timing": {
    "id": "prof.get-frame-timing",

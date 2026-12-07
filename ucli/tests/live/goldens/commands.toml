@@ -23,6 +23,8 @@
 # waits until the compile those steps start is over, then runs the commands in order, then reopens the scene that was
 # open before and deletes the scratch folder. A run whose setup step a domain reload drops is started again.
 # [skipped] lists commands not captured anywhere; [skipped_in.<project>] those not captured in one project.
+# [single_pass_in.<project>] lists commands captured in pass 1 only in that project (the reason says why a second
+# pass cannot run there); _rule_check.txt explains them instead of checking them.
 
 [settings]
 scratch = "Assets/__ucli_golden"
@@ -493,14 +495,6 @@ setup = "temp_assets"
 after = [["asset", "delete", "Assets/__ucli_golden/GoldenMatCopy-{form}.mat"]]
 
 [[command]]
-id = "asset.move"
-argv = ["asset", "move", "Assets/__ucli_golden/MoveSource-{form}.mat", "Assets/__ucli_golden/MoveTarget-{form}.mat"]
-setup = "temp_assets"
-before = [["asset", "create", "Assets/__ucli_golden/MoveSource-{form}.mat", "Material"]]
-after = [["asset", "delete", "Assets/__ucli_golden/MoveTarget-{form}.mat"], ["asset", "delete", "Assets/__ucli_golden/MoveSource-{form}.mat"]]
-note = "MCP for Unity's manage_asset move fails here (\"MoveAsset call failed unexpectedly\") even with fresh paths; the golden records that failure"
-
-[[command]]
 id = "asset.import"
 argv = ["asset", "import", "Assets/__ucli_golden/GoldenTex.png"]
 setup = "temp_assets"
@@ -966,7 +960,8 @@ argv = ["gfx", "stats-get-memory"]
 
 [[command]]
 id = "gfx.stats-list-counters"
-argv = ["gfx", "stats-list-counters", "--category", "Render"]
+argv = ["gfx", "stats-list-counters", "--category", "Memory"]
+note = "Memory, as prof.get-counters: Render's list holds per-camera counters whose number changes across Editor restarts"
 
 [[command]]
 id = "gfx.bake-get-settings"
@@ -1792,7 +1787,8 @@ argv = ["prof", "get-frame-timing"]
 
 [[command]]
 id = "prof.get-counters"
-argv = ["prof", "get-counters", "Render"]
+argv = ["prof", "get-counters", "Memory"]
+note = "Memory: fixed counter names. Render's set holds per-camera counters (RenderSingleCameraInternal: <camera>) that come and go with what the Editor rendered, so it differs across Editor restarts"
 
 [[command]]
 id = "prof.get-object-memory"
@@ -1971,6 +1967,7 @@ argv = ["gen", "image-status", "ucli-golden-no-such-job"]
 "gen.import-search" = "needs a provider API key"
 "gen.import-file" = "imports a model file into the project (needs a sample model)"
 "test.job" = "needs a job id from test.run; its shape is in tests/fixtures/test_job_*.json"
+"asset.move" = "no MCP reference: MCP for Unity's manage_asset move fails in both projects (\"MoveAsset call failed unexpectedly\") even with fresh paths; done-criterion: EditMode tests in the slice that rewrites it (Slice 6, assets)"
 
 [skipped_in.atlantis]
 "script.create" = "a new .cs triggers a full recompile + domain reload of the consumer project per call; captured in dailycooking"
@@ -2209,3 +2206,9 @@ argv = ["gen", "image-status", "ucli-golden-no-such-job"]
 "vfx.vfx-set-vector3" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
 "vfx.vfx-set-vector4" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
 "vfx.vfx-stop" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+
+[single_pass_in.atlantis]
+"asset.create" = "single pass in atlantis: MCP for Unity cannot delete the assets pass 1 created there (\"Failed to delete asset ... file is locked\"), so a second pass meets them (\"already exists\"). The pass-1 golden is the reference; ucli's own bridge is compared against it on a clean Editor"
+"asset.delete" = "single pass in atlantis: MCP for Unity cannot delete the assets pass 1 created there (\"Failed to delete asset ... file is locked\"), so a second pass meets them (\"already exists\"). The pass-1 golden is the reference; ucli's own bridge is compared against it on a clean Editor"
+"asset.duplicate" = "single pass in atlantis: MCP for Unity cannot delete the assets pass 1 created there (\"Failed to delete asset ... file is locked\"), so a second pass meets them (\"already exists\"). The pass-1 golden is the reference; ucli's own bridge is compared against it on a clean Editor"
+"asset.folder" = "single pass in atlantis: MCP for Unity cannot delete the assets pass 1 created there (\"Failed to delete asset ... file is locked\"), so a second pass meets them (\"already exists\"). The pass-1 golden is the reference; ucli's own bridge is compared against it on a clean Editor"
