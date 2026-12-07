@@ -1,5 +1,5 @@
 name: GoldenCube
-instanceID: 81270
+instanceID: 87500
 tag: Untagged
 layer: 0
 activeSelf: true

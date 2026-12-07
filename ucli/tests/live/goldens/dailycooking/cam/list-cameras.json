@@ -1,0 +1,1 @@
+{"brain": null, "cinemachineCameras": [{"instanceID": 53876, "name": "CM Camera", "isLive": false, "priority": 10, "follow": null, "lookAt": null, "body": "CinemachineFollow", "aim": "CinemachineRotationComposer", "noise": null, "extensions": []}], "unityCameras": [], "cinemachineInstalled": true}

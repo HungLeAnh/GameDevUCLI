@@ -1,0 +1,1 @@
+error: MoveAsset call failed unexpectedly for 'Assets/__ucli_golden/MoveSource-text.mat' to 'Assets/__ucli_golden/MoveTarget-text.mat'.

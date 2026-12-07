@@ -7,7 +7,7 @@ GoldenLight (Light)
   color: (1,1,1,1)
   colorTemperature: 6570
   useColorTemperature: false
-  intensity: 1
+  intensity: 2
   bounceIntensity: 1
   useBoundingSphereOverride: false
   boundingSphereOverride: (0,0,0,0)

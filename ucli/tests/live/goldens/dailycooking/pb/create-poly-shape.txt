@@ -1,0 +1,6 @@
+gameObjectName: GoldenPbPoly
+instanceId: 53298
+pointCount: 4
+extrudeHeight: 1
+faceCount: 6
+vertexCount: 24

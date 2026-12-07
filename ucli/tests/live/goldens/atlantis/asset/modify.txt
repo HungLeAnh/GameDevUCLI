@@ -4,7 +4,7 @@ assetType: UnityEngine.Material
 name: GoldenMat
 fileName: GoldenMat.mat
 isFolder: false
-instanceID: -6770
-lastWriteTimeUtc: 2026-12-04T08:46:28.4157872Z
+instanceID: -60622
+lastWriteTimeUtc: 2026-12-04T10:26:35.9948733Z
 previewWidth: 0
 previewHeight: 0

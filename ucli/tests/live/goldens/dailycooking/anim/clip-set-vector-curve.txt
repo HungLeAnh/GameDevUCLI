@@ -1,0 +1,8 @@
+clipPath: Assets/__ucli_golden/GoldenClip.anim
+property: localScale
+type: Transform
+curves:
+  - localScale.x
+  - localScale.y
+  - localScale.z
+keyframeCount: 2

@@ -10,18 +10,26 @@
 #   projects optional: only these golden projects (`atlantis` = Unity 2022.3 Built-in consumer project,
 #            `dailycooking` = Unity 6000.6 URP with ProBuilder / VFX Graph / Cinemachine added for the run)
 #   timeout  optional seconds per invocation
-# `{id:Name}` in argv is replaced by the instance id of the scratch scene's GameObject `Name`.
+#   layout   optional: "default" = run in Unity's Default window layout (the developer's layout is put back after)
+#   last     optional: true = run after both passes (changes Editor-wide state, e.g. the last test run)
+#   note     optional: why the golden looks the way it does (copied into _index.json)
+# `{id:Name}` in argv is replaced by the instance id of the golden scene's GameObject `Name`.
+# `{goldens}` in argv is replaced by the absolute path of this folder (the runner's working directory is --ucli-path).
+# `{form}` in argv is replaced by `text` or `json` (the output form being captured): MCP for Unity refuses to create an
+# asset at a path deleted earlier in the same Editor session, so a create-and-delete command uses a per-form path.
 #
-# Every pass runs [setup].steps first (scratch folder + scratch scene + fixtures), then the commands in order,
-# then reopens the scene that was open before and deletes the scratch folder.
+# Every run (one per output form, two passes) starts from the fixed golden state (tests/live/golden_state.py: the
+# golden scene with its fixed GUID), runs [setup].steps (fixtures; a step can be `{ argv = [...], projects = [...] }`),
+# waits until the compile those steps start is over, then runs the commands in order, then reopens the scene that was
+# open before and deletes the scratch folder. A run whose setup step a domain reload drops is started again.
+# [skipped] lists commands not captured anywhere; [skipped_in.<project>] those not captured in one project.
 
 [settings]
 scratch = "Assets/__ucli_golden"
 
 [setup]
 steps = [
-  ["asset", "folder", "Assets/__ucli_golden"],
-  ["scene", "create", "GoldenScene", "--path", "Assets/__ucli_golden"],
+  # The folder and the golden scene (fixed GUID) are made by golden_state.enter_golden_scene before these steps.
   ["go", "create", "GoldenCube", "--primitive", "Cube", "--position", "[0,0,0]"],
   ["go", "create", "GoldenParent"],
   ["go", "create", "GoldenChild", "--parent", "GoldenParent"],
@@ -44,12 +52,20 @@ steps = [
   ["comp", "add", "GoldenUiDoc", "UIDocument"],
   ["go", "create", "GoldenPrefabSource", "--primitive", "Sphere"],
   ["prefab", "create", "GoldenPrefabSource", "Assets/__ucli_golden/GoldenPrefab.prefab"],
-  ["mat", "create", "Assets/__ucli_golden/GoldenMat.mat", "--shader", "Standard"],
+  { argv = ["mat", "create", "Assets/__ucli_golden/GoldenMat.mat", "--shader", "Standard"], projects = ["atlantis"] },
+  { argv = ["mat", "create", "Assets/__ucli_golden/GoldenMat.mat", "--shader", "Universal Render Pipeline/Lit"], projects = ["dailycooking"] },
   ["anim", "clip-create", "Assets/__ucli_golden/GoldenClip.anim", "--length", "1", "--frame-rate", "30"],
   ["anim", "controller-create", "Assets/__ucli_golden/GoldenController.controller"],
   ["tex", "create", "Assets/__ucli_golden/GoldenTex.png", "--width", "8", "--height", "8"],
   ["shader", "create", "GoldenShader", "--path", "Assets/__ucli_golden"],
   ["uitk", "create", "Assets/__ucli_golden/GoldenUi.uxml", "contents=<ui:UXML xmlns:ui=\"UnityEngine.UIElements\"><ui:Label name=\"title\" text=\"Golden\" /></ui:UXML>"],
+  { argv = ["pb", "create-shape", "Cube", "properties.name=GoldenPb"], projects = ["dailycooking"] },
+  { argv = ["vfx", "vfx-create-asset", "GoldenVfx", "--folder", "Assets/__ucli_golden"], projects = ["dailycooking"] },
+  { argv = ["go", "create", "GoldenVisualEffect"], projects = ["dailycooking"] },
+  { argv = ["comp", "add", "GoldenVisualEffect", "VisualEffect"], projects = ["dailycooking"] },
+  { argv = ["vfx", "vfx-assign-asset", "GoldenVisualEffect", "Assets/__ucli_golden/GoldenVfx.vfx"], projects = ["dailycooking"] },
+  { argv = ["cam", "create-camera", "GoldenCam2"], projects = ["dailycooking"] },
+  { argv = ["script", "create", "UcliGoldenScript", "--path", "Assets/__ucli_golden"], projects = ["dailycooking"] },
   ["scene", "save"],
 ]
 
@@ -85,7 +101,7 @@ timeout = 300
 
 [[command]]
 id = "batch"
-argv = ["batch", "--file", "tests/live/goldens/batch_golden.txt"]
+argv = ["batch", "--file", "{goldens}/batch_golden.txt"]
 setup = "temp_scene"
 
 # ---- editor, tags, layers, menu -----------------------------------------------------------------------------
@@ -103,6 +119,7 @@ setup = "temp_scene"
 [[command]]
 id = "editor.windows"
 argv = ["editor", "windows"]
+layout = "default"
 
 [[command]]
 id = "editor.tool"
@@ -112,15 +129,16 @@ argv = ["editor", "tool", "Move"]
 id = "editor.undo"
 argv = ["editor", "undo"]
 setup = "temp_scene"
-before = [["go", "modify", "GoldenParent", "--position", "[0,0,1]"]]
-after = [["go", "modify", "GoldenParent", "--position", "[0,0,0]"]]
+# The undone change is a probe GameObject made in its own undo group (MCP for Unity's modify does not start one, so an
+# undo after it took back a fixture's creation): the fixtures stay as they are for the commands after this one.
+before = [["exec", "--unsafe", "UnityEditor.Undo.IncrementCurrentGroup(); var probe = new UnityEngine.GameObject(\"GoldenUndoProbe\"); UnityEditor.Undo.RegisterCreatedObjectUndo(probe, \"Create GoldenUndoProbe\"); return 0;"]]
 
 [[command]]
 id = "editor.redo"
 argv = ["editor", "redo"]
 setup = "temp_scene"
-before = [["go", "modify", "GoldenParent", "--position", "[0,0,1]"], ["editor", "undo"]]
-after = [["go", "modify", "GoldenParent", "--position", "[0,0,0]"]]
+before = [["exec", "--unsafe", "UnityEditor.Undo.IncrementCurrentGroup(); var probe = new UnityEngine.GameObject(\"GoldenUndoProbe\"); UnityEditor.Undo.RegisterCreatedObjectUndo(probe, \"Create GoldenUndoProbe\"); return 0;"], ["editor", "undo"]]
+after = [["exec", "--unsafe", "UnityEngine.Object.DestroyImmediate(UnityEngine.GameObject.Find(\"GoldenUndoProbe\")); return 0;"]]
 
 [[command]]
 id = "tag.list"
@@ -320,12 +338,12 @@ setup = "temp_scene"
 
 [[command]]
 id = "get"
-argv = ["get", "G:/GoldenCube:Transform.position"]
+argv = ["get", "G:/GoldenCube:UnityEngine.Transform.position"]
 setup = "temp_scene"
 
 [[command]]
 id = "set"
-argv = ["set", "G:/GoldenParent:Transform.localScale", "(1,1,1)"]
+argv = ["set", "G:/GoldenParent.transform.localScale", "(1,1,1)"]
 setup = "temp_scene"
 
 [[command]]
@@ -335,7 +353,7 @@ setup = "temp_scene"
 
 [[command]]
 id = "invoke"
-argv = ["invoke", "G:/GoldenCube:Transform.GetSiblingIndex()"]
+argv = ["invoke", "G:/GoldenCube.transform.GetSiblingIndex()"]
 setup = "temp_scene"
 
 [[command]]
@@ -453,15 +471,15 @@ setup = "temp_assets"
 
 [[command]]
 id = "asset.folder"
-argv = ["asset", "folder", "Assets/__ucli_golden/Sub"]
+argv = ["asset", "folder", "Assets/__ucli_golden/Sub-{form}"]
 setup = "temp_assets"
-after = [["asset", "delete", "Assets/__ucli_golden/Sub"]]
+after = [["asset", "delete", "Assets/__ucli_golden/Sub-{form}"]]
 
 [[command]]
 id = "asset.create"
-argv = ["asset", "create", "Assets/__ucli_golden/Created.mat", "Material"]
+argv = ["asset", "create", "Assets/__ucli_golden/Created-{form}.mat", "Material"]
 setup = "temp_assets"
-after = [["asset", "delete", "Assets/__ucli_golden/Created.mat"]]
+after = [["asset", "delete", "Assets/__ucli_golden/Created-{form}.mat"]]
 
 [[command]]
 id = "asset.modify"
@@ -470,16 +488,17 @@ setup = "temp_assets"
 
 [[command]]
 id = "asset.duplicate"
-argv = ["asset", "duplicate", "Assets/__ucli_golden/GoldenMat.mat", "Assets/__ucli_golden/GoldenMatCopy.mat"]
+argv = ["asset", "duplicate", "Assets/__ucli_golden/GoldenMat.mat", "Assets/__ucli_golden/GoldenMatCopy-{form}.mat"]
 setup = "temp_assets"
-after = [["asset", "delete", "Assets/__ucli_golden/GoldenMatCopy.mat"]]
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenMatCopy-{form}.mat"]]
 
 [[command]]
 id = "asset.move"
-argv = ["asset", "move", "Assets/__ucli_golden/ToMove.mat", "Assets/__ucli_golden/Moved.mat"]
+argv = ["asset", "move", "Assets/__ucli_golden/MoveSource-{form}.mat", "Assets/__ucli_golden/MoveTarget-{form}.mat"]
 setup = "temp_assets"
-before = [["asset", "create", "Assets/__ucli_golden/ToMove.mat", "Material"]]
-after = [["asset", "delete", "Assets/__ucli_golden/Moved.mat"], ["asset", "delete", "Assets/__ucli_golden/ToMove.mat"]]
+before = [["asset", "create", "Assets/__ucli_golden/MoveSource-{form}.mat", "Material"]]
+after = [["asset", "delete", "Assets/__ucli_golden/MoveTarget-{form}.mat"], ["asset", "delete", "Assets/__ucli_golden/MoveSource-{form}.mat"]]
+note = "MCP for Unity's manage_asset move fails here (\"MoveAsset call failed unexpectedly\") even with fresh paths; the golden records that failure"
 
 [[command]]
 id = "asset.import"
@@ -488,9 +507,9 @@ setup = "temp_assets"
 
 [[command]]
 id = "asset.delete"
-argv = ["asset", "delete", "Assets/__ucli_golden/ToDelete.mat"]
+argv = ["asset", "delete", "Assets/__ucli_golden/ToDelete-{form}.mat"]
 setup = "temp_assets"
-before = [["asset", "create", "Assets/__ucli_golden/ToDelete.mat", "Material"]]
+before = [["asset", "create", "Assets/__ucli_golden/ToDelete-{form}.mat", "Material"]]
 
 # ---- script, shader, so, test list --------------------------------------------------------------------------
 
@@ -511,6 +530,21 @@ id = "script.validate"
 argv = ["script", "validate", "UcliGoldenScript", "--path", "Assets/__ucli_golden"]
 setup = "temp_assets"
 projects = ["dailycooking"]
+
+[[command]]
+id = "script.create"
+argv = ["script", "create", "UcliGoldenScript2", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+after = [["refresh", "--wait"], ["script", "delete", "UcliGoldenScript2", "--path", "Assets/__ucli_golden"], ["refresh", "--wait"]]
+
+[[command]]
+id = "script.delete"
+argv = ["script", "delete", "UcliGoldenScript3", "--path", "Assets/__ucli_golden"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+before = [["script", "create", "UcliGoldenScript3", "--path", "Assets/__ucli_golden"], ["refresh", "--wait"]]
+after = [["refresh", "--wait"]]
 
 [[command]]
 id = "shader.read"
@@ -556,6 +590,7 @@ id = "test.run"
 argv = ["test", "run", "--mode", "EditMode", "--filter", "UcliGolden.NoSuchTest"]
 before = [["scene", "save"]]
 timeout = 600
+last = true
 
 # ---- mat, tex -----------------------------------------------------------------------------------------------
 
@@ -1338,6 +1373,351 @@ argv = ["vfx", "vfx-list-assets", "--folder", "Assets/__ucli_golden"]
 setup = "temp_assets"
 projects = ["dailycooking"]
 
+# ---- pb (ProBuilder: dailycooking) ----------------------------------------------------------------------------
+
+[[command]]
+id = "pb.create-shape"
+argv = ["pb", "create-shape", "Cylinder", "properties.name=GoldenPbCylinder"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+after = [["go", "delete", "GoldenPbCylinder"]]
+
+[[command]]
+id = "pb.create-poly-shape"
+argv = ["pb", "create-poly-shape", "properties={\"points\":[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],\"extrudeHeight\":1,\"name\":\"GoldenPbPoly\"}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+after = [["go", "delete", "GoldenPbPoly"]]
+
+[[command]]
+id = "pb.create-polygon"
+argv = ["pb", "create-polygon", "properties={\"points\":[[0,0,0],[1,0,0],[0,0,1]],\"name\":\"GoldenPbPolygon\"}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+after = [["go", "delete", "GoldenPbPolygon"]]
+note = "MCP for Unity's create_polygon joins vertices of an existing ProBuilder mesh (target + vertexIndices); this argv has no target, so the golden records MCP's error"
+
+[[command]]
+id = "pb.get-mesh-info"
+argv = ["pb", "get-mesh-info", "--target", "GoldenPb"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.validate-mesh"
+argv = ["pb", "validate-mesh", "--target", "GoldenPb"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.select-faces"
+argv = ["pb", "select-faces", "--target", "GoldenPb", "properties={\"direction\":\"up\"}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.set-face-color"
+argv = ["pb", "set-face-color", "--target", "GoldenPb", "properties={\"faceIndices\":[0],\"color\":[1,0,0,1]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.set-face-material"
+argv = ["pb", "set-face-material", "--target", "GoldenPb", "--material", "Assets/__ucli_golden/GoldenMat.mat", "properties={\"faceIndices\":[0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.set-face-uvs"
+argv = ["pb", "set-face-uvs", "--target", "GoldenPb", "properties={\"faceIndices\":[0],\"scale\":[2,2]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.set-smoothing"
+argv = ["pb", "set-smoothing", "--target", "GoldenPb", "properties={\"faceIndices\":[0,1],\"smoothingGroup\":1}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.auto-smooth"
+argv = ["pb", "auto-smooth", "--target", "GoldenPb", "properties={\"angleThreshold\":30}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.set-pivot"
+argv = ["pb", "set-pivot", "--target", "GoldenPb", "properties={\"position\":[0,0,0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.center-pivot"
+argv = ["pb", "center-pivot", "--target", "GoldenPb"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.freeze-transform"
+argv = ["pb", "freeze-transform", "--target", "GoldenPb"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.flip-normals"
+argv = ["pb", "flip-normals", "--target", "GoldenPb", "properties={\"faceIndices\":[0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.extrude-faces"
+argv = ["pb", "extrude-faces", "--target", "GoldenPb", "properties={\"faceIndices\":[0],\"distance\":0.5}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.extrude-edges"
+argv = ["pb", "extrude-edges", "--target", "GoldenPb", "properties={\"edgeIndices\":[0],\"distance\":0.5}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.bevel-edges"
+argv = ["pb", "bevel-edges", "--target", "GoldenPb", "properties={\"edgeIndices\":[0],\"amount\":0.1}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.bridge-edges"
+argv = ["pb", "bridge-edges", "--target", "GoldenPb", "properties={\"edgeA\":[0,1],\"edgeB\":[2,3]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.connect-elements"
+argv = ["pb", "connect-elements", "--target", "GoldenPb", "properties={\"faceIndices\":[0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.subdivide"
+argv = ["pb", "subdivide", "--target", "GoldenPb", "properties={\"faceIndices\":[0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.merge-faces"
+argv = ["pb", "merge-faces", "--target", "GoldenPb", "properties={\"faceIndices\":[0,1]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.detach-faces"
+argv = ["pb", "detach-faces", "--target", "GoldenPb", "properties={\"faceIndices\":[0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.delete-faces"
+argv = ["pb", "delete-faces", "--target", "GoldenPb", "properties={\"faceIndices\":[0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.merge-vertices"
+argv = ["pb", "merge-vertices", "--target", "GoldenPb", "properties={\"vertexIndices\":[0,1]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.weld-vertices"
+argv = ["pb", "weld-vertices", "--target", "GoldenPb", "properties={\"vertexIndices\":[0,1,2],\"radius\":0.01}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.split-vertices"
+argv = ["pb", "split-vertices", "--target", "GoldenPb", "properties={\"vertexIndices\":[0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.move-vertices"
+argv = ["pb", "move-vertices", "--target", "GoldenPb", "properties={\"vertexIndices\":[0],\"offset\":[0,0.1,0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.insert-vertex"
+argv = ["pb", "insert-vertex", "--target", "GoldenPb", "properties={\"edge\":[0,1],\"point\":[0,0.5,0]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.append-vertices-to-edge"
+argv = ["pb", "append-vertices-to-edge", "--target", "GoldenPb", "properties={\"edgeIndices\":[0],\"count\":1}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.repair-mesh"
+argv = ["pb", "repair-mesh", "--target", "GoldenPb"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.duplicate-and-flip"
+argv = ["pb", "duplicate-and-flip", "--target", "GoldenPb"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.convert-to-probuilder"
+argv = ["pb", "convert-to-probuilder", "--target", "GoldenCube"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.combine-meshes"
+argv = ["pb", "combine-meshes", "--targets", "GoldenPb,GoldenCube"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "pb.merge-objects"
+argv = ["pb", "merge-objects", "--targets", "GoldenPb,GoldenCube"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+# ---- vfx-* (VFX Graph VisualEffect: dailycooking) ------------------------------------------------------------
+
+[[command]]
+id = "vfx.vfx-create-asset"
+argv = ["vfx", "vfx-create-asset", "GoldenVfx2-{form}", "--folder", "Assets/__ucli_golden"]
+setup = "temp_assets"
+projects = ["dailycooking"]
+after = [["asset", "delete", "Assets/__ucli_golden/GoldenVfx2-{form}.vfx"]]
+
+[[command]]
+id = "vfx.vfx-assign-asset"
+argv = ["vfx", "vfx-assign-asset", "GoldenVisualEffect", "Assets/__ucli_golden/GoldenVfx.vfx"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-get-info"
+argv = ["vfx", "vfx-get-info", "GoldenVisualEffect"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-float"
+argv = ["vfx", "vfx-set-float", "GoldenVisualEffect", "GoldenFloat", "1.5"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-int"
+argv = ["vfx", "vfx-set-int", "GoldenVisualEffect", "GoldenInt", "3"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-bool"
+argv = ["vfx", "vfx-set-bool", "GoldenVisualEffect", "GoldenBool", "true"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-vector2"
+argv = ["vfx", "vfx-set-vector2", "GoldenVisualEffect", "GoldenVector2", "value=[1,2]"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-vector3"
+argv = ["vfx", "vfx-set-vector3", "GoldenVisualEffect", "GoldenVector3", "value=[1,2,3]"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-vector4"
+argv = ["vfx", "vfx-set-vector4", "GoldenVisualEffect", "GoldenVector4", "value=[1,2,3,4]"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-color"
+argv = ["vfx", "vfx-set-color", "GoldenVisualEffect", "GoldenColor", "value=[1,0,0,1]"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-gradient"
+argv = ["vfx", "vfx-set-gradient", "GoldenVisualEffect", "GoldenGradient", "gradient={\"colorKeys\":[{\"color\":[1,0,0,1],\"time\":0},{\"color\":[0,0,1,1],\"time\":1}]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-curve"
+argv = ["vfx", "vfx-set-curve", "GoldenVisualEffect", "GoldenCurve", "curve={\"keys\":[{\"time\":0,\"value\":0},{\"time\":1,\"value\":1}]}"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-texture"
+argv = ["vfx", "vfx-set-texture", "GoldenVisualEffect", "GoldenTexture", "--texture-path", "Assets/__ucli_golden/GoldenTex.png"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-mesh"
+argv = ["vfx", "vfx-set-mesh", "GoldenVisualEffect", "GoldenMesh", "--mesh-path", "Library/unity default resources::Cube"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-send-event"
+argv = ["vfx", "vfx-send-event", "GoldenVisualEffect", "--event", "OnPlay"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-play"
+argv = ["vfx", "vfx-play", "GoldenVisualEffect"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-pause"
+argv = ["vfx", "vfx-pause", "GoldenVisualEffect"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-stop"
+argv = ["vfx", "vfx-stop", "GoldenVisualEffect"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-reinit"
+argv = ["vfx", "vfx-reinit", "GoldenVisualEffect"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-playback-speed"
+argv = ["vfx", "vfx-set-playback-speed", "GoldenVisualEffect", "0.5"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
+[[command]]
+id = "vfx.vfx-set-seed"
+argv = ["vfx", "vfx-set-seed", "GoldenVisualEffect", "7"]
+setup = "temp_scene"
+projects = ["dailycooking"]
+
 # ---- uitk ---------------------------------------------------------------------------------------------------
 
 [[command]]
@@ -1437,6 +1817,7 @@ before = [["prof", "profiler-start"]]
 [[command]]
 id = "prof.profiler-set-areas"
 argv = ["prof", "profiler-set-areas", "areas={\"CPU\":true}"]
+after = [["prof", "profiler-set-areas", "areas={\"CPU\":false}"]]
 
 [[command]]
 id = "prof.frame-debugger-enable"
@@ -1548,8 +1929,6 @@ argv = ["gen", "image-status", "ucli-golden-no-such-job"]
 "editor.stop" = "needs Play mode (see editor.play)"
 "console.clear" = "clears the developer's open Console; EditMode test only"
 "close" = "quits the Editor"
-"script.create" = "a new .cs triggers a full recompile + domain reload of the consumer project per run; capture in dailycooking"
-"script.delete" = "same recompile cost as script.create"
 "cam.screenshot" = "writes outside the scratch folder (Assets/Screenshots) and depends on the Game view size"
 "cam.shot" = "alias of cam.screenshot"
 "cam.screenshot-multiview" = "same as cam.screenshot"
@@ -1592,3 +1971,241 @@ argv = ["gen", "image-status", "ucli-golden-no-such-job"]
 "gen.import-search" = "needs a provider API key"
 "gen.import-file" = "imports a model file into the project (needs a sample model)"
 "test.job" = "needs a job id from test.run; its shape is in tests/fixtures/test_job_*.json"
+
+[skipped_in.atlantis]
+"script.create" = "a new .cs triggers a full recompile + domain reload of the consumer project per call; captured in dailycooking"
+"script.delete" = "same recompile cost as script.create; captured in dailycooking"
+"cam.add-extension" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.ensure-brain" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.force-camera" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.release-override" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.remove-extension" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.set-aim" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.set-blend" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.set-body" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.set-noise" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"cam.set-target" = "needs com.unity.cinemachine, not installed in atlantis (its cam goldens record the not-installed error); blocked in dailycooking too (see [skipped_in.dailycooking])"
+"gfx.feature-list" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-add-effect" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-create" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-create-profile" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-get-info" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-list-effects" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-remove-effect" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-set-effect" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"gfx.volume-set-properties" = "needs URP (com.unity.render-pipelines.universal); atlantis uses the built-in pipeline; captured in dailycooking"
+"pb.append-vertices-to-edge" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.auto-smooth" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.bevel-edges" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.bridge-edges" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.center-pivot" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.combine-meshes" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.connect-elements" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.convert-to-probuilder" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.create-poly-shape" = "needs com.unity.probuilder, not installed in atlantis; captured in dailycooking"
+"pb.create-polygon" = "needs com.unity.probuilder, not installed in atlantis; captured in dailycooking"
+"pb.create-shape" = "needs com.unity.probuilder, not installed in atlantis; captured in dailycooking"
+"pb.delete-faces" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.detach-faces" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.duplicate-and-flip" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.extrude-edges" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.extrude-faces" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.flip-normals" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.freeze-transform" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.get-mesh-info" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.insert-vertex" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.merge-faces" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.merge-objects" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.merge-vertices" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.move-vertices" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.repair-mesh" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.select-faces" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.set-face-color" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.set-face-material" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.set-face-uvs" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.set-pivot" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.set-smoothing" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.split-vertices" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.subdivide" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.validate-mesh" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"pb.weld-vertices" = "needs com.unity.probuilder, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"script.read" = "reads the golden script that script.create makes (skipped in atlantis: recompile cost); captured in dailycooking"
+"script.sha" = "reads the golden script that script.create makes (skipped in atlantis: recompile cost); captured in dailycooking"
+"script.validate" = "reads the golden script that script.create makes (skipped in atlantis: recompile cost); captured in dailycooking"
+"vfx.vfx-assign-asset" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-create-asset" = "needs com.unity.visualeffectgraph, not installed in atlantis; captured in dailycooking"
+"vfx.vfx-get-info" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-list-assets" = "needs com.unity.visualeffectgraph, not installed in atlantis; captured in dailycooking"
+"vfx.vfx-list-templates" = "needs com.unity.visualeffectgraph, not installed in atlantis; captured in dailycooking"
+"vfx.vfx-pause" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-play" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-reinit" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-send-event" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-bool" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-color" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-curve" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-float" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-gradient" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-int" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-mesh" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-playback-speed" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-seed" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-texture" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-vector2" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-vector3" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-set-vector4" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+"vfx.vfx-stop" = "needs com.unity.visualeffectgraph, not installed in atlantis; blocked in dailycooking too (see [skipped_in.dailycooking])"
+
+# MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve GameObject targets, so the [setup] steps that add components
+# (comp add) fail there: the dailycooking goldens that read the golden scene show its GameObjects without those
+# components. They record that state; the atlantis goldens have the full fixtures.
+[skipped_in.dailycooking]
+"get" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"set" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"dump" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"invoke" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"find" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"missing" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"asset.deps" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"asset.refs" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"prefab.overrides" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"prefab.apply" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"prefab.revert" = "needs com.gamedev.ucli (ucli's own MCP tools), which is not installed in dailycooking; its manifest is left untouched"
+"batch" = "blocked: its `go get <id>` line hits the MCP for Unity c14de1e6 / Unity 6000.6 target bug (NotImplementedException)"
+"cam.ensure-brain" = "blocked: its fixture needs a component added to a GameObject (comp add), which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug (no Camera on GoldenCamera)"
+"cam.get-brain-status" = "blocked: its fixture needs a component added to a GameObject (comp add), which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug (no CinemachineBrain without ensure-brain)"
+"cam.set-blend" = "blocked: its fixture needs a component added to a GameObject (comp add), which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug (no CinemachineBrain without ensure-brain)"
+"cam.force-camera" = "blocked: its fixture needs a component added to a GameObject (comp add), which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug (no CinemachineBrain without ensure-brain)"
+"cam.release-override" = "blocked: its fixture needs a component added to a GameObject (comp add), which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug (no CinemachineBrain without ensure-brain)"
+"cam.set-target" = "blocked: targets a Cinemachine camera GameObject, which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug"
+"cam.set-body" = "blocked: targets a Cinemachine camera GameObject, which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug"
+"cam.set-aim" = "blocked: targets a Cinemachine camera GameObject, which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug"
+"cam.set-noise" = "blocked: targets a Cinemachine camera GameObject, which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug"
+"cam.add-extension" = "blocked: targets a Cinemachine camera GameObject, which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug"
+"cam.remove-extension" = "blocked: targets a Cinemachine camera GameObject, which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug"
+"gfx.skybox-set-sun" = "blocked: its fixture needs a component added to a GameObject (comp add), which hits the same MCP for Unity c14de1e6 / Unity 6000.6 target bug (no Light on GoldenLight)"
+"anim.animator-crossfade" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.animator-get-info" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.animator-get-parameter" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.animator-play" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.animator-set-enabled" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.animator-set-parameter" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.animator-set-speed" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.clip-assign" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.clip-create-preset" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"anim.controller-assign" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"cam.set-lens" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"cam.set-priority" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"comp.add" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"comp.remove" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"comp.remove@missing" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"comp.set" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"go.components" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"go.get" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"go.get@missing" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"mat.assign-material-to-renderer" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"mat.set-renderer-color" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.append-vertices-to-edge" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.auto-smooth" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.bevel-edges" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.bridge-edges" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.center-pivot" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.combine-meshes" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.connect-elements" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.convert-to-probuilder" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.delete-faces" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.detach-faces" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.duplicate-and-flip" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.extrude-edges" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.extrude-faces" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.flip-normals" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.freeze-transform" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.get-mesh-info" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.insert-vertex" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.merge-faces" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.merge-objects" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.merge-vertices" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.move-vertices" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.repair-mesh" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.select-faces" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.set-face-color" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.set-face-material" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.set-face-uvs" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.set-pivot" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.set-smoothing" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.split-vertices" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.subdivide" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.validate-mesh" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"pb.weld-vertices" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.add-joint" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.apply-force" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.assign-physics-material" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.configure-joint" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.configure-rigidbody" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.get-rigidbody" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.remove-joint" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"phys.validate" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"scene.tree@root" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"uitk.attach-ui-document" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"uitk.detach-ui-document" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"uitk.get-visual-tree" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"uitk.modify-visual-element" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-add-position" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-clear" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-create-arc" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-create-bezier" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-create-circle" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-create-line" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-get-info" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-set-color" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-set-material" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-set-position" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-set-positions" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-set-properties" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.line-set-width" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-add-burst" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-clear" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-clear-bursts" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-create" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-enable-module" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-get-info" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-pause" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-play" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-restart" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-color-over-lifetime" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-emission" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-main" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-noise" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-renderer" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-shape" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-size-over-lifetime" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-set-velocity-over-lifetime" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.particle-stop" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-clear" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-emit" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-get-info" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-set-color" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-set-material" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-set-properties" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-set-time" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.trail-set-width" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-assign-asset" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-get-info" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-pause" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-play" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-reinit" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-send-event" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-bool" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-color" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-curve" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-float" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-gradient" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-int" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-mesh" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-playback-speed" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-seed" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-texture" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-vector2" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-vector3" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-set-vector4" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"
+"vfx.vfx-stop" = "blocked: MCP for Unity c14de1e6 on Unity 6000.6 cannot resolve a GameObject target (its InstanceIDToObject shim reflects EditorUtility.InstanceIDToObject, which throws NotImplementedException), so this fails with 'Exception has been thrown by the target of an invocation'"

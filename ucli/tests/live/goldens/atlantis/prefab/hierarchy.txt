@@ -3,7 +3,7 @@ total: 1
 items:
   -
     name: GoldenPrefab
-    instanceId: 81292
+    instanceId: 87522
     path: GoldenPrefab
     activeSelf: true
     childCount: 0

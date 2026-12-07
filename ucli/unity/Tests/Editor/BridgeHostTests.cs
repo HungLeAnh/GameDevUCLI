@@ -217,5 +217,17 @@ namespace Ucli.Tests
                 probe.Stop();
             }
         }
+
+        // ---- where the bridge runs -----------------------------------------------------------
+
+        [Test]
+        public void AnAssetImportWorkerGetsNoBridgeAndLeavesTheDiscoveryFileAlone()
+        {
+            var editorHost = BridgeHost.CreateForEditor(isAssetImportWorker: true, _discoveryFile);
+
+            Assert.IsNull(editorHost);
+            Assert.IsFalse(File.Exists(_discoveryFile.Path), "no discovery file");
+            Assert.IsFalse(File.Exists(_discoveryFile.DisabledMarkerPath), "no disabled marker");
+        }
     }
 }

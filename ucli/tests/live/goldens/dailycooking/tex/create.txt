@@ -1,0 +1,4 @@
+path: Assets/__ucli_golden/GoldenTex2.png
+width: 4
+height: 4
+asSprite: false

@@ -1,0 +1,23 @@
+name: GoldenVolume
+instance_id: 41481
+is_global: true
+weight: 1
+priority: 0
+blend_distance: 0
+effects:
+  -
+    type: Bloom
+    active: true
+    overridden_params:
+      - skipIterations
+      - threshold
+      - intensity
+      - scatter
+      - clamp
+      - tint
+      - highQualityFiltering
+      - filter
+      - downscale
+      - maxIterations
+      - dirtTexture
+      - dirtIntensity

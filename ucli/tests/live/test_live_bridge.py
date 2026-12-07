@@ -1,8 +1,13 @@
 """ucli's own Editor bridge, against the real Editor of the project ucli is invoked from. Opt in with UCLI_LIVE=1.
 
 `status` is compared with the golden captured from the same project (`UCLI_GOLDEN_PROJECT`, default `atlantis`)
-on the MCP path: the text line with its port masked, the `--json` document field for field minus the volatile paths.
-Read-only: nothing here changes the Editor.
+on the MCP path: the text line with its port masked, and the `--json` document field for field, every leaf exactly
+except those the rule table (`goldens/volatile.toml`) gives a rule, which must then satisfy it.
+
+The JSON comparison needs the Editor in the golden state (`golden_state.py`): the golden scene active (it is
+created for the test and removed afterwards; nothing else in the project changes), Edit mode, the Editor not the
+focused application. Until the own bridge serves scene commands, that state is set up through a ucli checkout that
+still drives the Editor over MCP for Unity: `UCLI_SETUP_UCLI_PATH=<Dev checkout>/ucli`.
 """
 from __future__ import annotations
 
@@ -10,6 +15,7 @@ import json
 import os
 import re
 import socket
+import time
 import tomllib
 from pathlib import Path
 
@@ -18,7 +24,8 @@ import pytest
 from ucli import cli
 from ucli.discovery import discovery_path, pid_alive, read_discovery
 from ucli.project import data_path, find_project_root, project_hash
-from tests.live.json_compare import compare
+from tests.live.golden_state import Ucli, enter_golden_scene, leave_golden_scene
+from tests.live.json_compare import RunWindow, compare, load_rules
 
 pytestmark = [
     pytest.mark.live,
@@ -35,14 +42,39 @@ def golden_project() -> Path:
     return GOLDENS / os.environ.get("UCLI_GOLDEN_PROJECT", "atlantis")
 
 
-def volatile_paths(command: str) -> list[str]:
-    return tomllib.loads((GOLDENS / "volatile.toml").read_text(encoding="utf-8"))["json"].get(command, [])
+def rules_of(command: str) -> dict[str, str]:
+    return load_rules(tomllib.loads((GOLDENS / "volatile.toml").read_text(encoding="utf-8")), command)
+
+
+def project_root() -> Path:
+    root = find_project_root(Path.cwd())
+    assert root is not None, "run the live tests from inside the Unity project"
+    return root
+
+
+@pytest.fixture(scope="module")
+def golden_scene():
+    """The golden state for the JSON comparison, set up through a ucli that can still load scenes."""
+    setup_path = os.environ.get("UCLI_SETUP_UCLI_PATH")
+    if not setup_path:
+        pytest.fail("set UCLI_SETUP_UCLI_PATH to a ucli checkout on the MCP for Unity path (Dev) so the test can put "
+                    "the Editor in the golden state")
+    ucli = Ucli(project_root(), Path(setup_path))
+    original = enter_golden_scene(ucli)
+    yield
+    leave_golden_scene(ucli, original)
+
+
+def status_json(capsys) -> tuple[dict, RunWindow]:
+    since = time.time_ns() // 1_000_000
+    assert cli.main(["status", "--json"]) == 0
+    until = time.time_ns() // 1_000_000
+    return json.loads(capsys.readouterr().out), RunWindow(since, until)
 
 
 @pytest.fixture
 def discovery():
-    root = find_project_root(Path.cwd())
-    assert root is not None, "run the live tests from inside the Unity project"
+    root = project_root()
     found = read_discovery(project_hash(data_path(root)))
     assert found is not None, f"no live discovery file under {discovery_path(project_hash(data_path(root))).parent}"
     return found
@@ -79,12 +111,14 @@ def test_status_prints_the_golden_line_with_the_bridge_port(capsys):
     assert PORT.sub("port=N", capsys.readouterr().out.strip()) == PORT.sub("port=N", golden)
 
 
-def test_status_json_matches_the_golden_field_for_field(capsys):
+def test_status_json_matches_the_golden_field_for_field(golden_scene, capsys):
     golden = json.loads((golden_project() / "status" / "status.json").read_text(encoding="utf-8"))
 
-    assert cli.main(["status", "--json"]) == 0
+    first, first_window = status_json(capsys)
+    second, second_window = status_json(capsys)
 
-    assert compare(golden, json.loads(capsys.readouterr().out), volatile_paths("status")) == []
+    assert compare(golden, first, rules_of("status"), first_window) == []
+    assert compare(golden, second, rules_of("status"), second_window, earlier=first) == []
 
 
 def test_the_discovery_file_names_this_editors_port_pid_and_token(discovery):

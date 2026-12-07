@@ -1,0 +1,53 @@
+packages:
+  - name=com.coffee.softmask-for-ugui version=3.6.5 display_name=UI Soft Mask source=Git
+  - name=com.coffee.unmask version=1.4.2 display_name=UI Unmask source=Git
+  - name=com.coplaydev.unity-mcp version=10.1.0 display_name=MCP for Unity source=Git
+  - name=com.unity.2d.sprite version=1.0.0 display_name=2D Sprite source=BuiltIn
+  - name=com.unity.ai.navigation version=2.0.14 display_name=AI Navigation source=Registry
+  - name=com.unity.animation.rigging version=6.6.0 display_name=Animation Rigging source=BuiltIn
+  - name=com.unity.cinemachine version=6.6.0 display_name=Cinemachine source=BuiltIn
+  - name=com.unity.collab-proxy version=2.13.6 display_name=Unity Version Control source=Registry
+  - name=com.unity.device-simulator.devices version=1.0.1 display_name=Device Simulator Devices source=Registry
+  - name=com.unity.feature.development version=1.0.2 display_name=Engineering source=BuiltIn
+  - name=com.unity.formats.fbx version=5.1.6 display_name=FBX Exporter source=Registry
+  - name=com.unity.ide.visualstudio version=2.0.27 display_name=Visual Studio Editor source=Registry
+  - name=com.unity.inputsystem version=1.20.0 display_name=Input System source=Registry
+  - name=com.unity.memoryprofiler version=1.1.12 display_name=Memory Profiler source=Registry
+  - name=com.unity.mobile.android-logcat version=1.4.7 display_name=Android Logcat source=Registry
+  - name=com.unity.multiplayer.center version=2.0.1 display_name=Multiplayer Center source=BuiltIn
+  - name=com.unity.multiplayer.playmode version=3.0.0 display_name=Multiplayer Play Mode source=BuiltIn
+  - name=com.unity.multiplayer.tools version=2.2.11 display_name=Multiplayer Tools source=Registry
+  - name=com.unity.netcode.gameobjects version=2.13.2 display_name=Netcode for GameObjects source=Registry
+  - name=com.unity.nuget.newtonsoft-json version=3.2.2 display_name=Newtonsoft Json source=Registry
+  - name=com.unity.probuilder version=6.1.2 display_name=ProBuilder source=Registry
+  - name=com.unity.purchasing version=5.1.2 display_name=In-App Purchasing source=Registry
+  - name=com.unity.recorder version=5.1.7 display_name=Recorder source=Registry
+  - name=com.unity.render-pipelines.universal version=17.6.0 display_name=Universal Render Pipeline source=BuiltIn
+  - name=com.unity.serialization version=6.5.0 display_name=Serialization source=BuiltIn
+  - name=com.unity.services.levelplay version=9.5.1 display_name=Ads Mediation source=Registry
+  - name=com.unity.services.multiplayer version=2.3.1 display_name=Multiplayer Services source=Registry
+  - name=com.unity.timeline version=6.6.0 display_name=Timeline source=BuiltIn
+  - name=com.unity.toonshader version=0.15.0-preview display_name=Unity Toon Shader source=Registry
+  - name=com.unity.transport version=6.6.0 display_name=Unity Transport source=BuiltIn
+  - name=com.unity.ugui version=2.6.0 display_name=uGUI source=BuiltIn
+  - name=com.unity.visualeffectgraph version=17.6.0 display_name=Visual Effect Graph source=BuiltIn
+  - name=com.unity.visualscripting version=1.9.12 display_name=Visual Scripting source=Registry
+  - name=com.unity.modules.accessibility version=1.0.0 display_name=Accessibility source=BuiltIn
+  - name=com.unity.modules.adaptiveperformance version=1.0.0 display_name=Adaptive Performance source=BuiltIn
+  - name=com.unity.modules.ai version=1.0.0 display_name=AI source=BuiltIn
+  - name=com.unity.modules.androidjni version=1.0.0 display_name=Android JNI source=BuiltIn
+  - name=com.unity.modules.animation version=1.0.0 display_name=Animation source=BuiltIn
+  - name=com.unity.modules.assetbundle version=1.0.0 display_name=Asset Bundle source=BuiltIn
+  - name=com.unity.modules.audio version=1.0.0 display_name=Audio source=BuiltIn
+  - name=com.unity.modules.cloth version=1.0.0 display_name=Cloth source=BuiltIn
+  - name=com.unity.modules.director version=1.0.0 display_name=Director source=BuiltIn
+  - name=com.unity.modules.imageconversion version=1.0.0 display_name=Image Conversion source=BuiltIn
+  - name=com.unity.modules.imgui version=1.0.0 display_name=IMGUI source=BuiltIn
+  - name=com.unity.modules.jsonserialize version=1.0.0 display_name=JSONSerialize source=BuiltIn
+  - name=com.unity.modules.particlesystem version=1.0.0 display_name=Particle System source=BuiltIn
+  - name=com.unity.modules.physics version=1.0.0 display_name=Physics source=BuiltIn
+  - name=com.unity.modules.physics2d version=1.0.0 display_name=Physics 2D source=BuiltIn
+  - name=com.unity.modules.physicscore2d version=1.0.0 display_name=Physics Core 2D source=BuiltIn
+  - name=com.unity.modules.screencapture version=1.0.0 display_name=Screen Capture source=BuiltIn
+  … +19 more (--limit)
+count: 69

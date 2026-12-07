@@ -21,7 +21,7 @@ counters:
   ApplyDeferredShaderLoadActions: 0
   ApplyDeferredShaderLoadActions_valid: true
   ApplyDeferredShaderLoadActions_unit: TimeNanoseconds
-  ApplyPass.PrepareKeywords: 0
+  ApplyPass.PrepareKeywords: 6500
   ApplyPass.PrepareKeywords_valid: true
   ApplyPass.PrepareKeywords_unit: TimeNanoseconds
   Batch.DrawDynamic: 0
@@ -291,13 +291,13 @@ counters:
   CopyChannels: 0
   CopyChannels_valid: true
   CopyChannels_unit: TimeNanoseconds
-  CPU Main Thread Frame Time: 300
+  CPU Main Thread Frame Time: 400
   CPU Main Thread Frame Time_valid: true
   CPU Main Thread Frame Time_unit: TimeNanoseconds
-  CPU Render Thread Frame Time: 0
+  CPU Render Thread Frame Time: 775400
   CPU Render Thread Frame Time_valid: true
   CPU Render Thread Frame Time_unit: TimeNanoseconds
-  CPU Total Frame Time: 99776100
+  CPU Total Frame Time: 1744500
   CPU Total Frame Time_valid: true
   CPU Total Frame Time_unit: TimeNanoseconds
   Create Client Gfx Device Main: 0
@@ -531,7 +531,7 @@ counters:
   Dynamic Batching Time: 0
   Dynamic Batching Time_valid: true
   Dynamic Batching Time_unit: TimeNanoseconds
-  EndDynamicVBOFrame: 26000
+  EndDynamicVBOFrame: 1300
   EndDynamicVBOFrame_valid: true
   EndDynamicVBOFrame_unit: TimeNanoseconds
   EndGraphicsJobs: 0
@@ -543,7 +543,7 @@ counters:
   ExecuteRenderQueueJob: 0
   ExecuteRenderQueueJob_valid: true
   ExecuteRenderQueueJob_unit: TimeNanoseconds
-  FillQuadIndexBuffer: 0
+  FillQuadIndexBuffer: 500
   FillQuadIndexBuffer_valid: true
   FillQuadIndexBuffer_unit: TimeNanoseconds
   FinalizeUpdateRendererBoundingVolumes: 0
@@ -621,7 +621,7 @@ counters:
   Gfx.CreateTextureThreaded: 0
   Gfx.CreateTextureThreaded_valid: true
   Gfx.CreateTextureThreaded_unit: TimeNanoseconds
-  Gfx.DrawDynamic: 0
+  Gfx.DrawDynamic: 114300
   Gfx.DrawDynamic_valid: true
   Gfx.DrawDynamic_unit: TimeNanoseconds
   Gfx.EndAsyncJobFrame: 0
@@ -660,7 +660,7 @@ counters:
   Gfx.Reserve: 0
   Gfx.Reserve_valid: true
   Gfx.Reserve_unit: TimeNanoseconds
-  Gfx.SetRenderTarget: 0
+  Gfx.SetRenderTarget: 3700
   Gfx.SetRenderTarget_valid: true
   Gfx.SetRenderTarget_unit: TimeNanoseconds
   Gfx.UnmapTexture: 0
@@ -678,7 +678,7 @@ counters:
   Gfx.UploadTextureData: 0
   Gfx.UploadTextureData_valid: true
   Gfx.UploadTextureData_unit: TimeNanoseconds
-  Gfx.WaitForPresentOnGfxThread: 0
+  Gfx.WaitForPresentOnGfxThread: 700
   Gfx.WaitForPresentOnGfxThread_valid: true
   Gfx.WaitForPresentOnGfxThread_unit: TimeNanoseconds
   Gfx.WaitForRenderThread: 0
@@ -687,7 +687,7 @@ counters:
   GfxDeviceD3D11.PopEventQuery: 0
   GfxDeviceD3D11.PopEventQuery_valid: true
   GfxDeviceD3D11.PopEventQuery_unit: TimeNanoseconds
-  GfxDeviceD3D11.RefreshSafeFrame: 0
+  GfxDeviceD3D11.RefreshSafeFrame: 15000
   GfxDeviceD3D11.RefreshSafeFrame_valid: true
   GfxDeviceD3D11.RefreshSafeFrame_unit: TimeNanoseconds
   GfxDeviceD3D11.WaitForQueuedPresentsToComplete: 0
@@ -810,7 +810,7 @@ counters:
   Gizmos.MeshCollider: 0
   Gizmos.MeshCollider_valid: true
   Gizmos.MeshCollider_unit: TimeNanoseconds
-  GPU Frame Time: 0
+  GPU Frame Time: 634531
   GPU Frame Time_valid: true
   GPU Frame Time_unit: TimeNanoseconds
   GPUProfiler.BeginQueries: 0
@@ -819,7 +819,7 @@ counters:
   GPUProfiler.EndQueries: 0
   GPUProfiler.EndQueries_valid: true
   GPUProfiler.EndQueries_unit: TimeNanoseconds
-  GpuRecorder.FrameTick: 1300
+  GpuRecorder.FrameTick: 8900
   GpuRecorder.FrameTick_valid: true
   GpuRecorder.FrameTick_unit: TimeNanoseconds
   Graphics.Blit: 0
@@ -831,7 +831,7 @@ counters:
   GraphicsCaps.InitD3D12: 0
   GraphicsCaps.InitD3D12_valid: true
   GraphicsCaps.InitD3D12_unit: TimeNanoseconds
-  GUITexture.Draw: 0
+  GUITexture.Draw: 150300
   GUITexture.Draw_valid: true
   GUITexture.Draw_unit: TimeNanoseconds
   Halo.GeometryJob: 0
@@ -933,7 +933,7 @@ counters:
   Material.ResetAllCachedMaterialData: 0
   Material.ResetAllCachedMaterialData_valid: true
   Material.ResetAllCachedMaterialData_unit: TimeNanoseconds
-  Material.SetPassFast: 0
+  Material.SetPassFast: 125900
   Material.SetPassFast_valid: true
   Material.SetPassFast_unit: TimeNanoseconds
   Mesh.CalcBoneBounds: 0
@@ -1047,13 +1047,13 @@ counters:
   Profiler.ExceededUsedTextureStatsSlots: 0
   Profiler.ExceededUsedTextureStatsSlots_valid: true
   Profiler.ExceededUsedTextureStatsSlots_unit: TimeNanoseconds
-  Profiler.FlushRenderCounters: 13700
+  Profiler.FlushRenderCounters: 1900
   Profiler.FlushRenderCounters_valid: true
   Profiler.FlushRenderCounters_unit: TimeNanoseconds
   Projector.Render: 0
   Projector.Render_valid: true
   Projector.Render_unit: TimeNanoseconds
-  PutAllGeometryJobFence: 4700
+  PutAllGeometryJobFence: 800
   PutAllGeometryJobFence_valid: true
   PutAllGeometryJobFence_unit: TimeNanoseconds
   PutGeometryJobFence: 0
@@ -1128,13 +1128,13 @@ counters:
   ReflectionProbes.Update: 0
   ReflectionProbes.Update_valid: true
   ReflectionProbes.Update_unit: TimeNanoseconds
-  Render Textures Bytes: 35307972
+  Render Textures Bytes: 30309220
   Render Textures Bytes_valid: true
   Render Textures Bytes_unit: Bytes
   Render Textures Changes Count: 0
   Render Textures Changes Count_valid: true
   Render Textures Changes Count_unit: Count
-  Render Textures Count: 10
+  Render Textures Count: 9
   Render Textures Count_valid: true
   Render Textures Count_unit: Count
   Render.LineOrTrail: 0
@@ -1263,7 +1263,7 @@ counters:
   RenderLoopDevice.Idle: 0
   RenderLoopDevice.Idle_valid: true
   RenderLoopDevice.Idle_unit: TimeNanoseconds
-  RenderTexture.GarbageCollectTemporary: 2600
+  RenderTexture.GarbageCollectTemporary: 700
   RenderTexture.GarbageCollectTemporary_valid: true
   RenderTexture.GarbageCollectTemporary_unit: TimeNanoseconds
   RenderTexture.GrabPixels: 0
@@ -1764,7 +1764,7 @@ counters:
   Triangles Count: 0
   Triangles Count_valid: true
   Triangles Count_unit: Count
-  UIR.DrawChain: 0
+  UIR.DrawChain: 2054300
   UIR.DrawChain_valid: true
   UIR.DrawChain_unit: TimeNanoseconds
   UIR.DrawRanges: 0
@@ -1797,10 +1797,10 @@ counters:
   UpdateSkinnedMeshBoundingVolumes: 0
   UpdateSkinnedMeshBoundingVolumes_valid: true
   UpdateSkinnedMeshBoundingVolumes_unit: TimeNanoseconds
-  Used Buffers Bytes: 1592408
+  Used Buffers Bytes: 952680
   Used Buffers Bytes_valid: true
   Used Buffers Bytes_unit: Bytes
-  Used Buffers Count: 22
+  Used Buffers Count: 106
   Used Buffers Count_valid: true
   Used Buffers Count_unit: Count
   Used Textures Bytes: 0

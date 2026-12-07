@@ -1,0 +1,70 @@
+skybox:
+  name: Default-Skybox
+  shader: Skybox/Procedural
+  path: Resources/unity_builtin_extra
+  properties:
+    - name=_SunDisk type=Float value=1
+    - name=_SunSize type=Range value=0.04
+    - name=_SunSizeConvergence type=Range value=5
+    - name=_AtmosphereThickness type=Range value=1
+    -
+      name: _SkyTint
+      type: Color
+      value:
+        - 0.5
+        - 0.5
+        - 0.5
+        - 1
+    -
+      name: _GroundColor
+      type: Color
+      value:
+        - 0.369
+        - 0.349
+        - 0.341
+        - 1
+    - name=_Exposure type=Range value=1.3
+ambient:
+  mode: Skybox
+  skyColor:
+    - 0.212
+    - 0.227
+    - 0.259
+    - 1
+  equatorColor:
+    - 0.114
+    - 0.125
+    - 0.133
+    - 1
+  groundColor:
+    - 0.047
+    - 0.043
+    - 0.035
+    - 1
+  ambientLight:
+    - 0.212
+    - 0.227
+    - 0.259
+    - 1
+  intensity: 1
+fog:
+  enabled: false
+  mode: ExponentialSquared
+  color:
+    - 0.5
+    - 0.5
+    - 0.5
+    - 1
+  density: 0.01
+  startDistance: 0
+  endDistance: 300
+reflection:
+  intensity: 1
+  bounces: 1
+  mode: Skybox
+  resolution: 128
+subtractiveShadowColor:
+  - 0.42
+  - 0.478
+  - 0.627
+  - 1

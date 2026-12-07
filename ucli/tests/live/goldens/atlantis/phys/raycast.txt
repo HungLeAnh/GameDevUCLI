@@ -9,5 +9,5 @@ normal:
   - 0
 distance: 4.5
 gameObject: GoldenBody
-instanceID: -31504
+instanceID: 87472
 collider_type: BoxCollider

@@ -13,7 +13,7 @@ using Debug = UnityEngine.Debug;
 namespace Ucli.Editor.Bridge
 {
     /// <summary>
-    /// The Editor's bridge: unless the user turned it off, listens on a pool thread (port and token kept in
+    /// The Editor's bridge (not in asset import workers): unless the user turned it off, listens on a pool thread (port and token kept in
     /// SessionState across domain reloads), announces itself in the discovery file, and runs every request on the main
     /// thread through one FIFO queue. Requests are posted through the SynchronizationContext captured at load with an
     /// <see cref="EditorApplication.QueuePlayerLoopUpdate"/> nudge (so they run while the Editor is unfocused), and the
@@ -44,14 +44,27 @@ namespace Ucli.Editor.Bridge
 
         static BridgeHost()
         {
+            _editorHost = CreateForEditor(AssetDatabase.IsAssetImportWorkerProcess(),
+                BridgeDiscoveryFile.ForProject(Application.dataPath));
+        }
+
+        /// <summary>
+        /// The Editor's bridge, started and hooked to the Editor's update, reload and quit events. None in an asset
+        /// import worker: those processes load the Editor assemblies too, and a bridge there would overwrite the
+        /// Editor's discovery file with the worker's pid and port.
+        /// </summary>
+        internal static BridgeHost CreateForEditor(bool isAssetImportWorker, BridgeDiscoveryFile discoveryFile)
+        {
+            if (isAssetImportWorker) return null;
             var table = new BridgeToolTable();
             EditorTools.Register(table);
-            _editorHost = new BridgeHost(table, new BridgeSessionState(), BridgeDiscoveryFile.ForProject(Application.dataPath),
-                () => BridgeSettings.IsEnabled, FirstPort, LastPort, SynchronizationContext.Current);
-            EditorApplication.update += _editorHost.Pump;
-            AssemblyReloadEvents.beforeAssemblyReload += _editorHost.OnBeforeAssemblyReload;
-            EditorApplication.quitting += _editorHost.Shutdown;
-            _editorHost.Start();
+            var host = new BridgeHost(table, new BridgeSessionState(), discoveryFile, () => BridgeSettings.IsEnabled,
+                FirstPort, LastPort, SynchronizationContext.Current);
+            EditorApplication.update += host.Pump;
+            AssemblyReloadEvents.beforeAssemblyReload += host.OnBeforeAssemblyReload;
+            EditorApplication.quitting += host.Shutdown;
+            host.Start();
+            return host;
         }
 
         internal BridgeHost(BridgeToolTable table, BridgeSessionState session, BridgeDiscoveryFile discoveryFile,

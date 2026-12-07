@@ -1,0 +1,10 @@
+count: 8
+templates:
+  - name=Empty path=Packages/com.unity.visualeffectgraph/Editor/Templates/Empty.vfx source=package
+  - name=Firework path=Packages/com.unity.visualeffectgraph/Editor/Templates/Firework.vfx source=package
+  - name=Head_Trail path=Packages/com.unity.visualeffectgraph/Editor/Templates/Head_Trail.vfx source=package
+  - name=Minimal_System path=Packages/com.unity.visualeffectgraph/Editor/Templates/Minimal_System.vfx source=package
+  - name=Simple_Burst path=Packages/com.unity.visualeffectgraph/Editor/Templates/Simple_Burst.vfx source=package
+  - name=Simple_Loop path=Packages/com.unity.visualeffectgraph/Editor/Templates/Simple_Loop.vfx source=package
+  - name=Simple_Trail path=Packages/com.unity.visualeffectgraph/Editor/Templates/Simple_Trail.vfx source=package
+  - name=GoldenVfx path=Assets/__ucli_golden/GoldenVfx.vfx source=project

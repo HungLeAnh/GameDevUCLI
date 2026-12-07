@@ -1,0 +1,5 @@
+object_name: GoldenCube
+object_type: GameObject
+size_bytes: 368
+size_mb: 0
+source: scene_hierarchy

@@ -10,8 +10,8 @@ static_batched_draw_calls: 0
 instanced_batches: 0
 instanced_batched_draw_calls: 0
 shadow_casters: 0
-render_textures: 11
-render_textures_bytes: 35570116
+render_textures: 9
+render_textures_bytes: 30309220
 used_textures: 0
 used_textures_bytes: 0
 render_target_changes: 0

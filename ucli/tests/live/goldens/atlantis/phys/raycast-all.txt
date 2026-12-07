@@ -11,7 +11,7 @@ hits:
       - 0
     distance: 4.5
     gameObject: GoldenBody
-    instanceID: -31504
+    instanceID: 87472
     collider_type: BoxCollider
   -
     point:
@@ -24,7 +24,7 @@ hits:
       - 0
     distance: 9.5
     gameObject: GoldenPrefabSource
-    instanceID: -31540
+    instanceID: -62464
     collider_type: SphereCollider
   -
     point:
@@ -37,5 +37,5 @@ hits:
       - 0
     distance: 9.5
     gameObject: GoldenCube
-    instanceID: -31372
+    instanceID: 87500
     collider_type: BoxCollider

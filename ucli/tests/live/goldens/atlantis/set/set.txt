@@ -1,1 +1,1 @@
-error: cannot assign to :Transform.localScale
+(1,1,1)

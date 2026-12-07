@@ -39,7 +39,7 @@ reflection:
   resolution: 128
 sun:
   name: GoldenLight
-  instanceID: 82010
+  instanceID: 87494
 subtractiveShadowColor:
   - 0.42
   - 0.478

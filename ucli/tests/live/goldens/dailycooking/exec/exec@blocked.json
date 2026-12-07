@@ -1,0 +1,1 @@
+error: Blocked pattern detected: Code contains blocked pattern: 'System.IO.File.Delete'. Disable safety checks with safety_checks=false if this is intentional.

@@ -1,0 +1,3 @@
+count: 1
+assets:
+  - name=GoldenVfx path=Assets/__ucli_golden/GoldenVfx.vfx guid=121b52dda8fa0304da157751b6d1cc8b

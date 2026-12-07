@@ -1,1 +1,1 @@
-error: A physics material already exists at 'Assets/__ucli_golden/GoldenPhysMat.physicMaterial'. Use configure_physics_material to modify it.
+{"path": "Assets/__ucli_golden/GoldenPhysMat.physicMaterial", "dimension": "3d", "dynamicFriction": 0.6, "staticFriction": 0.6, "bounciness": 0.0, "frictionCombine": "Average", "bounceCombine": "Average"}

@@ -1,0 +1,5 @@
+error: Target GameObject not found.
+stackTrace:
+    at MCPForUnity.Editor.Tools.ProBuilder.ManageProBuilder.RequireProBuilderMesh (Newtonsoft.Json.Linq.JObject params) [0x00045] in .\Library\PackageCache\com.coplaydev.unity-mcp@a4c2d0a84573\Editor\Tools\ProBuilder\ManageProBuilder.cs:284 
+    at MCPForUnity.Editor.Tools.ProBuilder.ManageProBuilder.CreatePolygon (Newtonsoft.Json.Linq.JObject params) [0x00000] in .\Library\PackageCache\com.coplaydev.unity-mcp@a4c2d0a84573\Editor\Tools\ProBuilder\ManageProBuilder.cs:1568 
+    at MCPForUnity.Editor.Tools.ProBuilder.ManageProBuilder.HandleCommand (Newtonsoft.Json.Linq.JObject params) [0x005c8] in .\Library\PackageCache\com.coplaydev.unity-mcp@a4c2d0a84573\Editor\Tools\ProBuilder\ManageProBuilder.cs:219 

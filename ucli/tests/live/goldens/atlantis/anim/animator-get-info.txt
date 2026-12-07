@@ -15,4 +15,3 @@ layers:
 clips:
   - name=GoldenClip length=1 frameRate=30 isLooping=false wrapMode=Default
   - name=GoldenClip length=1 frameRate=30 isLooping=false wrapMode=Default
-  - name=GoldenClip length=1 frameRate=30 isLooping=false wrapMode=Default

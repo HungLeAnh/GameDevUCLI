@@ -1,130 +1,60 @@
 -
-  title: MCP for Unity
-  typeName: MCPForUnity.Editor.Windows.MCPForUnityEditorWindow
-  isFocused: true
-  position:
-    x: 1400
-    y: 45
-    width: 502
-    height: 920
-  instanceID: -1814
--
-  title: Review Window
-  typeName: SWS.ReviewWindowEditor
-  isFocused: false
-  position:
-    x: 1638
-    y: 408
-    width: 256
-    height: 260
-  instanceID: -1556
--
-  title: Scene
-  typeName: UnityEditor.SceneView
+  title: Project
+  typeName: UnityEditor.ProjectBrowser
   isFocused: false
   position:
     x: 0
+    y: 634
+    width: 1465
+    height: 365
+  instanceID: 100004
+-
+  title: Inspector
+  typeName: UnityEditor.InspectorWindow
+  isFocused: false
+  position:
+    x: 1466
     y: 73
-    width: 915
-    height: 586
-  instanceID: 66524
--
-  title: Recorder
-  typeName: UnityEditor.Recorder.RecorderWindow
-  isFocused: false
-  position:
-    x: 0
-    y: 79
-    width: 951
-    height: 607
-  instanceID: 66526
--
-  title: Android Logcat
-  typeName: Unity.Android.Logcat.AndroidLogcatConsoleWindow
-  isFocused: false
-  position:
-    x: 1921
-    y: 87
-    width: 971
-    height: 588
-  instanceID: 66528
+    width: 453
+    height: 926
+  instanceID: 100006
 -
   title: Hierarchy
   typeName: UnityEditor.SceneHierarchyWindow
   isFocused: false
   position:
     x: 0
-    y: 680
-    width: 252
-    height: 319
-  instanceID: 66530
--
-  title: Project
-  typeName: UnityEditor.ProjectBrowser
-  isFocused: false
-  position:
-    x: 278
-    y: 691
-    width: 720
-    height: 308
-  instanceID: 66532
--
-  title: Project
-  typeName: UnityEditor.ProjectBrowser
-  isFocused: false
-  position:
-    x: 2289
-    y: 693
-    width: 591
-    height: 301
-  instanceID: 66534
--
-  title: Console
-  typeName: UnityEditor.ConsoleWindow
-  isFocused: false
-  position:
-    x: 253
-    y: 680
-    width: 661
-    height: 319
-  instanceID: 66536
--
-  title: Inspector
-  typeName: UnityEditor.InspectorWindow
-  isFocused: false
-  position:
-    x: 1382
     y: 73
-    width: 537
-    height: 926
-  instanceID: 66538
+    width: 362
+    height: 540
+  instanceID: 100008
 -
-  title: Inspector
-  typeName: UnityEditor.InspectorWindow
+  title: Scene
+  typeName: UnityEditor.SceneView
   isFocused: false
   position:
-    x: 1382
+    x: 363
     y: 73
-    width: 537
-    height: 926
-  instanceID: 66540
+    width: 1101
+    height: 540
+  instanceID: 100010
 -
   title: Game
   typeName: UnityEditor.GameView
   isFocused: false
   position:
-    x: 916
-    y: 73
-    width: 464
-    height: 926
-  instanceID: 66542
+    x: 507
+    y: 94
+    width: 1532
+    height: 790
+  instanceID: 100012
 -
-  title: SROptions
-  typeName: SRDebugger.Editor.SROptionsWindow
+  title: Console
+  typeName: UnityEditor.ConsoleWindow
   isFocused: false
   position:
-    x: 1382
-    y: 73
-    width: 537
-    height: 926
-  instanceID: 66544
+    x: 2249
+    y: 726.5
+    width: 920
+    height: 250
+  instanceID: 100014

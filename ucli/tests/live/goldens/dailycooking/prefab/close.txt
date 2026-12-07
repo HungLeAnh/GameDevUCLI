@@ -1,0 +1,1 @@
+prefabPath: Assets/__ucli_golden/GoldenPrefab.prefab

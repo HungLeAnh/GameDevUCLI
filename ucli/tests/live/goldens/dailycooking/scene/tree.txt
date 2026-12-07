@@ -1,0 +1,14 @@
+GoldenCube [MeshFilter,BoxCollider,MeshRenderer]
+GoldenParent
+GoldenCamera
+GoldenLight
+GoldenParticles
+GoldenLine
+GoldenTrail
+GoldenAnimated
+GoldenBody [MeshFilter,BoxCollider,MeshRenderer]
+GoldenUiDoc
+GoldenPrefabSource [MeshFilter,SphereCollider,MeshRenderer]
+GoldenPb [MeshRenderer,ProBuilderMesh,MeshFilter]
+GoldenVisualEffect
+CM Camera [CinemachineCamera,CinemachineFollow,CinemachineRotationComposer]

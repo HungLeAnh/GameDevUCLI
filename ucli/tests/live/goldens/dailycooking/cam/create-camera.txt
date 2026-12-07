@@ -1,0 +1,6 @@
+instanceID: 54079
+cinemachine: true
+preset: follow
+priority: 10
+body: CinemachineFollow
+aim: CinemachineRotationComposer

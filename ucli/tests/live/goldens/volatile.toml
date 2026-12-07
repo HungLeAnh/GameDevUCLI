@@ -1,56 +1,265 @@
-# Volatile JSON paths per command: a value that changes from run to run or from Editor to Editor.
-# A volatile path exempts the leaf's value only; its presence and JSON type are still compared (json_compare.py).
-# Proposed from the run-twice diff of the atlantis capture (atlantis/_volatile_proposed.toml), plus the
-# Editor-environment fields of the editor_state snapshot (focus, active scene, compile/reload times).
-# REVIEW PENDING: not yet confirmed by a second project's capture (DailyCooking).
+# The golden comparison's rule table: for each command (id, or id@variant), the JSON paths whose value differs
+# from run to run by nature, and the rule that value must satisfy instead of being equal to the golden
+# (tests/live/json_compare.py defines the rules). Every other leaf is compared exactly.
+#
+# Reviewed and rule-based, approved by the developer: no path is exempt from checking. Built from the run-twice
+# diff of the atlantis capture and checked against the dailycooking capture (pass 2 against pass 1, see
+# <project>/_rule_check.txt). Fields that only varied because the Editor was in a different state (focus, active
+# scene, window layout, last test run, profiler areas) are not here: the goldens and the live tests put the Editor
+# into one fixed state instead (tests/live/golden_state.py).
 
-[json]
-"asset.components" = ["data[*].instanceID"]
-"asset.import" = ["data.lastWriteTimeUtc"]
-"asset.info" = ["data.instanceID", "data.lastWriteTimeUtc"]
-"asset.modify" = ["data.instanceID", "data.lastWriteTimeUtc"]
-"asset.search" = ["data.assets[*].instanceID", "data.assets[*].lastWriteTimeUtc"]
-"batch" = ["data[*][*].instanceID"]
-"cam.create-camera" = ["data.instanceID"]
-"cam.list-cameras" = ["data.unityCameras[*].instanceID"]
-"cam.set-lens" = ["data.instanceID"]
-"cam.set-priority" = ["data.instanceID"]
-"comp.add" = ["data.componentInstanceID", "data.instanceID"]
-"comp.remove" = ["data.instanceID"]
-"comp.set" = ["data.instanceID"]
-"editor.selection" = ["data.activeInstanceID", "data.gameObjects[*].instanceID", "data.objects[*].instanceID"]
-"editor.state" = ["data.activity.since_unix_ms", "data.compilation.last_compile_finished_unix_ms", "data.compilation.last_compile_started_unix_ms", "data.compilation.last_domain_reload_after_unix_ms", "data.compilation.last_domain_reload_before_unix_ms", "data.editor.active_scene.guid", "data.editor.active_scene.name", "data.editor.active_scene.path", "data.editor.is_focused", "data.observed_at_unix_ms", "data.sequence", "data.tests.last_run", "data.tests.started_unix_ms"]
-"editor.windows" = ["data", "data[*].instanceID", "data[*].position.height", "data[*].position.width", "data[*].position.x", "data[*].position.y", "data[*].title", "data[*].typeName"]
-"gfx.bake-create-light-probe-group" = ["data.instanceID"]
-"gfx.bake-create-reflection-probe" = ["data.instanceID"]
-"gfx.bake-set-probe-positions" = ["data.instanceID"]
-"gfx.skybox-get" = ["data.sun.instanceID"]
-"gfx.skybox-set-sun" = ["data.instanceID"]
-"gfx.stats-get" = ["data.render_textures", "data.render_textures_bytes"]
-"gfx.stats-get-memory" = ["data.graphicsDriverMB", "data.monoUsedMB", "data.totalAllocatedMB", "data.totalReservedMB", "data.totalUnusedReservedMB"]
-"go.components" = ["data.components[*].gameObjectInstanceID", "data.components[*].instanceID", "data.components[*].properties.gameObject.instanceID", "data.components[*].rootInstanceID", "data.gameObjectID"]
-"go.create" = ["data.instanceID"]
-"go.delete" = ["data[*].instanceID"]
-"go.duplicate" = ["data.duplicatedObject.instanceID", "data.originalId"]
-"go.find" = ["data[*].instanceID"]
-"go.get" = ["data.instanceID"]
-"go.modify" = ["data.instanceID"]
-"here" = ["data.activity.since_unix_ms", "data.compilation.last_compile_finished_unix_ms", "data.compilation.last_compile_started_unix_ms", "data.compilation.last_domain_reload_after_unix_ms", "data.compilation.last_domain_reload_before_unix_ms", "data.editor.active_scene.guid", "data.editor.active_scene.name", "data.editor.active_scene.path", "data.editor.is_focused", "data.observed_at_unix_ms", "data.sequence", "data.tests.last_run", "data.tests.started_unix_ms"]
-"phys.add-joint" = ["data.gameObjectInstanceID", "data.instanceID"]
-"phys.configure-joint" = ["data.instanceID"]
-"phys.get-rigidbody" = ["data.instanceID"]
-"phys.linecast" = ["data.instanceID"]
-"phys.overlap" = ["data.colliders[*].instanceID"]
-"phys.raycast" = ["data.instanceID"]
-"phys.raycast-all" = ["data.hits[*].instanceID"]
-"phys.shapecast" = ["data.instanceID"]
-"phys.simulate-step" = ["data.rigidbodies[*].instanceID"]
-"prefab.create" = ["data.instanceId"]
-"prefab.hierarchy" = ["data.items[*].instanceId"]
-"prof.get-counters" = ["data.counters.CPU Main Thread Frame Time", "data.counters.CPU Total Frame Time", "data.counters.EndDynamicVBOFrame", "data.counters.GpuRecorder.FrameTick", "data.counters.Profiler.FlushRenderCounters", "data.counters.PutAllGeometryJobFence", "data.counters.RenderTexture.GarbageCollectTemporary"]
-"prof.get-frame-timing" = ["data.cpu_frame_time_ms", "data.cpu_main_thread_frame_time_ms", "data.frame_start_timestamp"]
-"prof.profiler-status" = ["data.areas.CPU"]
-"scene.tree" = ["data[*]._id", "data[*].children[*]._id"]
-"scene.tree@root" = ["data[*]._id", "data[*].children[*]._id"]
-"status" = ["data.activity.since_unix_ms", "data.compilation.last_compile_finished_unix_ms", "data.compilation.last_compile_started_unix_ms", "data.compilation.last_domain_reload_after_unix_ms", "data.compilation.last_domain_reload_before_unix_ms", "data.editor.active_scene.guid", "data.editor.active_scene.name", "data.editor.active_scene.path", "data.editor.is_focused", "data.observed_at_unix_ms", "data.sequence", "data.tests.last_run", "data.tests.started_unix_ms"]
-"test.run" = ["data.finished_unix_ms", "data.job_id", "data.last_update_unix_ms", "data.progress.current_test_started_unix_ms", "data.progress.last_finished_unix_ms", "data.result.summary.durationSeconds", "data.started_unix_ms"]
+[json."asset.components"]
+"data[*].instanceID" = "instance_id"
+
+[json."asset.create"]
+"data.guid" = "guid"
+"data.instanceID" = "instance_id"
+"data.lastWriteTimeUtc" = "iso_time"
+
+[json."asset.duplicate"]
+"data.guid" = "guid"
+"data.instanceID" = "instance_id"
+"data.lastWriteTimeUtc" = "iso_time"
+
+[json."asset.folder"]
+"data.guid" = "guid"
+"data.instanceID" = "instance_id"
+"data.lastWriteTimeUtc" = "iso_time"
+
+[json."asset.import"]
+"data.guid" = "guid"
+"data.instanceID" = "instance_id"
+"data.lastWriteTimeUtc" = "iso_time"
+
+[json."asset.info"]
+"data.guid" = "guid"
+"data.instanceID" = "instance_id"
+"data.lastWriteTimeUtc" = "iso_time"
+
+[json."asset.modify"]
+"data.guid" = "guid"
+"data.instanceID" = "instance_id"
+"data.lastWriteTimeUtc" = "iso_time"
+
+[json."asset.search"]
+"data.assets[*].guid" = "guid"
+"data.assets[*].instanceID" = "instance_id"
+"data.assets[*].lastWriteTimeUtc" = "iso_time"
+
+[json."batch"]
+"data[*][*].instanceID" = "instance_id"
+
+[json."cam.create-camera"]
+"data.instanceID" = "instance_id"
+
+[json."cam.list-cameras"]
+"data.cinemachineCameras[*].instanceID" = "instance_id"
+"data.unityCameras[*].instanceID" = "instance_id"
+
+[json."cam.set-lens"]
+"data.instanceID" = "instance_id"
+
+[json."cam.set-priority"]
+"data.instanceID" = "instance_id"
+
+[json."comp.add"]
+"data.componentInstanceID" = "instance_id"
+"data.instanceID" = "instance_id"
+
+[json."comp.remove"]
+"data.instanceID" = "instance_id"
+
+[json."comp.set"]
+"data.instanceID" = "instance_id"
+
+[json."editor.selection"]
+"data.activeInstanceID" = "instance_id"
+"data.assetGUIDs[*]" = "guid"
+"data.gameObjects[*].instanceID" = "instance_id"
+"data.objects[*].instanceID" = "instance_id"
+
+[json."editor.state"]
+"data.activity.since_unix_ms" = "unix_ms_past"
+"data.compilation.last_compile_finished_unix_ms" = "unix_ms_past"
+"data.compilation.last_compile_started_unix_ms" = "unix_ms_past"
+"data.compilation.last_domain_reload_after_unix_ms" = "unix_ms_past"
+"data.compilation.last_domain_reload_before_unix_ms" = "unix_ms_past"
+"data.observed_at_unix_ms" = "unix_ms"
+"data.sequence" = "sequence"
+
+[json."editor.windows"]
+"data" = "any_order"
+"data[*].instanceID" = "instance_id"
+
+[json."gfx.bake-create-light-probe-group"]
+"data.instanceID" = "instance_id"
+
+[json."gfx.bake-create-reflection-probe"]
+"data.instanceID" = "instance_id"
+
+[json."gfx.bake-set-probe-positions"]
+"data.instanceID" = "instance_id"
+
+[json."gfx.skybox-get"]
+"data.sun.instanceID" = "instance_id"
+
+[json."gfx.skybox-set-sun"]
+"data.instanceID" = "instance_id"
+
+[json."gfx.stats-get"]
+"data.render_textures" = "non_negative_number"
+"data.render_textures_bytes" = "non_negative_number"
+
+[json."gfx.stats-get-memory"]
+"data.graphicsDriverMB" = "non_negative_number"
+"data.monoHeapMB" = "non_negative_number"
+"data.monoUsedMB" = "non_negative_number"
+"data.totalAllocatedMB" = "non_negative_number"
+"data.totalReservedMB" = "non_negative_number"
+"data.totalUnusedReservedMB" = "non_negative_number"
+
+[json."gfx.volume-add-effect"]
+"data.volumeInstanceID" = "instance_id"
+
+[json."gfx.volume-create"]
+"data.instanceID" = "instance_id"
+
+[json."gfx.volume-get-info"]
+"data.instance_id" = "instance_id"
+
+[json."go.components"]
+"data.components[*].gameObjectInstanceID" = "instance_id"
+"data.components[*].instanceID" = "instance_id"
+"data.components[*].properties.gameObject.instanceID" = "instance_id"
+"data.components[*].rootInstanceID" = "instance_id"
+"data.gameObjectID" = "instance_id"
+
+[json."go.create"]
+"data.instanceID" = "instance_id"
+
+[json."go.delete"]
+"data[*].instanceID" = "instance_id"
+
+[json."go.duplicate"]
+"data.duplicatedObject.instanceID" = "instance_id"
+"data.originalId" = "instance_id"
+
+[json."go.find"]
+"data[*].instanceID" = "instance_id"
+
+[json."go.get"]
+"data.instanceID" = "instance_id"
+
+[json."go.modify"]
+"data.instanceID" = "instance_id"
+
+[json."here"]
+"data.activity.since_unix_ms" = "unix_ms_past"
+"data.compilation.last_compile_finished_unix_ms" = "unix_ms_past"
+"data.compilation.last_compile_started_unix_ms" = "unix_ms_past"
+"data.compilation.last_domain_reload_after_unix_ms" = "unix_ms_past"
+"data.compilation.last_domain_reload_before_unix_ms" = "unix_ms_past"
+"data.observed_at_unix_ms" = "unix_ms"
+"data.sequence" = "sequence"
+
+[json."pb.create-poly-shape"]
+"data.instanceId" = "instance_id"
+
+[json."pb.create-shape"]
+"data.instanceId" = "instance_id"
+
+[json."phys.add-joint"]
+"data.gameObjectInstanceID" = "instance_id"
+"data.instanceID" = "instance_id"
+
+[json."phys.configure-joint"]
+"data.instanceID" = "instance_id"
+
+[json."phys.get-rigidbody"]
+"data.instanceID" = "instance_id"
+
+[json."phys.linecast"]
+"data.instanceID" = "instance_id"
+
+[json."phys.overlap"]
+"data.colliders[*].instanceID" = "instance_id"
+
+[json."phys.raycast"]
+"data.instanceID" = "instance_id"
+
+[json."phys.raycast-all"]
+"data.hits[*].instanceID" = "instance_id"
+
+[json."phys.remove-joint"]
+"data.gameObjectInstanceID" = "instance_id"
+
+[json."phys.shapecast"]
+"data.instanceID" = "instance_id"
+
+[json."phys.simulate-step"]
+"data.rigidbodies[*].instanceID" = "instance_id"
+
+[json."prefab.create"]
+"data.instanceId" = "instance_id"
+
+[json."prefab.hierarchy"]
+"data.items[*].instanceId" = "instance_id"
+
+[json."prefab.info"]
+"data.guid" = "guid"
+
+[json."prof.get-counters"]
+"data.counters.*" = "non_negative_number"
+"data.counters.*_unit" = "exact"
+"data.counters.*_valid" = "exact"
+
+[json."prof.get-frame-timing"]
+"data.cpu_frame_time_ms" = "non_negative_number"
+"data.cpu_main_thread_frame_time_ms" = "non_negative_number"
+"data.cpu_main_thread_present_wait_time_ms" = "non_negative_number"
+"data.cpu_render_thread_frame_time_ms" = "non_negative_number"
+"data.cpu_time_frame_complete" = "non_negative_number"
+"data.cpu_time_present_called" = "non_negative_number"
+"data.first_submit_timestamp" = "non_negative_number"
+"data.frame_start_timestamp" = "non_negative_number"
+"data.gpu_frame_time_ms" = "non_negative_number"
+
+[json."prof.profiler-status"]
+
+[json."scene.tree"]
+"data[*]._id" = "instance_id"
+"data[*].children[*]._id" = "instance_id"
+
+[json."scene.tree@root"]
+"data[*]._id" = "instance_id"
+"data[*].children[*]._id" = "instance_id"
+
+[json."script.sha"]
+"data.lastModifiedUtc" = "iso_time"
+
+[json."so.create"]
+"data.guid" = "guid"
+
+[json."so.modify"]
+"data.targetGuid" = "guid"
+
+[json."status"]
+"data.activity.since_unix_ms" = "unix_ms_past"
+"data.compilation.last_compile_finished_unix_ms" = "unix_ms_past"
+"data.compilation.last_compile_started_unix_ms" = "unix_ms_past"
+"data.compilation.last_domain_reload_after_unix_ms" = "unix_ms_past"
+"data.compilation.last_domain_reload_before_unix_ms" = "unix_ms_past"
+"data.observed_at_unix_ms" = "unix_ms"
+"data.sequence" = "sequence"
+
+[json."test.run"]
+"data.finished_unix_ms" = "unix_ms"
+"data.job_id" = "job_id"
+"data.last_update_unix_ms" = "unix_ms"
+"data.progress.current_test_started_unix_ms" = "unix_ms"
+"data.progress.last_finished_unix_ms" = "unix_ms"
+"data.result.summary.durationSeconds" = "duration"
+"data.started_unix_ms" = "unix_ms"
+
+[json."vfx.vfx-list-assets"]
+"data.assets[*].guid" = "guid"

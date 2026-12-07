@@ -1,0 +1,4 @@
+path: Assets/__ucli_golden/GoldenTex.png
+width: 8
+height: 8
+gradientType: linear

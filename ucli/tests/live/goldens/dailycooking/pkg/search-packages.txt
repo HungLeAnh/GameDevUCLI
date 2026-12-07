@@ -1,0 +1,10 @@
+packages:
+  -
+    name: com.unity.probuilder
+    version: 6.1.4
+    display_name: ProBuilder
+    description:
+      Build, edit, and texture custom geometry in Unity. Use ProBuilder for in-scene level design, prototyping, collision meshes, all with on-the-fly play-testing.
+      
+      Advanced features include UV editing, ver...
+count: 1

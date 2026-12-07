@@ -1,0 +1,5 @@
+gameObjectName: GoldenPbCylinder
+instanceId: 53293
+shapeType: Cylinder
+faceCount: 72
+vertexCount: 240

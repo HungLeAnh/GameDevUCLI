@@ -20,6 +20,41 @@
     "vfx"
    ],
    "passes": 2
+  },
+  {
+   "captured_unix": 1796379915,
+   "commands": 255,
+   "groups": "all",
+   "ids": "all",
+   "passes": 2
+  },
+  {
+   "captured_unix": 1796383651,
+   "commands": 1,
+   "groups": "all",
+   "ids": [
+    "batch"
+   ],
+   "passes": 2
+  },
+  {
+   "captured_unix": 1796384408,
+   "commands": 1,
+   "groups": "all",
+   "ids": [
+    "editor.windows"
+   ],
+   "passes": 2
+  },
+  {
+   "captured_unix": 1796609115,
+   "commands": 2,
+   "groups": "all",
+   "ids": [
+    "editor.redo",
+    "editor.undo"
+   ],
+   "passes": 2
   }
  ],
  "commands": {
@@ -193,7 +228,7 @@
     "OnGolden"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "anim/clip-set-curve": {
    "id": "anim.clip-set-curve",
@@ -262,7 +297,7 @@
     "float"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "anim/controller-add-state": {
    "id": "anim.controller-add-state",
@@ -275,7 +310,7 @@
     "Assets/__ucli_golden/GoldenClip.anim"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "anim/controller-add-transition": {
    "id": "anim.controller-add-transition",
@@ -388,21 +423,21 @@
    "argv": [
     "asset",
     "create",
-    "Assets/__ucli_golden/Created.mat",
+    "Assets/__ucli_golden/Created-{form}.mat",
     "Material"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "asset/delete": {
    "id": "asset.delete",
    "argv": [
     "asset",
     "delete",
-    "Assets/__ucli_golden/ToDelete.mat"
+    "Assets/__ucli_golden/ToDelete-{form}.mat"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "asset/deps": {
    "id": "asset.deps",
@@ -420,20 +455,20 @@
     "asset",
     "duplicate",
     "Assets/__ucli_golden/GoldenMat.mat",
-    "Assets/__ucli_golden/GoldenMatCopy.mat"
+    "Assets/__ucli_golden/GoldenMatCopy-{form}.mat"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "asset/folder": {
    "id": "asset.folder",
    "argv": [
     "asset",
     "folder",
-    "Assets/__ucli_golden/Sub"
+    "Assets/__ucli_golden/Sub-{form}"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "asset/import": {
    "id": "asset.import",
@@ -482,11 +517,12 @@
    "argv": [
     "asset",
     "move",
-    "Assets/__ucli_golden/ToMove.mat",
-    "Assets/__ucli_golden/Moved.mat"
+    "Assets/__ucli_golden/MoveSource-{form}.mat",
+    "Assets/__ucli_golden/MoveTarget-{form}.mat"
    ],
    "exit": 1,
-   "json_exit": 1
+   "json_exit": 1,
+   "note": "MCP for Unity's manage_asset move fails here (\"MoveAsset call failed unexpectedly\") even with fresh paths; the golden records that failure"
   },
   "asset/refs": {
    "id": "asset.refs",
@@ -517,7 +553,7 @@
    "argv": [
     "batch",
     "--file",
-    "tests/live/goldens/batch_golden.txt"
+    "{goldens}/batch_golden.txt"
    ],
    "exit": 1,
    "json_exit": 1
@@ -883,10 +919,10 @@
    "id": "get",
    "argv": [
     "get",
-    "G:/GoldenCube:Transform.position"
+    "G:/GoldenCube:UnityEngine.Transform.position"
    ],
-   "exit": 1,
-   "json_exit": 1
+   "exit": 0,
+   "json_exit": 0
   },
   "gfx/bake-cancel": {
    "id": "gfx.bake-cancel",
@@ -1237,10 +1273,10 @@
    "id": "invoke",
    "argv": [
     "invoke",
-    "G:/GoldenCube:Transform.GetSiblingIndex()"
+    "G:/GoldenCube.transform.GetSiblingIndex()"
    ],
-   "exit": 1,
-   "json_exit": 1
+   "exit": 0,
+   "json_exit": 0
   },
   "layer/add": {
    "id": "layer.add",
@@ -1464,7 +1500,7 @@
     "Assets/__ucli_golden"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "phys/get-collision-matrix": {
    "id": "phys.get-collision-matrix",
@@ -1554,7 +1590,7 @@
     "fixed"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "phys/shapecast": {
    "id": "phys.shapecast",
@@ -1993,11 +2029,11 @@
    "id": "set",
    "argv": [
     "set",
-    "G:/GoldenParent:Transform.localScale",
+    "G:/GoldenParent.transform.localScale",
     "(1,1,1)"
    ],
-   "exit": 1,
-   "json_exit": 1
+   "exit": 0,
+   "json_exit": 0
   },
   "shader/create": {
    "id": "shader.create",
@@ -2262,7 +2298,7 @@
     "contents=.golden { color: red; }"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "uitk/create-panel-settings": {
    "id": "uitk.create-panel-settings",
@@ -2272,7 +2308,7 @@
     "Assets/__ucli_golden/GoldenPanelSettings.asset"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "uitk/delete": {
    "id": "uitk.delete",
@@ -2282,7 +2318,7 @@
     "Assets/__ucli_golden/GoldenStyle.uss"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "uitk/detach-ui-document": {
    "id": "uitk.detach-ui-document",
@@ -2292,7 +2328,7 @@
     "GoldenUiDoc"
    ],
    "exit": 0,
-   "json_exit": 1
+   "json_exit": 0
   },
   "uitk/get-visual-tree": {
    "id": "uitk.get-visual-tree",

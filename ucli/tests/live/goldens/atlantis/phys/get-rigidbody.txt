@@ -1,5 +1,5 @@
 target: GoldenBody
-instanceID: -31504
+instanceID: 87472
 dimension: 3d
 mass: 1
 linearDamping: 0

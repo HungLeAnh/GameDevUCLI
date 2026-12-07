@@ -1,0 +1,2 @@
+path: Assets/__ucli_golden/GoldenScene.unity
+name: GoldenScene

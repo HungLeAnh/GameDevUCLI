@@ -1,0 +1,2 @@
+uri: mcpforunity://path/Assets/__ucli_golden/UcliGoldenScript2.cs
+scheduledRefresh: false

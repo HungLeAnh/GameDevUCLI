@@ -1,0 +1,3137 @@
+category: Render
+counters:
+  AcquireNextFrame: 0
+  AcquireNextFrame_valid: true
+  AcquireNextFrame_unit: TimeNanoseconds
+  AddActiveLocalLights: 0
+  AddActiveLocalLights_valid: true
+  AddActiveLocalLights_unit: TimeNanoseconds
+  AddCustomActiveLocalLights: 0
+  AddCustomActiveLocalLights_valid: true
+  AddCustomActiveLocalLights_unit: TimeNanoseconds
+  AddDirectionalLights: 0
+  AddDirectionalLights_valid: true
+  AddDirectionalLights_unit: TimeNanoseconds
+  AdditionalLightsShadow: 0
+  AdditionalLightsShadow_valid: true
+  AdditionalLightsShadow_unit: TimeNanoseconds
+  AdditionalLightsShadowCasterPass: 0
+  AdditionalLightsShadowCasterPass_valid: true
+  AdditionalLightsShadowCasterPass_unit: TimeNanoseconds
+  AddLocalLights: 0
+  AddLocalLights_valid: true
+  AddLocalLights_unit: TimeNanoseconds
+  AddReflectionProbes: 0
+  AddReflectionProbes_valid: true
+  AddReflectionProbes_unit: TimeNanoseconds
+  AllocateBottomLevelAccelerationStructure: 0
+  AllocateBottomLevelAccelerationStructure_valid: true
+  AllocateBottomLevelAccelerationStructure_unit: TimeNanoseconds
+  ApplyDeferredShaderLoadActions: 0
+  ApplyDeferredShaderLoadActions_valid: true
+  ApplyDeferredShaderLoadActions_unit: TimeNanoseconds
+  ApplyPass.PrepareKeywords: 0
+  ApplyPass.PrepareKeywords_valid: true
+  ApplyPass.PrepareKeywords_unit: TimeNanoseconds
+  APVCellStreamingUpdate: 0
+  APVCellStreamingUpdate_valid: true
+  APVCellStreamingUpdate_unit: TimeNanoseconds
+  APVDiskStreamingUpdate: 0
+  APVDiskStreamingUpdate_valid: true
+  APVDiskStreamingUpdate_unit: TimeNanoseconds
+  APVDiskStreamingUpdatePool: 0
+  APVDiskStreamingUpdatePool_valid: true
+  APVDiskStreamingUpdatePool_unit: TimeNanoseconds
+  APVIndexDefragUpdate: 0
+  APVIndexDefragUpdate_valid: true
+  APVIndexDefragUpdate_unit: TimeNanoseconds
+  APVScenarioBlendingUpdate: 0
+  APVScenarioBlendingUpdate_valid: true
+  APVScenarioBlendingUpdate_unit: TimeNanoseconds
+  Batch.DrawInstanced: 0
+  Batch.DrawInstanced_valid: true
+  Batch.DrawInstanced_unit: TimeNanoseconds
+  Batch.DrawStatic: 0
+  Batch.DrawStatic_valid: true
+  Batch.DrawStatic_unit: TimeNanoseconds
+  Batch.FillInstanceProperties: 0
+  Batch.FillInstanceProperties_valid: true
+  Batch.FillInstanceProperties_unit: TimeNanoseconds
+  BatchRenderer.Flush: 0
+  BatchRenderer.Flush_valid: true
+  BatchRenderer.Flush_unit: TimeNanoseconds
+  BatchRenderer.RenderSingle: 0
+  BatchRenderer.RenderSingle_valid: true
+  BatchRenderer.RenderSingle_unit: TimeNanoseconds
+  BatchRendererGroup.AcquireWrite: 0
+  BatchRendererGroup.AcquireWrite_valid: true
+  BatchRendererGroup.AcquireWrite_unit: TimeNanoseconds
+  BatchRendererGroup.AddReader: 0
+  BatchRendererGroup.AddReader_valid: true
+  BatchRendererGroup.AddReader_unit: TimeNanoseconds
+  BatchRendererGroup.CreateMissingMetadata: 0
+  BatchRendererGroup.CreateMissingMetadata_valid: true
+  BatchRendererGroup.CreateMissingMetadata_unit: TimeNanoseconds
+  BatchRendererGroup.GetCacheDeltaWritable: 0
+  BatchRendererGroup.GetCacheDeltaWritable_valid: true
+  BatchRendererGroup.GetCacheDeltaWritable_unit: TimeNanoseconds
+  BatchRendererGroup.IncorporateCacheDelta: 0
+  BatchRendererGroup.IncorporateCacheDelta_valid: true
+  BatchRendererGroup.IncorporateCacheDelta_unit: TimeNanoseconds
+  BatchRendererGroup.InvalidateMetadata: 0
+  BatchRendererGroup.InvalidateMetadata_valid: true
+  BatchRendererGroup.InvalidateMetadata_unit: TimeNanoseconds
+  BatchRendererGroup.InvalidateStaleBatches: 0
+  BatchRendererGroup.InvalidateStaleBatches_valid: true
+  BatchRendererGroup.InvalidateStaleBatches_unit: TimeNanoseconds
+  BatchRendererGroup.UpdateMetadataCache: 0
+  BatchRendererGroup.UpdateMetadataCache_valid: true
+  BatchRendererGroup.UpdateMetadataCache_unit: TimeNanoseconds
+  Begin XR Rendering: 0
+  Begin XR Rendering_valid: true
+  Begin XR Rendering_unit: TimeNanoseconds
+  BeginRenderQueueExtraction: 0
+  BeginRenderQueueExtraction_valid: true
+  BeginRenderQueueExtraction_unit: TimeNanoseconds
+  Billboard.BatchJob: 0
+  Billboard.BatchJob_valid: true
+  Billboard.BatchJob_unit: TimeNanoseconds
+  BlendCubemap: 0
+  BlendCubemap_valid: true
+  BlendCubemap_unit: TimeNanoseconds
+  BlendLightProbesJob: 0
+  BlendLightProbesJob_valid: true
+  BlendLightProbesJob_unit: TimeNanoseconds
+  BlendLightProbesJobHalfFloat: 0
+  BlendLightProbesJobHalfFloat_valid: true
+  BlendLightProbesJobHalfFloat_unit: TimeNanoseconds
+  Blit Bloom Mipmaps (Dual): 0
+  Blit Bloom Mipmaps (Dual)_valid: true
+  Blit Bloom Mipmaps (Dual)_unit: TimeNanoseconds
+  Blit Bloom Mipmaps (Kawase): 0
+  Blit Bloom Mipmaps (Kawase)_valid: true
+  Blit Bloom Mipmaps (Kawase)_unit: TimeNanoseconds
+  Blit Color LUT: 0
+  Blit Color LUT_valid: true
+  Blit Color LUT_unit: TimeNanoseconds
+  Blit Final Post Processing: 0
+  Blit Final Post Processing_valid: true
+  Blit Final Post Processing_unit: TimeNanoseconds
+  Blit FSR Upscaling: 0
+  Blit FSR Upscaling_valid: true
+  Blit FSR Upscaling_unit: TimeNanoseconds
+  Blit HDR Debug Data: 0
+  Blit HDR Debug Data_valid: true
+  Blit HDR Debug Data_unit: TimeNanoseconds
+  BlitFinalToBackBuffer: 0
+  BlitFinalToBackBuffer_valid: true
+  BlitFinalToBackBuffer_unit: TimeNanoseconds
+  BlitTextureInPotAtlas: 0
+  BlitTextureInPotAtlas_valid: true
+  BlitTextureInPotAtlas_unit: TimeNanoseconds
+  Bloom: 0
+  Bloom_valid: true
+  Bloom_unit: TimeNanoseconds
+  BloomDownsample: 0
+  BloomDownsample_valid: true
+  BloomDownsample_unit: TimeNanoseconds
+  BloomPostProcessPass: 0
+  BloomPostProcessPass_valid: true
+  BloomPostProcessPass_unit: TimeNanoseconds
+  BloomPrefilter: 0
+  BloomPrefilter_valid: true
+  BloomPrefilter_unit: TimeNanoseconds
+  BloomSetup: 0
+  BloomSetup_valid: true
+  BloomSetup_unit: TimeNanoseconds
+  BloomUpsample: 0
+  BloomUpsample_valid: true
+  BloomUpsample_unit: TimeNanoseconds
+  BokehDepthOfField: 0
+  BokehDepthOfField_valid: true
+  BokehDepthOfField_unit: TimeNanoseconds
+  BRG Draw Calls Count: 0
+  BRG Draw Calls Count_valid: true
+  BRG Draw Calls Count_unit: Undefined
+  BRG Indirect Draw Calls Count: 0
+  BRG Indirect Draw Calls Count_valid: true
+  BRG Indirect Draw Calls Count_unit: Undefined
+  BRG Indirect Instances Count: 0
+  BRG Indirect Instances Count_valid: true
+  BRG Indirect Instances Count_unit: Undefined
+  BRG Instances Count: 0
+  BRG Instances Count_valid: true
+  BRG Instances Count_unit: Undefined
+  BufferD3D11.UpdateBuffer: 0
+  BufferD3D11.UpdateBuffer_valid: true
+  BufferD3D11.UpdateBuffer_unit: TimeNanoseconds
+  BufferD3D12.CleanupResource: 0
+  BufferD3D12.CleanupResource_valid: true
+  BufferD3D12.CleanupResource_unit: TimeNanoseconds
+  BufferD3D12.CreateBufferResource: 0
+  BufferD3D12.CreateBufferResource_valid: true
+  BufferD3D12.CreateBufferResource_unit: TimeNanoseconds
+  BufferD3D12.InitializeResource: 0
+  BufferD3D12.InitializeResource_valid: true
+  BufferD3D12.InitializeResource_unit: TimeNanoseconds
+  BufferD3D12.Reinitialize: 0
+  BufferD3D12.Reinitialize_valid: true
+  BufferD3D12.Reinitialize_unit: TimeNanoseconds
+  BufferD3D12.UpdateInternal: 0
+  BufferD3D12.UpdateInternal_valid: true
+  BufferD3D12.UpdateInternal_unit: TimeNanoseconds
+  BuildBottomLevelAccelerationStructure: 0
+  BuildBottomLevelAccelerationStructure_valid: true
+  BuildBottomLevelAccelerationStructure_unit: TimeNanoseconds
+  CalculateLightProbeSamplingCoordinates: 0
+  CalculateLightProbeSamplingCoordinates_valid: true
+  CalculateLightProbeSamplingCoordinates_unit: TimeNanoseconds
+  CalculateLODJob: 0
+  CalculateLODJob_valid: true
+  CalculateLODJob_unit: TimeNanoseconds
+  Camera.AAResolve: 0
+  Camera.AAResolve_valid: true
+  Camera.AAResolve_unit: TimeNanoseconds
+  Camera.CustomRender: 0
+  Camera.CustomRender_valid: true
+  Camera.CustomRender_unit: TimeNanoseconds
+  Camera.FindStacks: 0
+  Camera.FindStacks_valid: true
+  Camera.FindStacks_unit: TimeNanoseconds
+  Camera.ImageEffects: 0
+  Camera.ImageEffects_valid: true
+  Camera.ImageEffects_unit: TimeNanoseconds
+  Camera.Render: 0
+  Camera.Render_valid: true
+  Camera.Render_unit: TimeNanoseconds
+  Camera.RenderSkybox: 0
+  Camera.RenderSkybox_valid: true
+  Camera.RenderSkybox_unit: TimeNanoseconds
+  Camera.RenderToCubemap: 0
+  Camera.RenderToCubemap_valid: true
+  Camera.RenderToCubemap_unit: TimeNanoseconds
+  Canvas.CombineInstructionsJob: 0
+  Canvas.CombineInstructionsJob_valid: true
+  Canvas.CombineInstructionsJob_unit: TimeNanoseconds
+  Canvas.GeometryJob: 0
+  Canvas.GeometryJob_valid: true
+  Canvas.GeometryJob_unit: TimeNanoseconds
+  Canvas.PrepareBatches: 0
+  Canvas.PrepareBatches_valid: true
+  Canvas.PrepareBatches_unit: TimeNanoseconds
+  Canvas.PrepareBatchesJob: 0
+  Canvas.PrepareBatchesJob_valid: true
+  Canvas.PrepareBatchesJob_unit: TimeNanoseconds
+  Canvas.RenderSubBatch: 0
+  Canvas.RenderSubBatch_valid: true
+  Canvas.RenderSubBatch_unit: TimeNanoseconds
+  Canvas.Sort: 0
+  Canvas.Sort_valid: true
+  Canvas.Sort_unit: TimeNanoseconds
+  Canvas.SortJob: 0
+  Canvas.SortJob_valid: true
+  Canvas.SortJob_unit: TimeNanoseconds
+  Canvas.SplitInstructionsJob: 0
+  Canvas.SplitInstructionsJob_valid: true
+  Canvas.SplitInstructionsJob_unit: TimeNanoseconds
+  CanvasRenderer.SyncClipRect: 0
+  CanvasRenderer.SyncClipRect_valid: true
+  CanvasRenderer.SyncClipRect_unit: TimeNanoseconds
+  CanvasRenderer.SyncTransform: 0
+  CanvasRenderer.SyncTransform_valid: true
+  CanvasRenderer.SyncTransform_unit: TimeNanoseconds
+  CanvasRenderer.SyncWorldRect: 0
+  CanvasRenderer.SyncWorldRect_valid: true
+  CanvasRenderer.SyncWorldRect_unit: TimeNanoseconds
+  Capture Camera output: 0
+  Capture Camera output_valid: true
+  Capture Camera output_unit: TimeNanoseconds
+  CapturePass: 0
+  CapturePass_valid: true
+  CapturePass_unit: TimeNanoseconds
+  Clear: 0
+  Clear_valid: true
+  Clear_unit: TimeNanoseconds
+  ClothManager.UploadSimulatedSkinData: 0
+  ClothManager.UploadSimulatedSkinData_valid: true
+  ClothManager.UploadSimulatedSkinData_unit: TimeNanoseconds
+  CollectTreeRenderers: 0
+  CollectTreeRenderers_valid: true
+  CollectTreeRenderers_unit: TimeNanoseconds
+  ColorGradingLUT: 0
+  ColorGradingLUT_valid: true
+  ColorGradingLUT_unit: TimeNanoseconds
+  ColorGradingLutPass: 0
+  ColorGradingLutPass_valid: true
+  ColorGradingLutPass_unit: TimeNanoseconds
+  CombineIndices: 0
+  CombineIndices_valid: true
+  CombineIndices_unit: TimeNanoseconds
+  CombineMeshes: 0
+  CombineMeshes_valid: true
+  CombineMeshes_unit: TimeNanoseconds
+  CombineVertices: 0
+  CombineVertices_valid: true
+  CombineVertices_unit: TimeNanoseconds
+  CommandBuffer.AfterDepthNormalsTexture: 0
+  CommandBuffer.AfterDepthNormalsTexture_valid: true
+  CommandBuffer.AfterDepthNormalsTexture_unit: TimeNanoseconds
+  CommandBuffer.AfterDepthTexture: 0
+  CommandBuffer.AfterDepthTexture_valid: true
+  CommandBuffer.AfterDepthTexture_unit: TimeNanoseconds
+  CommandBuffer.AfterEverything: 0
+  CommandBuffer.AfterEverything_valid: true
+  CommandBuffer.AfterEverything_unit: TimeNanoseconds
+  CommandBuffer.AfterFinalPass: 0
+  CommandBuffer.AfterFinalPass_valid: true
+  CommandBuffer.AfterFinalPass_unit: TimeNanoseconds
+  CommandBuffer.AfterForwardAlpha: 0
+  CommandBuffer.AfterForwardAlpha_valid: true
+  CommandBuffer.AfterForwardAlpha_unit: TimeNanoseconds
+  CommandBuffer.AfterForwardOpaque: 0
+  CommandBuffer.AfterForwardOpaque_valid: true
+  CommandBuffer.AfterForwardOpaque_unit: TimeNanoseconds
+  CommandBuffer.AfterGBuffer: 0
+  CommandBuffer.AfterGBuffer_valid: true
+  CommandBuffer.AfterGBuffer_unit: TimeNanoseconds
+  CommandBuffer.AfterHaloAndLensFlares: 0
+  CommandBuffer.AfterHaloAndLensFlares_valid: true
+  CommandBuffer.AfterHaloAndLensFlares_unit: TimeNanoseconds
+  CommandBuffer.AfterImageEffects: 0
+  CommandBuffer.AfterImageEffects_valid: true
+  CommandBuffer.AfterImageEffects_unit: TimeNanoseconds
+  CommandBuffer.AfterImageEffectsOpaque: 0
+  CommandBuffer.AfterImageEffectsOpaque_valid: true
+  CommandBuffer.AfterImageEffectsOpaque_unit: TimeNanoseconds
+  CommandBuffer.AfterLighting: 0
+  CommandBuffer.AfterLighting_valid: true
+  CommandBuffer.AfterLighting_unit: TimeNanoseconds
+  CommandBuffer.AfterReflections: 0
+  CommandBuffer.AfterReflections_valid: true
+  CommandBuffer.AfterReflections_unit: TimeNanoseconds
+  CommandBuffer.AfterScreenspaceMask: 0
+  CommandBuffer.AfterScreenspaceMask_valid: true
+  CommandBuffer.AfterScreenspaceMask_unit: TimeNanoseconds
+  CommandBuffer.AfterShadowMap: 0
+  CommandBuffer.AfterShadowMap_valid: true
+  CommandBuffer.AfterShadowMap_unit: TimeNanoseconds
+  CommandBuffer.AfterShadowMapPass: 0
+  CommandBuffer.AfterShadowMapPass_valid: true
+  CommandBuffer.AfterShadowMapPass_unit: TimeNanoseconds
+  CommandBuffer.AfterSkybox: 0
+  CommandBuffer.AfterSkybox_valid: true
+  CommandBuffer.AfterSkybox_unit: TimeNanoseconds
+  CommandBuffer.BeforeDepthNormalsTexture: 0
+  CommandBuffer.BeforeDepthNormalsTexture_valid: true
+  CommandBuffer.BeforeDepthNormalsTexture_unit: TimeNanoseconds
+  CommandBuffer.BeforeDepthTexture: 0
+  CommandBuffer.BeforeDepthTexture_valid: true
+  CommandBuffer.BeforeDepthTexture_unit: TimeNanoseconds
+  CommandBuffer.BeforeFinalPass: 0
+  CommandBuffer.BeforeFinalPass_valid: true
+  CommandBuffer.BeforeFinalPass_unit: TimeNanoseconds
+  CommandBuffer.BeforeForwardAlpha: 0
+  CommandBuffer.BeforeForwardAlpha_valid: true
+  CommandBuffer.BeforeForwardAlpha_unit: TimeNanoseconds
+  CommandBuffer.BeforeForwardOpaque: 0
+  CommandBuffer.BeforeForwardOpaque_valid: true
+  CommandBuffer.BeforeForwardOpaque_unit: TimeNanoseconds
+  CommandBuffer.BeforeGBuffer: 0
+  CommandBuffer.BeforeGBuffer_valid: true
+  CommandBuffer.BeforeGBuffer_unit: TimeNanoseconds
+  CommandBuffer.BeforeHaloAndLensFlares: 0
+  CommandBuffer.BeforeHaloAndLensFlares_valid: true
+  CommandBuffer.BeforeHaloAndLensFlares_unit: TimeNanoseconds
+  CommandBuffer.BeforeImageEffects: 0
+  CommandBuffer.BeforeImageEffects_valid: true
+  CommandBuffer.BeforeImageEffects_unit: TimeNanoseconds
+  CommandBuffer.BeforeImageEffectsOpaque: 0
+  CommandBuffer.BeforeImageEffectsOpaque_valid: true
+  CommandBuffer.BeforeImageEffectsOpaque_unit: TimeNanoseconds
+  CommandBuffer.BeforeLighting: 0
+  CommandBuffer.BeforeLighting_valid: true
+  CommandBuffer.BeforeLighting_unit: TimeNanoseconds
+  CommandBuffer.BeforeReflections: 0
+  CommandBuffer.BeforeReflections_valid: true
+  CommandBuffer.BeforeReflections_unit: TimeNanoseconds
+  CommandBuffer.BeforeScreenspaceMask: 0
+  CommandBuffer.BeforeScreenspaceMask_valid: true
+  CommandBuffer.BeforeScreenspaceMask_unit: TimeNanoseconds
+  CommandBuffer.BeforeShadowMap: 0
+  CommandBuffer.BeforeShadowMap_valid: true
+  CommandBuffer.BeforeShadowMap_unit: TimeNanoseconds
+  CommandBuffer.BeforeShadowMapPass: 0
+  CommandBuffer.BeforeShadowMapPass_valid: true
+  CommandBuffer.BeforeShadowMapPass_unit: TimeNanoseconds
+  CommandBuffer.BeforeSkybox: 0
+  CommandBuffer.BeforeSkybox_valid: true
+  CommandBuffer.BeforeSkybox_unit: TimeNanoseconds
+  Compute.Dispatch: 0
+  Compute.Dispatch_valid: true
+  Compute.Dispatch_unit: TimeNanoseconds
+  ComputeNeedsPerObjectLights: 0
+  ComputeNeedsPerObjectLights_valid: true
+  ComputeNeedsPerObjectLights_unit: TimeNanoseconds
+  ComputeShadowSplitMasks: 0
+  ComputeShadowSplitMasks_valid: true
+  ComputeShadowSplitMasks_unit: TimeNanoseconds
+  Copy Color History Before Transparents: 0
+  Copy Color History Before Transparents_valid: true
+  Copy Color History Before Transparents_unit: TimeNanoseconds
+  Copy Color Raw History: 0
+  Copy Color Raw History_valid: true
+  Copy Color Raw History_unit: TimeNanoseconds
+  Copy Depth Raw History: 0
+  Copy Depth Raw History_valid: true
+  Copy Depth Raw History_unit: TimeNanoseconds
+  Copy Final Depth: 0
+  Copy Final Depth_valid: true
+  Copy Final Depth_unit: TimeNanoseconds
+  CopyChannels: 0
+  CopyChannels_valid: true
+  CopyChannels_unit: TimeNanoseconds
+  CopyColor: 0
+  CopyColor_valid: true
+  CopyColor_unit: TimeNanoseconds
+  CopyColorPass: 0
+  CopyColorPass_valid: true
+  CopyColorPass_unit: TimeNanoseconds
+  CopyDepth: 0
+  CopyDepth_valid: true
+  CopyDepth_unit: TimeNanoseconds
+  CopyDepthPass: 0
+  CopyDepthPass_valid: true
+  CopyDepthPass_unit: TimeNanoseconds
+  CPU Main Thread Frame Time: 700
+  CPU Main Thread Frame Time_valid: true
+  CPU Main Thread Frame Time_unit: TimeNanoseconds
+  CPU Render Thread Frame Time: 0
+  CPU Render Thread Frame Time_valid: true
+  CPU Render Thread Frame Time_unit: TimeNanoseconds
+  CPU Total Frame Time: 98964200
+  CPU Total Frame Time_valid: true
+  CPU Total Frame Time_unit: TimeNanoseconds
+  Create Client Gfx Device Main: 0
+  Create Client Gfx Device Main_valid: true
+  Create Client Gfx Device Main_unit: TimeNanoseconds
+  Create GfxDeviceClient: 0
+  Create GfxDeviceClient_valid: true
+  Create GfxDeviceClient_unit: TimeNanoseconds
+  CreateCommittedResourceWithTag: 0
+  CreateCommittedResourceWithTag_valid: true
+  CreateCommittedResourceWithTag_unit: TimeNanoseconds
+  CreateComputePipelineImpl: 0
+  CreateComputePipelineImpl_valid: true
+  CreateComputePipelineImpl_unit: TimeNanoseconds
+  CreateD3D11GfxDevice: 0
+  CreateD3D11GfxDevice_valid: true
+  CreateD3D11GfxDevice_unit: TimeNanoseconds
+  CreateD3D12BaseDevice: 0
+  CreateD3D12BaseDevice_valid: true
+  CreateD3D12BaseDevice_unit: TimeNanoseconds
+  CreateD3D12GfxDevice: 0
+  CreateD3D12GfxDevice_valid: true
+  CreateD3D12GfxDevice_unit: TimeNanoseconds
+  CreateGfxDeviceD3D12: 0
+  CreateGfxDeviceD3D12_valid: true
+  CreateGfxDeviceD3D12_unit: TimeNanoseconds
+  CreateGfxDeviceWorker: 0
+  CreateGfxDeviceWorker_valid: true
+  CreateGfxDeviceWorker_unit: TimeNanoseconds
+  CreateGLESGfxDevice: 0
+  CreateGLESGfxDevice_valid: true
+  CreateGLESGfxDevice_unit: TimeNanoseconds
+  CreateGpuProgram: 0
+  CreateGpuProgram_valid: true
+  CreateGpuProgram_unit: TimeNanoseconds
+  CreateGraphicsPipelineAsync: 0
+  CreateGraphicsPipelineAsync_valid: true
+  CreateGraphicsPipelineAsync_unit: TimeNanoseconds
+  CreateGraphicsPipelineImpl: 0
+  CreateGraphicsPipelineImpl_valid: true
+  CreateGraphicsPipelineImpl_unit: TimeNanoseconds
+  CreatePSO.Job: 0
+  CreatePSO.Job_valid: true
+  CreatePSO.Job_unit: TimeNanoseconds
+  CreateRealGfxDevice: 0
+  CreateRealGfxDevice_valid: true
+  CreateRealGfxDevice_unit: TimeNanoseconds
+  CreateResourceWithTag: 0
+  CreateResourceWithTag_valid: true
+  CreateResourceWithTag_unit: TimeNanoseconds
+  CreateThreadableGfxDevice: 0
+  CreateThreadableGfxDevice_valid: true
+  CreateThreadableGfxDevice_unit: TimeNanoseconds
+  CreateVKGfxDevice: 0
+  CreateVKGfxDevice_valid: true
+  CreateVKGfxDevice_unit: TimeNanoseconds
+  CullAllVisibleLights: 0
+  CullAllVisibleLights_valid: true
+  CullAllVisibleLights_unit: TimeNanoseconds
+  CullAllVisibleReflectionProbes: 0
+  CullAllVisibleReflectionProbes_valid: true
+  CullAllVisibleReflectionProbes_unit: TimeNanoseconds
+  CullAndSplitScriptable: 0
+  CullAndSplitScriptable_valid: true
+  CullAndSplitScriptable_unit: TimeNanoseconds
+  CullDynamicObjectsWithUmbra: 0
+  CullDynamicObjectsWithUmbra_valid: true
+  CullDynamicObjectsWithUmbra_unit: TimeNanoseconds
+  CullGroupCombineResults: 0
+  CullGroupCombineResults_valid: true
+  CullGroupCombineResults_unit: TimeNanoseconds
+  CullGroupSphereRange: 0
+  CullGroupSphereRange_valid: true
+  CullGroupSphereRange_unit: TimeNanoseconds
+  Culling: 0
+  Culling_valid: true
+  Culling_unit: TimeNanoseconds
+  CullingGroupSendEvents: 0
+  CullingGroupSendEvents_valid: true
+  CullingGroupSendEvents_unit: TimeNanoseconds
+  CullLightFrustumLocal: 0
+  CullLightFrustumLocal_valid: true
+  CullLightFrustumLocal_unit: TimeNanoseconds
+  CullObjectsWithoutUmbra: 0
+  CullObjectsWithoutUmbra_valid: true
+  CullObjectsWithoutUmbra_unit: TimeNanoseconds
+  CullPerObjectLights: 0
+  CullPerObjectLights_valid: true
+  CullPerObjectLights_unit: TimeNanoseconds
+  CullPerObjectLightsCombine: 0
+  CullPerObjectLightsCombine_valid: true
+  CullPerObjectLightsCombine_unit: TimeNanoseconds
+  CullPerObjectReflectionProbes: 0
+  CullPerObjectReflectionProbes_valid: true
+  CullPerObjectReflectionProbes_unit: TimeNanoseconds
+  CullPerObjectReflectionProbesCombine: 0
+  CullPerObjectReflectionProbesCombine_valid: true
+  CullPerObjectReflectionProbesCombine_unit: TimeNanoseconds
+  CullPerObjectReflectionProbesJob: 0
+  CullPerObjectReflectionProbesJob_valid: true
+  CullPerObjectReflectionProbesJob_unit: TimeNanoseconds
+  CullQueryPortalVisibilityCombineJob: 0
+  CullQueryPortalVisibilityCombineJob_valid: true
+  CullQueryPortalVisibilityCombineJob_unit: TimeNanoseconds
+  CullQueryPortalVisibilityUmbra: 0
+  CullQueryPortalVisibilityUmbra_valid: true
+  CullQueryPortalVisibilityUmbra_unit: TimeNanoseconds
+  CullResults.CreateSharedRendererScene: 0
+  CullResults.CreateSharedRendererScene_valid: true
+  CullResults.CreateSharedRendererScene_unit: TimeNanoseconds
+  CullResultsToNativeArrays: 0
+  CullResultsToNativeArrays_valid: true
+  CullResultsToNativeArrays_unit: TimeNanoseconds
+  CullResultsToVisibleLights: 0
+  CullResultsToVisibleLights_valid: true
+  CullResultsToVisibleLights_unit: TimeNanoseconds
+  CullResultsToVisibleReflectionProbes: 0
+  CullResultsToVisibleReflectionProbes_valid: true
+  CullResultsToVisibleReflectionProbes_unit: TimeNanoseconds
+  CullSceneDynamicObjects: 0
+  CullSceneDynamicObjects_valid: true
+  CullSceneDynamicObjects_unit: TimeNanoseconds
+  CullSceneDynamicObjectsCombineJob: 0
+  CullSceneDynamicObjectsCombineJob_valid: true
+  CullSceneDynamicObjectsCombineJob_unit: TimeNanoseconds
+  CullSceneObjects: 0
+  CullSceneObjects_valid: true
+  CullSceneObjects_unit: TimeNanoseconds
+  CullScriptable: 0
+  CullScriptable_valid: true
+  CullScriptable_unit: TimeNanoseconds
+  CullSendEvents: 0
+  CullSendEvents_valid: true
+  CullSendEvents_unit: TimeNanoseconds
+  CullShadowCastersScriptable: 0
+  CullShadowCastersScriptable_valid: true
+  CullShadowCastersScriptable_unit: TimeNanoseconds
+  CustomRenderTextures.Update: 0
+  CustomRenderTextures.Update_valid: true
+  CustomRenderTextures.Update_unit: TimeNanoseconds
+  D3D12ClientScratchAllocator.ActivateClientScratchBuffer: 0
+  D3D12ClientScratchAllocator.ActivateClientScratchBuffer_valid: true
+  D3D12ClientScratchAllocator.ActivateClientScratchBuffer_unit: TimeNanoseconds
+  D3D12ClientScratchAllocator.ReclaimMemory: 0
+  D3D12ClientScratchAllocator.ReclaimMemory_valid: true
+  D3D12ClientScratchAllocator.ReclaimMemory_unit: TimeNanoseconds
+  D3D12ClientScratchAllocator.ReleaseAllUnusedMemory: 0
+  D3D12ClientScratchAllocator.ReleaseAllUnusedMemory_valid: true
+  D3D12ClientScratchAllocator.ReleaseAllUnusedMemory_unit: TimeNanoseconds
+  D3D12CreateSerializedKey: 0
+  D3D12CreateSerializedKey_valid: true
+  D3D12CreateSerializedKey_unit: TimeNanoseconds
+  D3D12PipelineCacheCheckFeatureSupport: 0
+  D3D12PipelineCacheCheckFeatureSupport_valid: true
+  D3D12PipelineCacheCheckFeatureSupport_unit: TimeNanoseconds
+  D3D12PipelineCacheCreate: 0
+  D3D12PipelineCacheCreate_valid: true
+  D3D12PipelineCacheCreate_unit: TimeNanoseconds
+  D3D12PipelineCacheDeletePipelineCache: 0
+  D3D12PipelineCacheDeletePipelineCache_valid: true
+  D3D12PipelineCacheDeletePipelineCache_unit: TimeNanoseconds
+  D3D12PipelineCacheDestroy: 0
+  D3D12PipelineCacheDestroy_valid: true
+  D3D12PipelineCacheDestroy_unit: TimeNanoseconds
+  D3D12PipelineCacheInit: 0
+  D3D12PipelineCacheInit_valid: true
+  D3D12PipelineCacheInit_unit: TimeNanoseconds
+  D3D12PipelineCacheLoadGraphicsPipeline: 0
+  D3D12PipelineCacheLoadGraphicsPipeline_valid: true
+  D3D12PipelineCacheLoadGraphicsPipeline_unit: TimeNanoseconds
+  D3D12PipelineCacheSavePipelineCache: 0
+  D3D12PipelineCacheSavePipelineCache_valid: true
+  D3D12PipelineCacheSavePipelineCache_unit: TimeNanoseconds
+  D3D12PipelineCacheStorePipeline: 0
+  D3D12PipelineCacheStorePipeline_valid: true
+  D3D12PipelineCacheStorePipeline_unit: TimeNanoseconds
+  D3D12RayTracingShaderRuntimeData.GetGlobalResources: 0
+  D3D12RayTracingShaderRuntimeData.GetGlobalResources_valid: true
+  D3D12RayTracingShaderRuntimeData.GetGlobalResources_unit: TimeNanoseconds
+  D3D12RayTracingState.Create: 0
+  D3D12RayTracingState.Create_valid: true
+  D3D12RayTracingState.Create_unit: TimeNanoseconds
+  D3D12RayTracingState.CreateCollection: 0
+  D3D12RayTracingState.CreateCollection_valid: true
+  D3D12RayTracingState.CreateCollection_unit: TimeNanoseconds
+  D3D12RayTracingState.ResourceBarriers: 0
+  D3D12RayTracingState.ResourceBarriers_valid: true
+  D3D12RayTracingState.ResourceBarriers_unit: TimeNanoseconds
+  D3D12RayTracingState.SetDescriptorHeaps: 0
+  D3D12RayTracingState.SetDescriptorHeaps_valid: true
+  D3D12RayTracingState.SetDescriptorHeaps_unit: TimeNanoseconds
+  D3D12RayTracingState.SetGlobalDescriptorTables: 0
+  D3D12RayTracingState.SetGlobalDescriptorTables_valid: true
+  D3D12RayTracingState.SetGlobalDescriptorTables_unit: TimeNanoseconds
+  D3D12RayTracingState.SetShaderRecordDescriptors: 0
+  D3D12RayTracingState.SetShaderRecordDescriptors_valid: true
+  D3D12RayTracingState.SetShaderRecordDescriptors_unit: TimeNanoseconds
+  D3D12RayTracingState.Setup: 0
+  D3D12RayTracingState.Setup_valid: true
+  D3D12RayTracingState.Setup_unit: TimeNanoseconds
+  D3D12RayTracingState.Transition: 0
+  D3D12RayTracingState.Transition_valid: true
+  D3D12RayTracingState.Transition_unit: TimeNanoseconds
+  D3D12RayTracingState.WriteHitGroupRecords: 0
+  D3D12RayTracingState.WriteHitGroupRecords_valid: true
+  D3D12RayTracingState.WriteHitGroupRecords_unit: TimeNanoseconds
+  D3D12RayTracingState.WriteShaderTableRecords: 0
+  D3D12RayTracingState.WriteShaderTableRecords_valid: true
+  D3D12RayTracingState.WriteShaderTableRecords_unit: TimeNanoseconds
+  D3D12RayTracingStateObject.CacheShaderIdentifiers: 0
+  D3D12RayTracingStateObject.CacheShaderIdentifiers_valid: true
+  D3D12RayTracingStateObject.CacheShaderIdentifiers_unit: TimeNanoseconds
+  D3D12ScratchAllocator.AdvanceFrameAndReclaim: 0
+  D3D12ScratchAllocator.AdvanceFrameAndReclaim_valid: true
+  D3D12ScratchAllocator.AdvanceFrameAndReclaim_unit: TimeNanoseconds
+  D3D12ScratchAllocator.AllocateNewScratch: 0
+  D3D12ScratchAllocator.AllocateNewScratch_valid: true
+  D3D12ScratchAllocator.AllocateNewScratch_unit: TimeNanoseconds
+  D3D12ScratchAllocator.AllocateOverflow: 0
+  D3D12ScratchAllocator.AllocateOverflow_valid: true
+  D3D12ScratchAllocator.AllocateOverflow_unit: TimeNanoseconds
+  D3D12ScratchAllocator.DestroyScratch: 0
+  D3D12ScratchAllocator.DestroyScratch_valid: true
+  D3D12ScratchAllocator.DestroyScratch_unit: TimeNanoseconds
+  D3D12ScratchAllocator.ReclaimMemory: 0
+  D3D12ScratchAllocator.ReclaimMemory_valid: true
+  D3D12ScratchAllocator.ReclaimMemory_unit: TimeNanoseconds
+  D3D12ScratchAllocator.ReclaimScratchBuffers: 0
+  D3D12ScratchAllocator.ReclaimScratchBuffers_valid: true
+  D3D12ScratchAllocator.ReclaimScratchBuffers_unit: TimeNanoseconds
+  D3D12ScratchAllocator.ReleaseAllUnusedMemory: 0
+  D3D12ScratchAllocator.ReleaseAllUnusedMemory_valid: true
+  D3D12ScratchAllocator.ReleaseAllUnusedMemory_unit: TimeNanoseconds
+  D3D12UploadBuffer.Allocate: 0
+  D3D12UploadBuffer.Allocate_valid: true
+  D3D12UploadBuffer.Allocate_unit: TimeNanoseconds
+  D3D12UploadBuffer.Deallocate: 0
+  D3D12UploadBuffer.Deallocate_valid: true
+  D3D12UploadBuffer.Deallocate_unit: TimeNanoseconds
+  D3D12UploadBuffer.Wait: 0
+  D3D12UploadBuffer.Wait_valid: true
+  D3D12UploadBuffer.Wait_unit: TimeNanoseconds
+  Deferred Pass: 0
+  Deferred Pass_valid: true
+  Deferred Pass_unit: TimeNanoseconds
+  DepthNormalOnlyPass: 0
+  DepthNormalOnlyPass_valid: true
+  DepthNormalOnlyPass_unit: TimeNanoseconds
+  DepthNormalsPass.Job: 0
+  DepthNormalsPass.Job_valid: true
+  DepthNormalsPass.Job_unit: TimeNanoseconds
+  DepthNormalsPass.Sort: 0
+  DepthNormalsPass.Sort_valid: true
+  DepthNormalsPass.Sort_unit: TimeNanoseconds
+  DepthOfFieldBokehPostProcessPass: 0
+  DepthOfFieldBokehPostProcessPass_valid: true
+  DepthOfFieldBokehPostProcessPass_unit: TimeNanoseconds
+  DepthOfFieldGaussianPostProcessPass: 0
+  DepthOfFieldGaussianPostProcessPass_valid: true
+  DepthOfFieldGaussianPostProcessPass_unit: TimeNanoseconds
+  DepthOnlyPass: 0
+  DepthOnlyPass_valid: true
+  DepthOnlyPass_unit: TimeNanoseconds
+  DepthPass.Job: 0
+  DepthPass.Job_valid: true
+  DepthPass.Job_unit: TimeNanoseconds
+  DepthPass.Sort: 0
+  DepthPass.Sort_valid: true
+  DepthPass.Sort_unit: TimeNanoseconds
+  DepthPrepass: 0
+  DepthPrepass_valid: true
+  DepthPrepass_unit: TimeNanoseconds
+  DestroyCullResults: 0
+  DestroyCullResults_valid: true
+  DestroyCullResults_unit: TimeNanoseconds
+  DetailInstances.Batching: 0
+  DetailInstances.Batching_valid: true
+  DetailInstances.Batching_unit: TimeNanoseconds
+  DetailInstances.BatchingWithCB: 0
+  DetailInstances.BatchingWithCB_valid: true
+  DetailInstances.BatchingWithCB_unit: TimeNanoseconds
+  DetailInstances.BuildCB: 0
+  DetailInstances.BuildCB_valid: true
+  DetailInstances.BuildCB_unit: TimeNanoseconds
+  DetailMesh.InstanceGenerationJob: 0
+  DetailMesh.InstanceGenerationJob_valid: true
+  DetailMesh.InstanceGenerationJob_unit: TimeNanoseconds
+  DetailMesh.MeshGenerationJob: 0
+  DetailMesh.MeshGenerationJob_valid: true
+  DetailMesh.MeshGenerationJob_unit: TimeNanoseconds
+  Dispatch APV Debug: 0
+  Dispatch APV Debug_valid: true
+  Dispatch APV Debug_unit: TimeNanoseconds
+  DOFBlurBokeh: 0
+  DOFBlurBokeh_valid: true
+  DOFBlurBokeh_unit: TimeNanoseconds
+  DOFBlurH: 0
+  DOFBlurH_valid: true
+  DOFBlurH_unit: TimeNanoseconds
+  DOFBlurV: 0
+  DOFBlurV_valid: true
+  DOFBlurV_unit: TimeNanoseconds
+  DOFComposite: 0
+  DOFComposite_valid: true
+  DOFComposite_unit: TimeNanoseconds
+  DOFComputeCOC: 0
+  DOFComputeCOC_valid: true
+  DOFComputeCOC_unit: TimeNanoseconds
+  DOFDownscalePrefilter: 0
+  DOFDownscalePrefilter_valid: true
+  DOFDownscalePrefilter_unit: TimeNanoseconds
+  DOFPostFilter: 0
+  DOFPostFilter_valid: true
+  DOFPostFilter_unit: TimeNanoseconds
+  Draw Additional Lights Shadowmap: 0
+  Draw Additional Lights Shadowmap_valid: true
+  Draw Additional Lights Shadowmap_unit: TimeNanoseconds
+  Draw Depth Only: 0
+  Draw Depth Only_valid: true
+  Draw Depth Only_unit: TimeNanoseconds
+  Draw Main Light Shadowmap: 0
+  Draw Main Light Shadowmap_valid: true
+  Draw Main Light Shadowmap_unit: TimeNanoseconds
+  Draw XR Occlusion Mesh: 0
+  Draw XR Occlusion Mesh_valid: true
+  Draw XR Occlusion Mesh_unit: TimeNanoseconds
+  DrawBuffersBatchMode: 0
+  DrawBuffersBatchMode_valid: true
+  DrawBuffersBatchMode_unit: TimeNanoseconds
+  DrawDepthNormalPrepass: 0
+  DrawDepthNormalPrepass_valid: true
+  DrawDepthNormalPrepass_unit: TimeNanoseconds
+  DrawGizmos: 0
+  DrawGizmos_valid: true
+  DrawGizmos_unit: TimeNanoseconds
+  Drawing: 0
+  Drawing_valid: true
+  Drawing_unit: TimeNanoseconds
+  DrawingMultiCustom: 0
+  DrawingMultiCustom_valid: true
+  DrawingMultiCustom_unit: TimeNanoseconds
+  DrawingMultiCustomPost: 0
+  DrawingMultiCustomPost_valid: true
+  DrawingMultiCustomPost_unit: TimeNanoseconds
+  DrawingMultiCustomPre: 0
+  DrawingMultiCustomPre_valid: true
+  DrawingMultiCustomPre_unit: TimeNanoseconds
+  DrawMotionVectors: 0
+  DrawMotionVectors_valid: true
+  DrawMotionVectors_unit: TimeNanoseconds
+  DrawObjectsPass: 0
+  DrawObjectsPass_valid: true
+  DrawObjectsPass_unit: TimeNanoseconds
+  DrawObjectsWithRenderingLayersPass: 0
+  DrawObjectsWithRenderingLayersPass_valid: true
+  DrawObjectsWithRenderingLayersPass_unit: TimeNanoseconds
+  DrawOpaqueObjects: 0
+  DrawOpaqueObjects_valid: true
+  DrawOpaqueObjects_unit: TimeNanoseconds
+  DrawScreenSpaceUI: 0
+  DrawScreenSpaceUI_valid: true
+  DrawScreenSpaceUI_unit: TimeNanoseconds
+  DrawScreenSpaceUIPass: 0
+  DrawScreenSpaceUIPass_valid: true
+  DrawScreenSpaceUIPass_unit: TimeNanoseconds
+  DrawSkybox: 0
+  DrawSkybox_valid: true
+  DrawSkybox_unit: TimeNanoseconds
+  DrawSkyboxPass: 0
+  DrawSkyboxPass_valid: true
+  DrawSkyboxPass_unit: TimeNanoseconds
+  DrawTransparentObjects: 0
+  DrawTransparentObjects_valid: true
+  DrawTransparentObjects_unit: TimeNanoseconds
+  DrawWireOverlay: 0
+  DrawWireOverlay_valid: true
+  DrawWireOverlay_unit: TimeNanoseconds
+  Dynamic Batched Draw Calls Count: 0
+  Dynamic Batched Draw Calls Count_valid: true
+  Dynamic Batched Draw Calls Count_unit: Count
+  Dynamic Batched Triangles Count: 0
+  Dynamic Batched Triangles Count_valid: true
+  Dynamic Batched Triangles Count_unit: Count
+  Dynamic Batched Vertices Count: 0
+  Dynamic Batched Vertices Count_valid: true
+  Dynamic Batched Vertices Count_unit: Count
+  Dynamic Batches Count: 0
+  Dynamic Batches Count_valid: true
+  Dynamic Batches Count_unit: Count
+  Dynamic Batching Time: 0
+  Dynamic Batching Time_valid: true
+  Dynamic Batching Time_unit: TimeNanoseconds
+  End XR Rendering: 0
+  End XR Rendering_valid: true
+  End XR Rendering_unit: TimeNanoseconds
+  EndDynamicVBOFrame: 19700
+  EndDynamicVBOFrame_valid: true
+  EndDynamicVBOFrame_unit: TimeNanoseconds
+  EndGraphicsJobs: 0
+  EndGraphicsJobs_valid: true
+  EndGraphicsJobs_unit: TimeNanoseconds
+  EndRenderQueueExtraction: 0
+  EndRenderQueueExtraction_valid: true
+  EndRenderQueueExtraction_unit: TimeNanoseconds
+  ExecuteRenderGraph: 0
+  ExecuteRenderGraph_valid: true
+  ExecuteRenderGraph_unit: TimeNanoseconds
+  ExecuteRenderQueueJob: 0
+  ExecuteRenderQueueJob_valid: true
+  ExecuteRenderQueueJob_unit: TimeNanoseconds
+  FillQuadIndexBuffer: 0
+  FillQuadIndexBuffer_valid: true
+  FillQuadIndexBuffer_unit: TimeNanoseconds
+  FinalBlitPass: 0
+  FinalBlitPass_valid: true
+  FinalBlitPass_unit: TimeNanoseconds
+  FinalizeUpdateRendererBoundingVolumes: 0
+  FinalizeUpdateRendererBoundingVolumes_valid: true
+  FinalizeUpdateRendererBoundingVolumes_unit: TimeNanoseconds
+  FinalPostProcessPass: 0
+  FinalPostProcessPass_valid: true
+  FinalPostProcessPass_unit: TimeNanoseconds
+  FindActiveLights: 0
+  FindActiveLights_valid: true
+  FindActiveLights_unit: TimeNanoseconds
+  FindBrightestDirectionalLight: 0
+  FindBrightestDirectionalLight_valid: true
+  FindBrightestDirectionalLight_unit: TimeNanoseconds
+  FindDirectionalShadowCastingLights: 0
+  FindDirectionalShadowCastingLights_valid: true
+  FindDirectionalShadowCastingLights_unit: TimeNanoseconds
+  FindLocalShadowCastingLights: 0
+  FindLocalShadowCastingLights_valid: true
+  FindLocalShadowCastingLights_unit: TimeNanoseconds
+  FindShadowCastingLights: 0
+  FindShadowCastingLights_valid: true
+  FindShadowCastingLights_unit: TimeNanoseconds
+  Flare.GeometryJob: 0
+  Flare.GeometryJob_valid: true
+  Flare.GeometryJob_unit: TimeNanoseconds
+  Flare.Render: 0
+  Flare.Render_valid: true
+  Flare.Render_unit: TimeNanoseconds
+  Flare.Update: 0
+  Flare.Update_valid: true
+  Flare.Update_unit: TimeNanoseconds
+  Font.CacheFontForText: 0
+  Font.CacheFontForText_valid: true
+  Font.CacheFontForText_unit: TimeNanoseconds
+  FontEngine.GlyphRasterizer.Calculate3x3AAEDT: 0
+  FontEngine.GlyphRasterizer.Calculate3x3AAEDT_valid: true
+  FontEngine.GlyphRasterizer.Calculate3x3AAEDT_unit: TimeNanoseconds
+  FontEngine.RenderGlyphJob: 0
+  FontEngine.RenderGlyphJob_valid: true
+  FontEngine.RenderGlyphJob_unit: TimeNanoseconds
+  Forward+ Complete: 0
+  Forward+ Complete_valid: true
+  Forward+ Complete_unit: TimeNanoseconds
+  Forward+ Setup: 0
+  Forward+ Setup_valid: true
+  Forward+ Setup_unit: TimeNanoseconds
+  Forward+ Upload: 0
+  Forward+ Upload_valid: true
+  Forward+ Upload_unit: TimeNanoseconds
+  FoveatedRenderingTexture: 0
+  FoveatedRenderingTexture_valid: true
+  FoveatedRenderingTexture_unit: TimeNanoseconds
+  FrameDebugger.SetEnabled: 0
+  FrameDebugger.SetEnabled_valid: true
+  FrameDebugger.SetEnabled_unit: TimeNanoseconds
+  FrameTime.GPU: 0
+  FrameTime.GPU_valid: true
+  FrameTime.GPU_unit: TimeNanoseconds
+  FrustumAndOcculusionCullLocalLights: 0
+  FrustumAndOcculusionCullLocalLights_valid: true
+  FrustumAndOcculusionCullLocalLights_unit: TimeNanoseconds
+  FrustumAndOcculusionCullLocalLightsCombine: 0
+  FrustumAndOcculusionCullLocalLightsCombine_valid: true
+  FrustumAndOcculusionCullLocalLightsCombine_unit: TimeNanoseconds
+  FrustumCullReflectionProbesJob: 0
+  FrustumCullReflectionProbesJob_valid: true
+  FrustumCullReflectionProbesJob_unit: TimeNanoseconds
+  Fsr1UpscalePostProcessPass: 0
+  Fsr1UpscalePostProcessPass_valid: true
+  Fsr1UpscalePostProcessPass_unit: TimeNanoseconds
+  GaussianDepthOfField: 0
+  GaussianDepthOfField_valid: true
+  GaussianDepthOfField_unit: TimeNanoseconds
+  gD3D12SetHitGroupShadersJob: 0
+  gD3D12SetHitGroupShadersJob_valid: true
+  gD3D12SetHitGroupShadersJob_unit: TimeNanoseconds
+  GetLightProbeInterpolationWeights: 0
+  GetLightProbeInterpolationWeights_valid: true
+  GetLightProbeInterpolationWeights_unit: TimeNanoseconds
+  Gfx.BeginTextureWrite: 0
+  Gfx.BeginTextureWrite_valid: true
+  Gfx.BeginTextureWrite_unit: TimeNanoseconds
+  Gfx.CaptureScreenshot: 0
+  Gfx.CaptureScreenshot_valid: true
+  Gfx.CaptureScreenshot_unit: TimeNanoseconds
+  Gfx.CopyTextureData: 0
+  Gfx.CopyTextureData_valid: true
+  Gfx.CopyTextureData_unit: TimeNanoseconds
+  Gfx.CreateBufferResource: 0
+  Gfx.CreateBufferResource_valid: true
+  Gfx.CreateBufferResource_unit: TimeNanoseconds
+  Gfx.CreateTexture: 0
+  Gfx.CreateTexture_valid: true
+  Gfx.CreateTexture_unit: TimeNanoseconds
+  Gfx.CreateTextureThreaded: 0
+  Gfx.CreateTextureThreaded_valid: true
+  Gfx.CreateTextureThreaded_unit: TimeNanoseconds
+  Gfx.DrawDynamic: 0
+  Gfx.DrawDynamic_valid: true
+  Gfx.DrawDynamic_unit: TimeNanoseconds
+  Gfx.EndAsyncJobFrame: 0
+  Gfx.EndAsyncJobFrame_valid: true
+  Gfx.EndAsyncJobFrame_unit: TimeNanoseconds
+  Gfx.EndTextureWrite: 0
+  Gfx.EndTextureWrite_valid: true
+  Gfx.EndTextureWrite_unit: TimeNanoseconds
+  Gfx.FinishRendering: 0
+  Gfx.FinishRendering_valid: true
+  Gfx.FinishRendering_unit: TimeNanoseconds
+  Gfx.GetComputeBufferData_Request: 0
+  Gfx.GetComputeBufferData_Request_valid: true
+  Gfx.GetComputeBufferData_Request_unit: TimeNanoseconds
+  Gfx.InitializeBuffer: 0
+  Gfx.InitializeBuffer_valid: true
+  Gfx.InitializeBuffer_unit: TimeNanoseconds
+  Gfx.IntegrateTexture: 0
+  Gfx.IntegrateTexture_valid: true
+  Gfx.IntegrateTexture_unit: TimeNanoseconds
+  Gfx.MapTexture: 0
+  Gfx.MapTexture_valid: true
+  Gfx.MapTexture_unit: TimeNanoseconds
+  Gfx.PresentFrame: 0
+  Gfx.PresentFrame_valid: true
+  Gfx.PresentFrame_unit: TimeNanoseconds
+  Gfx.ReadbackImage: 0
+  Gfx.ReadbackImage_valid: true
+  Gfx.ReadbackImage_unit: TimeNanoseconds
+  Gfx.RequestAsyncReadbackData: 0
+  Gfx.RequestAsyncReadbackData_valid: true
+  Gfx.RequestAsyncReadbackData_unit: TimeNanoseconds
+  Gfx.Reserve: 0
+  Gfx.Reserve_valid: true
+  Gfx.Reserve_unit: TimeNanoseconds
+  Gfx.SetRenderTarget: 0
+  Gfx.SetRenderTarget_valid: true
+  Gfx.SetRenderTarget_unit: TimeNanoseconds
+  Gfx.UnmapTexture: 0
+  Gfx.UnmapTexture_valid: true
+  Gfx.UnmapTexture_unit: TimeNanoseconds
+  Gfx.UpdateAsyncReadbackData: 0
+  Gfx.UpdateAsyncReadbackData_valid: true
+  Gfx.UpdateAsyncReadbackData_unit: TimeNanoseconds
+  Gfx.UpdateBufferRanges: 0
+  Gfx.UpdateBufferRanges_valid: true
+  Gfx.UpdateBufferRanges_unit: TimeNanoseconds
+  Gfx.UploadTexture: 0
+  Gfx.UploadTexture_valid: true
+  Gfx.UploadTexture_unit: TimeNanoseconds
+  Gfx.UploadTextureData: 0
+  Gfx.UploadTextureData_valid: true
+  Gfx.UploadTextureData_unit: TimeNanoseconds
+  Gfx.WaitForPresentOnGfxThread: 0
+  Gfx.WaitForPresentOnGfxThread_valid: true
+  Gfx.WaitForPresentOnGfxThread_unit: TimeNanoseconds
+  Gfx.WaitForRenderThread: 0
+  Gfx.WaitForRenderThread_valid: true
+  Gfx.WaitForRenderThread_unit: TimeNanoseconds
+  GfxDeviceD3D11.PopEventQuery: 0
+  GfxDeviceD3D11.PopEventQuery_valid: true
+  GfxDeviceD3D11.PopEventQuery_unit: TimeNanoseconds
+  GfxDeviceD3D11.RefreshSafeFrame: 0
+  GfxDeviceD3D11.RefreshSafeFrame_valid: true
+  GfxDeviceD3D11.RefreshSafeFrame_unit: TimeNanoseconds
+  GfxDeviceD3D11.WaitForQueuedPresentsToComplete: 0
+  GfxDeviceD3D11.WaitForQueuedPresentsToComplete_valid: true
+  GfxDeviceD3D11.WaitForQueuedPresentsToComplete_unit: TimeNanoseconds
+  GfxDeviceD3D12.BuildBottomLevelAccelerationStructures: 0
+  GfxDeviceD3D12.BuildBottomLevelAccelerationStructures_valid: true
+  GfxDeviceD3D12.BuildBottomLevelAccelerationStructures_unit: TimeNanoseconds
+  GfxDeviceD3D12.BuildRayTracingAccelerationStructures: 0
+  GfxDeviceD3D12.BuildRayTracingAccelerationStructures_valid: true
+  GfxDeviceD3D12.BuildRayTracingAccelerationStructures_unit: TimeNanoseconds
+  GfxDeviceD3D12.BuildTopLevelAccelerationStructure: 0
+  GfxDeviceD3D12.BuildTopLevelAccelerationStructure_valid: true
+  GfxDeviceD3D12.BuildTopLevelAccelerationStructure_unit: TimeNanoseconds
+  GfxDeviceD3D12.ExecuteCommandList: 0
+  GfxDeviceD3D12.ExecuteCommandList_valid: true
+  GfxDeviceD3D12.ExecuteCommandList_unit: TimeNanoseconds
+  GfxDeviceD3D12.FinishRendering: 0
+  GfxDeviceD3D12.FinishRendering_valid: true
+  GfxDeviceD3D12.FinishRendering_unit: TimeNanoseconds
+  GfxDeviceD3D12.FinishRenderingWithMessagePump: 0
+  GfxDeviceD3D12.FinishRenderingWithMessagePump_valid: true
+  GfxDeviceD3D12.FinishRenderingWithMessagePump_unit: TimeNanoseconds
+  GfxDeviceD3D12.InsertEditorWaitForPresentFence: 0
+  GfxDeviceD3D12.InsertEditorWaitForPresentFence_valid: true
+  GfxDeviceD3D12.InsertEditorWaitForPresentFence_unit: TimeNanoseconds
+  GfxDeviceD3D12.ReserveScratchMemory: 0
+  GfxDeviceD3D12.ReserveScratchMemory_valid: true
+  GfxDeviceD3D12.ReserveScratchMemory_unit: TimeNanoseconds
+  GfxDeviceD3D12.ResourceBarriers: 0
+  GfxDeviceD3D12.ResourceBarriers_valid: true
+  GfxDeviceD3D12.ResourceBarriers_unit: TimeNanoseconds
+  GfxDeviceD3D12.Reuse: 0
+  GfxDeviceD3D12.Reuse_valid: true
+  GfxDeviceD3D12.Reuse_unit: TimeNanoseconds
+  GfxDeviceD3D12.SetRayTracingInstanceShaders: 0
+  GfxDeviceD3D12.SetRayTracingInstanceShaders_valid: true
+  GfxDeviceD3D12.SetRayTracingInstanceShaders_unit: TimeNanoseconds
+  GfxDeviceD3D12.Swap: 0
+  GfxDeviceD3D12.Swap_valid: true
+  GfxDeviceD3D12.Swap_unit: TimeNanoseconds
+  GfxDeviceD3D12.UpdateRayTracingAccelerationStructures: 0
+  GfxDeviceD3D12.UpdateRayTracingAccelerationStructures_valid: true
+  GfxDeviceD3D12.UpdateRayTracingAccelerationStructures_unit: TimeNanoseconds
+  GfxDeviceD3D12.WaitForGPU: 0
+  GfxDeviceD3D12.WaitForGPU_valid: true
+  GfxDeviceD3D12.WaitForGPU_unit: TimeNanoseconds
+  GfxDeviceD3D12.WaitForLastPresentation: 0
+  GfxDeviceD3D12.WaitForLastPresentation_valid: true
+  GfxDeviceD3D12.WaitForLastPresentation_unit: TimeNanoseconds
+  GfxDeviceD3D12.WaitForLastPresentation.WaitForGPU: 0
+  GfxDeviceD3D12.WaitForLastPresentation.WaitForGPU_valid: true
+  GfxDeviceD3D12.WaitForLastPresentation.WaitForGPU_unit: TimeNanoseconds
+  GfxDeviceD3D12Base: 0
+  GfxDeviceD3D12Base_valid: true
+  GfxDeviceD3D12Base_unit: TimeNanoseconds
+  GfxDeviceD3D12Base.DispatchRayTracingProgram: 0
+  GfxDeviceD3D12Base.DispatchRayTracingProgram_valid: true
+  GfxDeviceD3D12Base.DispatchRayTracingProgram_unit: TimeNanoseconds
+  GfxDeviceD3D12Base_InvalidateState: 0
+  GfxDeviceD3D12Base_InvalidateState_valid: true
+  GfxDeviceD3D12Base_InvalidateState_unit: TimeNanoseconds
+  GfxDeviceVK.ExecuteCommandList: 0
+  GfxDeviceVK.ExecuteCommandList_valid: true
+  GfxDeviceVK.ExecuteCommandList_unit: TimeNanoseconds
+  GfxDeviceVK.Present: 0
+  GfxDeviceVK.Present_valid: true
+  GfxDeviceVK.Present_unit: TimeNanoseconds
+  GfxDeviceVK.SyncSubmission: 0
+  GfxDeviceVK.SyncSubmission_valid: true
+  GfxDeviceVK.SyncSubmission_unit: TimeNanoseconds
+  GfxTask_DeleteBuffer: 0
+  GfxTask_DeleteBuffer_valid: true
+  GfxTask_DeleteBuffer_unit: TimeNanoseconds
+  GfxTask_Execute: 0
+  GfxTask_Execute_valid: true
+  GfxTask_Execute_unit: TimeNanoseconds
+  GfxTask_ExecuteFromPlugin: 0
+  GfxTask_ExecuteFromPlugin_valid: true
+  GfxTask_ExecuteFromPlugin_unit: TimeNanoseconds
+  GfxTask_InsertCopyGpuFence: 0
+  GfxTask_InsertCopyGpuFence_valid: true
+  GfxTask_InsertCopyGpuFence_unit: TimeNanoseconds
+  GfxTask_InsertGpuFence: 0
+  GfxTask_InsertGpuFence_valid: true
+  GfxTask_InsertGpuFence_unit: TimeNanoseconds
+  GfxTask_MapTiledResource: 0
+  GfxTask_MapTiledResource_valid: true
+  GfxTask_MapTiledResource_unit: TimeNanoseconds
+  GfxTask_PluginEventAndData: 0
+  GfxTask_PluginEventAndData_valid: true
+  GfxTask_PluginEventAndData_unit: TimeNanoseconds
+  GfxTask_Present: 0
+  GfxTask_Present_valid: true
+  GfxTask_Present_unit: TimeNanoseconds
+  GfxTask_ReadValue: 0
+  GfxTask_ReadValue_valid: true
+  GfxTask_ReadValue_unit: TimeNanoseconds
+  GfxTask_RecycleGfxDevice: 0
+  GfxTask_RecycleGfxDevice_valid: true
+  GfxTask_RecycleGfxDevice_unit: TimeNanoseconds
+  GfxTask_RecycleGfxDeviceWorker: 0
+  GfxTask_RecycleGfxDeviceWorker_valid: true
+  GfxTask_RecycleGfxDeviceWorker_unit: TimeNanoseconds
+  GfxTask_ReleaseAsyncCommandHeader: 0
+  GfxTask_ReleaseAsyncCommandHeader_valid: true
+  GfxTask_ReleaseAsyncCommandHeader_unit: TimeNanoseconds
+  GfxTask_SyncJobFence: 0
+  GfxTask_SyncJobFence_valid: true
+  GfxTask_SyncJobFence_unit: TimeNanoseconds
+  GfxTask_UnmapTiledResource: 0
+  GfxTask_UnmapTiledResource_valid: true
+  GfxTask_UnmapTiledResource_unit: TimeNanoseconds
+  GfxTask_UpdateCopyFence: 0
+  GfxTask_UpdateCopyFence_valid: true
+  GfxTask_UpdateCopyFence_unit: TimeNanoseconds
+  GfxTask_WaitOnGpuFence: 0
+  GfxTask_WaitOnGpuFence_valid: true
+  GfxTask_WaitOnGpuFence_unit: TimeNanoseconds
+  GizmoRenderer.GenGeometry: 0
+  GizmoRenderer.GenGeometry_valid: true
+  GizmoRenderer.GenGeometry_unit: TimeNanoseconds
+  GizmoRenderer.RenderBatches: 0
+  GizmoRenderer.RenderBatches_valid: true
+  GizmoRenderer.RenderBatches_unit: TimeNanoseconds
+  GizmoRenderer.RenderIcons: 0
+  GizmoRenderer.RenderIcons_valid: true
+  GizmoRenderer.RenderIcons_unit: TimeNanoseconds
+  GizmoRenderer.Sort: 0
+  GizmoRenderer.Sort_valid: true
+  GizmoRenderer.Sort_unit: TimeNanoseconds
+  Gizmos.ConvexCollider: 0
+  Gizmos.ConvexCollider_valid: true
+  Gizmos.ConvexCollider_unit: TimeNanoseconds
+  Gizmos.MeshCollider: 0
+  Gizmos.MeshCollider_valid: true
+  Gizmos.MeshCollider_unit: TimeNanoseconds
+  GPU Frame Time: 0
+  GPU Frame Time_valid: true
+  GPU Frame Time_unit: TimeNanoseconds
+  GPUDrivenProcessor.CollectLODGroupData: 0
+  GPUDrivenProcessor.CollectLODGroupData_valid: true
+  GPUDrivenProcessor.CollectLODGroupData_unit: TimeNanoseconds
+  GPUDrivenProcessor.CollectLODGroupDataJob: 0
+  GPUDrivenProcessor.CollectLODGroupDataJob_valid: true
+  GPUDrivenProcessor.CollectLODGroupDataJob_unit: TimeNanoseconds
+  GPUDrivenProcessor.CollectMaterialDataJob: 0
+  GPUDrivenProcessor.CollectMaterialDataJob_valid: true
+  GPUDrivenProcessor.CollectMaterialDataJob_unit: TimeNanoseconds
+  GPUDrivenProcessor.CollectMeshDataJob: 0
+  GPUDrivenProcessor.CollectMeshDataJob_valid: true
+  GPUDrivenProcessor.CollectMeshDataJob_unit: TimeNanoseconds
+  GPUDrivenProcessor.CollectRendererData: 0
+  GPUDrivenProcessor.CollectRendererData_valid: true
+  GPUDrivenProcessor.CollectRendererData_unit: TimeNanoseconds
+  GPUDrivenProcessor.CollectRendererDataJob: 0
+  GPUDrivenProcessor.CollectRendererDataJob_valid: true
+  GPUDrivenProcessor.CollectRendererDataJob_unit: TimeNanoseconds
+  GPUDrivenProcessor.CollectSpeedTreeWindData: 0
+  GPUDrivenProcessor.CollectSpeedTreeWindData_valid: true
+  GPUDrivenProcessor.CollectSpeedTreeWindData_unit: TimeNanoseconds
+  GPUDrivenProcessor.DispatchLODGroupData: 0
+  GPUDrivenProcessor.DispatchLODGroupData_valid: true
+  GPUDrivenProcessor.DispatchLODGroupData_unit: TimeNanoseconds
+  GPUDrivenProcessor.DispatchSpeedTreeWindData: 0
+  GPUDrivenProcessor.DispatchSpeedTreeWindData_valid: true
+  GPUDrivenProcessor.DispatchSpeedTreeWindData_unit: TimeNanoseconds
+  GPUDrivenProcessor.EnableGPUDrivenRenderingAndDispatchRendererData: 0
+  GPUDrivenProcessor.EnableGPUDrivenRenderingAndDispatchRendererData_valid: true
+  GPUDrivenProcessor.EnableGPUDrivenRenderingAndDispatchRendererData_unit: TimeNanoseconds
+  GPUDrivenProcessor.ExtractMaterialsAndMeshesData: 0
+  GPUDrivenProcessor.ExtractMaterialsAndMeshesData_valid: true
+  GPUDrivenProcessor.ExtractMaterialsAndMeshesData_unit: TimeNanoseconds
+  GPUDrivenProcessor.FilterOutInvalidLODGroups: 0
+  GPUDrivenProcessor.FilterOutInvalidLODGroups_valid: true
+  GPUDrivenProcessor.FilterOutInvalidLODGroups_unit: TimeNanoseconds
+  GPUDrivenProcessor.FilterRenderersAndCollectMaterials: 0
+  GPUDrivenProcessor.FilterRenderersAndCollectMaterials_valid: true
+  GPUDrivenProcessor.FilterRenderersAndCollectMaterials_unit: TimeNanoseconds
+  GPUDrivenProcessor.FilterRenderersByMaterial: 0
+  GPUDrivenProcessor.FilterRenderersByMaterial_valid: true
+  GPUDrivenProcessor.FilterRenderersByMaterial_unit: TimeNanoseconds
+  GPUDrivenProcessor.FilterValidMaterials: 0
+  GPUDrivenProcessor.FilterValidMaterials_valid: true
+  GPUDrivenProcessor.FilterValidMaterials_unit: TimeNanoseconds
+  GPUProfiler.BeginQueries: 0
+  GPUProfiler.BeginQueries_valid: true
+  GPUProfiler.BeginQueries_unit: TimeNanoseconds
+  GPUProfiler.EndQueries: 0
+  GPUProfiler.EndQueries_valid: true
+  GPUProfiler.EndQueries_unit: TimeNanoseconds
+  GpuRecorder.FrameTick: 1800
+  GpuRecorder.FrameTick_valid: true
+  GpuRecorder.FrameTick_unit: TimeNanoseconds
+  Graphics.Blit: 0
+  Graphics.Blit_valid: true
+  Graphics.Blit_unit: TimeNanoseconds
+  Graphics.DrawProcedural: 0
+  Graphics.DrawProcedural_valid: true
+  Graphics.DrawProcedural_unit: TimeNanoseconds
+  GraphicsCaps.InitD3D12: 0
+  GraphicsCaps.InitD3D12_valid: true
+  GraphicsCaps.InitD3D12_unit: TimeNanoseconds
+  GraphicsStateCollection.Warmup: 0
+  GraphicsStateCollection.Warmup_valid: true
+  GraphicsStateCollection.Warmup_unit: TimeNanoseconds
+  GUITexture.Draw: 0
+  GUITexture.Draw_valid: true
+  GUITexture.Draw_unit: TimeNanoseconds
+  Halo.GeometryJob: 0
+  Halo.GeometryJob_valid: true
+  Halo.GeometryJob_unit: TimeNanoseconds
+  Halo.Render: 0
+  Halo.Render_valid: true
+  Halo.Render_unit: TimeNanoseconds
+  HandleUtility.FindNearestVertex: 0
+  HandleUtility.FindNearestVertex_valid: true
+  HandleUtility.FindNearestVertex_unit: TimeNanoseconds
+  HandleUtility.FindNearestVertexJob: 0
+  HandleUtility.FindNearestVertexJob_valid: true
+  HandleUtility.FindNearestVertexJob_unit: TimeNanoseconds
+  HandleUtility.PickGameObject: 0
+  HandleUtility.PickGameObject_valid: true
+  HandleUtility.PickGameObject_unit: TimeNanoseconds
+  HandleUtility.PickRectObjects: 0
+  HandleUtility.PickRectObjects_valid: true
+  HandleUtility.PickRectObjects_unit: TimeNanoseconds
+  HDRDebugViewPass: 0
+  HDRDebugViewPass_valid: true
+  HDRDebugViewPass_unit: TimeNanoseconds
+  IDXGISwapChain::Present: 0
+  IDXGISwapChain::Present_valid: true
+  IDXGISwapChain::Present_unit: TimeNanoseconds
+  Index Buffer Upload In Frame Bytes: 0
+  Index Buffer Upload In Frame Bytes_valid: true
+  Index Buffer Upload In Frame Bytes_unit: Bytes
+  Index Buffer Upload In Frame Count: 0
+  Index Buffer Upload In Frame Count_valid: true
+  Index Buffer Upload In Frame Count_unit: Count
+  Initialize Frame: 0
+  Initialize Frame_valid: true
+  Initialize Frame_unit: TimeNanoseconds
+  Initialize Gfx Device: 0
+  Initialize Gfx Device_valid: true
+  Initialize Gfx Device_unit: TimeNanoseconds
+  Initialize Graphics: 0
+  Initialize Graphics_valid: true
+  Initialize Graphics_unit: TimeNanoseconds
+  Initialize Reference Volume: 0
+  Initialize Reference Volume_valid: true
+  Initialize Reference Volume_unit: TimeNanoseconds
+  InitializeD3D12: 0
+  InitializeD3D12_valid: true
+  InitializeD3D12_unit: TimeNanoseconds
+  InitializeD3D12.CreateCommandQueues: 0
+  InitializeD3D12.CreateCommandQueues_valid: true
+  InitializeD3D12.CreateCommandQueues_unit: TimeNanoseconds
+  InitializeD3D12.CreateD3D11On12Device: 0
+  InitializeD3D12.CreateD3D11On12Device_valid: true
+  InitializeD3D12.CreateD3D11On12Device_unit: TimeNanoseconds
+  InitializeD3D12.CreateDevice: 0
+  InitializeD3D12.CreateDevice_valid: true
+  InitializeD3D12.CreateDevice_unit: TimeNanoseconds
+  InitializeD3D12.D3D12_CreateCommandQueue: 0
+  InitializeD3D12.D3D12_CreateCommandQueue_valid: true
+  InitializeD3D12.D3D12_CreateCommandQueue_unit: TimeNanoseconds
+  InitializeD3D12.EnumAdapter: 0
+  InitializeD3D12.EnumAdapter_valid: true
+  InitializeD3D12.EnumAdapter_unit: TimeNanoseconds
+  InitializeD3D12.LoadD3D11: 0
+  InitializeD3D12.LoadD3D11_valid: true
+  InitializeD3D12.LoadD3D11_unit: TimeNanoseconds
+  InitializeD3D12.LoadD3D12: 0
+  InitializeD3D12.LoadD3D12_valid: true
+  InitializeD3D12.LoadD3D12_unit: TimeNanoseconds
+  InitializeD3D12.LoadDxgi: 0
+  InitializeD3D12.LoadDxgi_valid: true
+  InitializeD3D12.LoadDxgi_unit: TimeNanoseconds
+  InitializeD3D12DebugLayer: 0
+  InitializeD3D12DebugLayer_valid: true
+  InitializeD3D12DebugLayer_unit: TimeNanoseconds
+  InitializeEngineGraphics: 0
+  InitializeEngineGraphics_valid: true
+  InitializeEngineGraphics_unit: TimeNanoseconds
+  Inl_AdditionalLightsShadow: 0
+  Inl_AdditionalLightsShadow_valid: true
+  Inl_AdditionalLightsShadow_unit: TimeNanoseconds
+  Inl_AdditionalLightsShadowCasterPass: 0
+  Inl_AdditionalLightsShadowCasterPass_valid: true
+  Inl_AdditionalLightsShadowCasterPass_unit: TimeNanoseconds
+  Inl_APVCellStreamingUpdate: 0
+  Inl_APVCellStreamingUpdate_valid: true
+  Inl_APVCellStreamingUpdate_unit: TimeNanoseconds
+  Inl_APVDiskStreamingUpdate: 0
+  Inl_APVDiskStreamingUpdate_valid: true
+  Inl_APVDiskStreamingUpdate_unit: TimeNanoseconds
+  Inl_APVDiskStreamingUpdatePool: 0
+  Inl_APVDiskStreamingUpdatePool_valid: true
+  Inl_APVDiskStreamingUpdatePool_unit: TimeNanoseconds
+  Inl_APVIndexDefragUpdate: 0
+  Inl_APVIndexDefragUpdate_valid: true
+  Inl_APVIndexDefragUpdate_unit: TimeNanoseconds
+  Inl_APVScenarioBlendingUpdate: 0
+  Inl_APVScenarioBlendingUpdate_valid: true
+  Inl_APVScenarioBlendingUpdate_unit: TimeNanoseconds
+  Inl_Begin XR Rendering: 0
+  Inl_Begin XR Rendering_valid: true
+  Inl_Begin XR Rendering_unit: TimeNanoseconds
+  Inl_Blit Bloom Mipmaps (Dual): 0
+  Inl_Blit Bloom Mipmaps (Dual)_valid: true
+  Inl_Blit Bloom Mipmaps (Dual)_unit: TimeNanoseconds
+  Inl_Blit Bloom Mipmaps (Kawase): 0
+  Inl_Blit Bloom Mipmaps (Kawase)_valid: true
+  Inl_Blit Bloom Mipmaps (Kawase)_unit: TimeNanoseconds
+  Inl_Blit Color LUT: 0
+  Inl_Blit Color LUT_valid: true
+  Inl_Blit Color LUT_unit: TimeNanoseconds
+  Inl_Blit Final Post Processing: 0
+  Inl_Blit Final Post Processing_valid: true
+  Inl_Blit Final Post Processing_unit: TimeNanoseconds
+  Inl_Blit FSR Upscaling: 0
+  Inl_Blit FSR Upscaling_valid: true
+  Inl_Blit FSR Upscaling_unit: TimeNanoseconds
+  Inl_Blit HDR Debug Data: 0
+  Inl_Blit HDR Debug Data_valid: true
+  Inl_Blit HDR Debug Data_unit: TimeNanoseconds
+  Inl_BlitFinalToBackBuffer: 0
+  Inl_BlitFinalToBackBuffer_valid: true
+  Inl_BlitFinalToBackBuffer_unit: TimeNanoseconds
+  Inl_BlitTextureInPotAtlas: 0
+  Inl_BlitTextureInPotAtlas_valid: true
+  Inl_BlitTextureInPotAtlas_unit: TimeNanoseconds
+  Inl_Bloom: 0
+  Inl_Bloom_valid: true
+  Inl_Bloom_unit: TimeNanoseconds
+  Inl_BloomDownsample: 0
+  Inl_BloomDownsample_valid: true
+  Inl_BloomDownsample_unit: TimeNanoseconds
+  Inl_BloomPostProcessPass: 0
+  Inl_BloomPostProcessPass_valid: true
+  Inl_BloomPostProcessPass_unit: TimeNanoseconds
+  Inl_BloomPrefilter: 0
+  Inl_BloomPrefilter_valid: true
+  Inl_BloomPrefilter_unit: TimeNanoseconds
+  Inl_BloomSetup: 0
+  Inl_BloomSetup_valid: true
+  Inl_BloomSetup_unit: TimeNanoseconds
+  Inl_BloomUpsample: 0
+  Inl_BloomUpsample_valid: true
+  Inl_BloomUpsample_unit: TimeNanoseconds
+  Inl_BokehDepthOfField: 0
+  Inl_BokehDepthOfField_valid: true
+  Inl_BokehDepthOfField_unit: TimeNanoseconds
+  Inl_Capture Camera output: 0
+  Inl_Capture Camera output_valid: true
+  Inl_Capture Camera output_unit: TimeNanoseconds
+  Inl_CapturePass: 0
+  Inl_CapturePass_valid: true
+  Inl_CapturePass_unit: TimeNanoseconds
+  Inl_ColorGradingLUT: 0
+  Inl_ColorGradingLUT_valid: true
+  Inl_ColorGradingLUT_unit: TimeNanoseconds
+  Inl_ColorGradingLutPass: 0
+  Inl_ColorGradingLutPass_valid: true
+  Inl_ColorGradingLutPass_unit: TimeNanoseconds
+  Inl_CompileRenderGraph: 0
+  Inl_CompileRenderGraph_valid: true
+  Inl_CompileRenderGraph_unit: TimeNanoseconds
+  Inl_ComputeHashRenderGraph: 0
+  Inl_ComputeHashRenderGraph_valid: true
+  Inl_ComputeHashRenderGraph_unit: TimeNanoseconds
+  Inl_Copy Color History Before Transparents: 0
+  Inl_Copy Color History Before Transparents_valid: true
+  Inl_Copy Color History Before Transparents_unit: TimeNanoseconds
+  Inl_Copy Color Raw History: 0
+  Inl_Copy Color Raw History_valid: true
+  Inl_Copy Color Raw History_unit: TimeNanoseconds
+  Inl_Copy Depth Raw History: 0
+  Inl_Copy Depth Raw History_valid: true
+  Inl_Copy Depth Raw History_unit: TimeNanoseconds
+  Inl_Copy Final Depth: 0
+  Inl_Copy Final Depth_valid: true
+  Inl_Copy Final Depth_unit: TimeNanoseconds
+  Inl_CopyColor: 0
+  Inl_CopyColor_valid: true
+  Inl_CopyColor_unit: TimeNanoseconds
+  Inl_CopyColorPass: 0
+  Inl_CopyColorPass_valid: true
+  Inl_CopyColorPass_unit: TimeNanoseconds
+  Inl_CopyDepth: 0
+  Inl_CopyDepth_valid: true
+  Inl_CopyDepth_unit: TimeNanoseconds
+  Inl_CopyDepthPass: 0
+  Inl_CopyDepthPass_valid: true
+  Inl_CopyDepthPass_unit: TimeNanoseconds
+  Inl_Deferred Pass: 0
+  Inl_Deferred Pass_valid: true
+  Inl_Deferred Pass_unit: TimeNanoseconds
+  Inl_DepthNormalOnlyPass: 0
+  Inl_DepthNormalOnlyPass_valid: true
+  Inl_DepthNormalOnlyPass_unit: TimeNanoseconds
+  Inl_DepthOfFieldBokehPostProcessPass: 0
+  Inl_DepthOfFieldBokehPostProcessPass_valid: true
+  Inl_DepthOfFieldBokehPostProcessPass_unit: TimeNanoseconds
+  Inl_DepthOfFieldGaussianPostProcessPass: 0
+  Inl_DepthOfFieldGaussianPostProcessPass_valid: true
+  Inl_DepthOfFieldGaussianPostProcessPass_unit: TimeNanoseconds
+  Inl_DepthOnlyPass: 0
+  Inl_DepthOnlyPass_valid: true
+  Inl_DepthOnlyPass_unit: TimeNanoseconds
+  Inl_DepthPrepass: 0
+  Inl_DepthPrepass_valid: true
+  Inl_DepthPrepass_unit: TimeNanoseconds
+  Inl_Dispatch APV Debug: 0
+  Inl_Dispatch APV Debug_valid: true
+  Inl_Dispatch APV Debug_unit: TimeNanoseconds
+  Inl_DOFBlurBokeh: 0
+  Inl_DOFBlurBokeh_valid: true
+  Inl_DOFBlurBokeh_unit: TimeNanoseconds
+  Inl_DOFBlurH: 0
+  Inl_DOFBlurH_valid: true
+  Inl_DOFBlurH_unit: TimeNanoseconds
+  Inl_DOFBlurV: 0
+  Inl_DOFBlurV_valid: true
+  Inl_DOFBlurV_unit: TimeNanoseconds
+  Inl_DOFComposite: 0
+  Inl_DOFComposite_valid: true
+  Inl_DOFComposite_unit: TimeNanoseconds
+  Inl_DOFComputeCOC: 0
+  Inl_DOFComputeCOC_valid: true
+  Inl_DOFComputeCOC_unit: TimeNanoseconds
+  Inl_DOFDownscalePrefilter: 0
+  Inl_DOFDownscalePrefilter_valid: true
+  Inl_DOFDownscalePrefilter_unit: TimeNanoseconds
+  Inl_DOFPostFilter: 0
+  Inl_DOFPostFilter_valid: true
+  Inl_DOFPostFilter_unit: TimeNanoseconds
+  Inl_Draw Additional Lights Shadowmap: 0
+  Inl_Draw Additional Lights Shadowmap_valid: true
+  Inl_Draw Additional Lights Shadowmap_unit: TimeNanoseconds
+  Inl_Draw Depth Only: 0
+  Inl_Draw Depth Only_valid: true
+  Inl_Draw Depth Only_unit: TimeNanoseconds
+  Inl_Draw Main Light Shadowmap: 0
+  Inl_Draw Main Light Shadowmap_valid: true
+  Inl_Draw Main Light Shadowmap_unit: TimeNanoseconds
+  Inl_Draw XR Occlusion Mesh: 0
+  Inl_Draw XR Occlusion Mesh_valid: true
+  Inl_Draw XR Occlusion Mesh_unit: TimeNanoseconds
+  Inl_DrawDepthNormalPrepass: 0
+  Inl_DrawDepthNormalPrepass_valid: true
+  Inl_DrawDepthNormalPrepass_unit: TimeNanoseconds
+  Inl_DrawGizmos: 0
+  Inl_DrawGizmos_valid: true
+  Inl_DrawGizmos_unit: TimeNanoseconds
+  Inl_DrawMotionVectors: 0
+  Inl_DrawMotionVectors_valid: true
+  Inl_DrawMotionVectors_unit: TimeNanoseconds
+  Inl_DrawObjectsPass: 0
+  Inl_DrawObjectsPass_valid: true
+  Inl_DrawObjectsPass_unit: TimeNanoseconds
+  Inl_DrawObjectsWithRenderingLayersPass: 0
+  Inl_DrawObjectsWithRenderingLayersPass_valid: true
+  Inl_DrawObjectsWithRenderingLayersPass_unit: TimeNanoseconds
+  Inl_DrawOpaqueObjects: 0
+  Inl_DrawOpaqueObjects_valid: true
+  Inl_DrawOpaqueObjects_unit: TimeNanoseconds
+  Inl_DrawScreenSpaceUI: 0
+  Inl_DrawScreenSpaceUI_valid: true
+  Inl_DrawScreenSpaceUI_unit: TimeNanoseconds
+  Inl_DrawScreenSpaceUIPass: 0
+  Inl_DrawScreenSpaceUIPass_valid: true
+  Inl_DrawScreenSpaceUIPass_unit: TimeNanoseconds
+  Inl_DrawSkybox: 0
+  Inl_DrawSkybox_valid: true
+  Inl_DrawSkybox_unit: TimeNanoseconds
+  Inl_DrawSkyboxPass: 0
+  Inl_DrawSkyboxPass_valid: true
+  Inl_DrawSkyboxPass_unit: TimeNanoseconds
+  Inl_DrawTransparentObjects: 0
+  Inl_DrawTransparentObjects_valid: true
+  Inl_DrawTransparentObjects_unit: TimeNanoseconds
+  Inl_DrawWireOverlay: 0
+  Inl_DrawWireOverlay_valid: true
+  Inl_DrawWireOverlay_unit: TimeNanoseconds
+  Inl_End XR Rendering: 0
+  Inl_End XR Rendering_valid: true
+  Inl_End XR Rendering_unit: TimeNanoseconds
+  Inl_ExecuteRenderGraph: 0
+  Inl_ExecuteRenderGraph_valid: true
+  Inl_ExecuteRenderGraph_unit: TimeNanoseconds
+  Inl_FinalBlitPass: 0
+  Inl_FinalBlitPass_valid: true
+  Inl_FinalBlitPass_unit: TimeNanoseconds
+  Inl_FinalPostProcessPass: 0
+  Inl_FinalPostProcessPass_valid: true
+  Inl_FinalPostProcessPass_unit: TimeNanoseconds
+  Inl_Forward+ Complete: 0
+  Inl_Forward+ Complete_valid: true
+  Inl_Forward+ Complete_unit: TimeNanoseconds
+  Inl_Forward+ Setup: 0
+  Inl_Forward+ Setup_valid: true
+  Inl_Forward+ Setup_unit: TimeNanoseconds
+  Inl_Forward+ Upload: 0
+  Inl_Forward+ Upload_valid: true
+  Inl_Forward+ Upload_unit: TimeNanoseconds
+  Inl_Fsr1UpscalePostProcessPass: 0
+  Inl_Fsr1UpscalePostProcessPass_valid: true
+  Inl_Fsr1UpscalePostProcessPass_unit: TimeNanoseconds
+  Inl_GaussianDepthOfField: 0
+  Inl_GaussianDepthOfField_valid: true
+  Inl_GaussianDepthOfField_unit: TimeNanoseconds
+  Inl_HDRDebugViewPass: 0
+  Inl_HDRDebugViewPass_valid: true
+  Inl_HDRDebugViewPass_unit: TimeNanoseconds
+  Inl_Initialize Frame: 0
+  Inl_Initialize Frame_valid: true
+  Inl_Initialize Frame_unit: TimeNanoseconds
+  Inl_Invoke OnRenderObject Callback: 0
+  Inl_Invoke OnRenderObject Callback_valid: true
+  Inl_Invoke OnRenderObject Callback_unit: TimeNanoseconds
+  Inl_InvokeOnRenderObjectCallbackPass: 0
+  Inl_InvokeOnRenderObjectCallbackPass_valid: true
+  Inl_InvokeOnRenderObjectCallbackPass_unit: TimeNanoseconds
+  Inl_LensFlareDataDriven: 0
+  Inl_LensFlareDataDriven_valid: true
+  Inl_LensFlareDataDriven_unit: TimeNanoseconds
+  Inl_LensFlareDataDrivenComputeOcclusion: 0
+  Inl_LensFlareDataDrivenComputeOcclusion_valid: true
+  Inl_LensFlareDataDrivenComputeOcclusion_unit: TimeNanoseconds
+  Inl_LensFlareDataDrivenPostProcessPass: 0
+  Inl_LensFlareDataDrivenPostProcessPass_valid: true
+  Inl_LensFlareDataDrivenPostProcessPass_unit: TimeNanoseconds
+  Inl_LensFlareScreenSpace: 0
+  Inl_LensFlareScreenSpace_valid: true
+  Inl_LensFlareScreenSpace_unit: TimeNanoseconds
+  Inl_LensFlareScreenSpacePostProcessPass: 0
+  Inl_LensFlareScreenSpacePostProcessPass_valid: true
+  Inl_LensFlareScreenSpacePostProcessPass_unit: TimeNanoseconds
+  Inl_LightCookies: 0
+  Inl_LightCookies_valid: true
+  Inl_LightCookies_unit: TimeNanoseconds
+  Inl_MainLightShadow: 0
+  Inl_MainLightShadow_valid: true
+  Inl_MainLightShadow_unit: TimeNanoseconds
+  Inl_MainLightShadowCasterPass: 0
+  Inl_MainLightShadowCasterPass_valid: true
+  Inl_MainLightShadowCasterPass_unit: TimeNanoseconds
+  Inl_MotionBlur: 0
+  Inl_MotionBlur_valid: true
+  Inl_MotionBlur_unit: TimeNanoseconds
+  Inl_MotionBlurPostProcessPass: 0
+  Inl_MotionBlurPostProcessPass_valid: true
+  Inl_MotionBlurPostProcessPass_unit: TimeNanoseconds
+  Inl_MotionVectorRenderPass: 0
+  Inl_MotionVectorRenderPass_valid: true
+  Inl_MotionVectorRenderPass_unit: TimeNanoseconds
+  Inl_NRPRGComp_BuildGraph: 0
+  Inl_NRPRGComp_BuildGraph_valid: true
+  Inl_NRPRGComp_BuildGraph_unit: TimeNanoseconds
+  Inl_NRPRGComp_CullNodes: 0
+  Inl_NRPRGComp_CullNodes_valid: true
+  Inl_NRPRGComp_CullNodes_unit: TimeNanoseconds
+  Inl_NRPRGComp_DetectMemorylessResources: 0
+  Inl_NRPRGComp_DetectMemorylessResources_valid: true
+  Inl_NRPRGComp_DetectMemorylessResources_unit: TimeNanoseconds
+  Inl_NRPRGComp_ExecuteBeginRenderpassCommand: 0
+  Inl_NRPRGComp_ExecuteBeginRenderpassCommand_valid: true
+  Inl_NRPRGComp_ExecuteBeginRenderpassCommand_unit: TimeNanoseconds
+  Inl_NRPRGComp_ExecuteDestroyResources: 0
+  Inl_NRPRGComp_ExecuteDestroyResources_valid: true
+  Inl_NRPRGComp_ExecuteDestroyResources_unit: TimeNanoseconds
+  Inl_NRPRGComp_ExecuteInitializeResources: 0
+  Inl_NRPRGComp_ExecuteInitializeResources_valid: true
+  Inl_NRPRGComp_ExecuteInitializeResources_unit: TimeNanoseconds
+  Inl_NRPRGComp_FindResourceUsageRanges: 0
+  Inl_NRPRGComp_FindResourceUsageRanges_valid: true
+  Inl_NRPRGComp_FindResourceUsageRanges_unit: TimeNanoseconds
+  Inl_NRPRGComp_PrepareNativePass: 0
+  Inl_NRPRGComp_PrepareNativePass_valid: true
+  Inl_NRPRGComp_PrepareNativePass_unit: TimeNanoseconds
+  Inl_NRPRGComp_PropagateTextureUVOrigin: 0
+  Inl_NRPRGComp_PropagateTextureUVOrigin_valid: true
+  Inl_NRPRGComp_PropagateTextureUVOrigin_unit: TimeNanoseconds
+  Inl_NRPRGComp_SetupContextData: 0
+  Inl_NRPRGComp_SetupContextData_valid: true
+  Inl_NRPRGComp_SetupContextData_unit: TimeNanoseconds
+  Inl_NRPRGComp_TryMergeNativePasses: 0
+  Inl_NRPRGComp_TryMergeNativePasses_valid: true
+  Inl_NRPRGComp_TryMergeNativePasses_unit: TimeNanoseconds
+  Inl_On Record Render Graph: 0
+  Inl_On Record Render Graph_valid: true
+  Inl_On Record Render Graph_unit: TimeNanoseconds
+  Inl_PaniniProjection: 0
+  Inl_PaniniProjection_valid: true
+  Inl_PaniniProjection_unit: TimeNanoseconds
+  Inl_PaniniProjectionPostProcessPass: 0
+  Inl_PaniniProjectionPostProcessPass_valid: true
+  Inl_PaniniProjectionPostProcessPass_unit: TimeNanoseconds
+  Inl_ProbeVolumeDebugPass: 0
+  Inl_ProbeVolumeDebugPass_valid: true
+  Inl_ProbeVolumeDebugPass_unit: TimeNanoseconds
+  Inl_RecordRenderGraph: 0
+  Inl_RecordRenderGraph_valid: true
+  Inl_RecordRenderGraph_unit: TimeNanoseconds
+  Inl_RenderCameraStack: 0
+  Inl_RenderCameraStack_valid: true
+  Inl_RenderCameraStack_unit: TimeNanoseconds
+  Inl_RenderPipeline.BeginCameraRendering: 0
+  Inl_RenderPipeline.BeginCameraRendering_valid: true
+  Inl_RenderPipeline.BeginCameraRendering_unit: TimeNanoseconds
+  Inl_RenderPipeline.BeginContextRendering: 0
+  Inl_RenderPipeline.BeginContextRendering_valid: true
+  Inl_RenderPipeline.BeginContextRendering_unit: TimeNanoseconds
+  Inl_RenderPipeline.EndCameraRendering: 0
+  Inl_RenderPipeline.EndCameraRendering_valid: true
+  Inl_RenderPipeline.EndCameraRendering_unit: TimeNanoseconds
+  Inl_RenderPipeline.EndContextRendering: 0
+  Inl_RenderPipeline.EndContextRendering_valid: true
+  Inl_RenderPipeline.EndContextRendering_unit: TimeNanoseconds
+  Inl_ScalingSetupPostProcessPass: 0
+  Inl_ScalingSetupPostProcessPass_valid: true
+  Inl_ScalingSetupPostProcessPass_unit: TimeNanoseconds
+  Inl_ScriptableRenderContext.Submit: 0
+  Inl_ScriptableRenderContext.Submit_valid: true
+  Inl_ScriptableRenderContext.Submit_unit: TimeNanoseconds
+  Inl_ScriptableRenderer.AddRenderPasses: 0
+  Inl_ScriptableRenderer.AddRenderPasses_valid: true
+  Inl_ScriptableRenderer.AddRenderPasses_unit: TimeNanoseconds
+  Inl_ScriptableRenderer.ClearRenderingState: 0
+  Inl_ScriptableRenderer.ClearRenderingState_valid: true
+  Inl_ScriptableRenderer.ClearRenderingState_unit: TimeNanoseconds
+  Inl_ScriptableRenderer.InternalFinishRenderingCommon: 0
+  Inl_ScriptableRenderer.InternalFinishRenderingCommon_valid: true
+  Inl_ScriptableRenderer.InternalFinishRenderingCommon_unit: TimeNanoseconds
+  Inl_ScriptableRenderer.SetPerCameraShaderVariables: 0
+  Inl_ScriptableRenderer.SetPerCameraShaderVariables_valid: true
+  Inl_ScriptableRenderer.SetPerCameraShaderVariables_unit: TimeNanoseconds
+  Inl_ScriptableRenderer.SetupCullingParameters: 0
+  Inl_ScriptableRenderer.SetupCullingParameters_valid: true
+  Inl_ScriptableRenderer.SetupCullingParameters_unit: TimeNanoseconds
+  Inl_Set Editor Target: 0
+  Inl_Set Editor Target_valid: true
+  Inl_Set Editor Target_unit: TimeNanoseconds
+  Inl_Set Global Texture: 0
+  Inl_Set Global Texture_valid: true
+  Inl_Set Global Texture_unit: TimeNanoseconds
+  Inl_Set Motion Vector Global Matrices: 0
+  Inl_Set Motion Vector Global Matrices_valid: true
+  Inl_Set Motion Vector Global Matrices_unit: TimeNanoseconds
+  Inl_Set Transparent Parameters: 0
+  Inl_Set Transparent Parameters_valid: true
+  Inl_Set Transparent Parameters_unit: TimeNanoseconds
+  Inl_Setup Additional Shadows: 0
+  Inl_Setup Additional Shadows_valid: true
+  Inl_Setup Additional Shadows_unit: TimeNanoseconds
+  Inl_Setup Camera Properties: 0
+  Inl_Setup Camera Properties_valid: true
+  Inl_Setup Camera Properties_unit: TimeNanoseconds
+  Inl_Setup Debug Properties: 0
+  Inl_Setup Debug Properties_valid: true
+  Inl_Setup Debug Properties_unit: TimeNanoseconds
+  Inl_Setup Deferred lights: 0
+  Inl_Setup Deferred lights_valid: true
+  Inl_Setup Deferred lights_unit: TimeNanoseconds
+  Inl_Setup Final Post Processing: 0
+  Inl_Setup Final Post Processing_valid: true
+  Inl_Setup Final Post Processing_unit: TimeNanoseconds
+  Inl_Setup Forward Lights: 0
+  Inl_Setup Forward Lights_valid: true
+  Inl_Setup Forward Lights_unit: TimeNanoseconds
+  Inl_Setup Light Constants: 0
+  Inl_Setup Light Constants_valid: true
+  Inl_Setup Light Constants_unit: TimeNanoseconds
+  Inl_Setup Main Shadowmap: 0
+  Inl_Setup Main Shadowmap_valid: true
+  Inl_Setup Main Shadowmap_unit: TimeNanoseconds
+  Inl_SetupDoF: 0
+  Inl_SetupDoF_valid: true
+  Inl_SetupDoF_unit: TimeNanoseconds
+  Inl_SetupLights: 0
+  Inl_SetupLights_valid: true
+  Inl_SetupLights_unit: TimeNanoseconds
+  Inl_SMAABlendWeight: 0
+  Inl_SMAABlendWeight_valid: true
+  Inl_SMAABlendWeight_unit: TimeNanoseconds
+  Inl_SMAAEdgeDetection: 0
+  Inl_SMAAEdgeDetection_valid: true
+  Inl_SMAAEdgeDetection_unit: TimeNanoseconds
+  Inl_SMAAMaterialSetup: 0
+  Inl_SMAAMaterialSetup_valid: true
+  Inl_SMAAMaterialSetup_unit: TimeNanoseconds
+  Inl_SMAANeighborhoodBlend: 0
+  Inl_SMAANeighborhoodBlend_valid: true
+  Inl_SMAANeighborhoodBlend_unit: TimeNanoseconds
+  Inl_SmaaPostProcessPass: 0
+  Inl_SmaaPostProcessPass_valid: true
+  Inl_SmaaPostProcessPass_unit: TimeNanoseconds
+  Inl_Sort Render Passes: 0
+  Inl_Sort Render Passes_valid: true
+  Inl_Sort Render Passes_unit: TimeNanoseconds
+  Inl_SSAO: 0
+  Inl_SSAO_valid: true
+  Inl_SSAO_unit: TimeNanoseconds
+  Inl_SSR: 0
+  Inl_SSR_valid: true
+  Inl_SSR_unit: TimeNanoseconds
+  Inl_StencilDitherMaskSeed: 0
+  Inl_StencilDitherMaskSeed_valid: true
+  Inl_StencilDitherMaskSeed_unit: TimeNanoseconds
+  Inl_StopNanPostProcessPass: 0
+  Inl_StopNanPostProcessPass_valid: true
+  Inl_StopNanPostProcessPass_unit: TimeNanoseconds
+  Inl_StopNaNs: 0
+  Inl_StopNaNs_valid: true
+  Inl_StopNaNs_unit: TimeNanoseconds
+  Inl_StpPostProcessPass: 0
+  Inl_StpPostProcessPass_valid: true
+  Inl_StpPostProcessPass_unit: TimeNanoseconds
+  Inl_TAA: 0
+  Inl_TAA_valid: true
+  Inl_TAA_unit: TimeNanoseconds
+  Inl_TAACopyHistory: 0
+  Inl_TAACopyHistory_valid: true
+  Inl_TAACopyHistory_unit: TimeNanoseconds
+  Inl_TemporalAntiAliasingPostProcessPass: 0
+  Inl_TemporalAntiAliasingPostProcessPass_valid: true
+  Inl_TemporalAntiAliasingPostProcessPass_unit: TimeNanoseconds
+  Inl_TransparentSettingsPass: 0
+  Inl_TransparentSettingsPass_valid: true
+  Inl_TransparentSettingsPass_unit: TimeNanoseconds
+  Inl_UberPostProcess: 0
+  Inl_UberPostProcess_valid: true
+  Inl_UberPostProcess_unit: TimeNanoseconds
+  Inl_UberPostProcessPass: 0
+  Inl_UberPostProcessPass_valid: true
+  Inl_UberPostProcessPass_unit: TimeNanoseconds
+  Inl_UberPostSetupBloomPass: 0
+  Inl_UberPostSetupBloomPass_valid: true
+  Inl_UberPostSetupBloomPass_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.BuildAdditionalLightsShadowAtlasLayout: 0
+  Inl_UniversalRenderPipeline.BuildAdditionalLightsShadowAtlasLayout_valid: true
+  Inl_UniversalRenderPipeline.BuildAdditionalLightsShadowAtlasLayout_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.ComputeShadowCasterCullingInfos: 0
+  Inl_UniversalRenderPipeline.ComputeShadowCasterCullingInfos_valid: true
+  Inl_UniversalRenderPipeline.ComputeShadowCasterCullingInfos_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.CreateCameraData: 0
+  Inl_UniversalRenderPipeline.CreateCameraData_valid: true
+  Inl_UniversalRenderPipeline.CreateCameraData_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.CreateLightData: 0
+  Inl_UniversalRenderPipeline.CreateLightData_valid: true
+  Inl_UniversalRenderPipeline.CreateLightData_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.CreateRenderingData: 0
+  Inl_UniversalRenderPipeline.CreateRenderingData_valid: true
+  Inl_UniversalRenderPipeline.CreateRenderingData_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.CreateShadowData: 0
+  Inl_UniversalRenderPipeline.CreateShadowData_valid: true
+  Inl_UniversalRenderPipeline.CreateShadowData_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.GetMainLightIndex: 0
+  Inl_UniversalRenderPipeline.GetMainLightIndex_valid: true
+  Inl_UniversalRenderPipeline.GetMainLightIndex_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.GetPerObjectLightFlags: 0
+  Inl_UniversalRenderPipeline.GetPerObjectLightFlags_valid: true
+  Inl_UniversalRenderPipeline.GetPerObjectLightFlags_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.InitializeAdditionalCameraData: 0
+  Inl_UniversalRenderPipeline.InitializeAdditionalCameraData_valid: true
+  Inl_UniversalRenderPipeline.InitializeAdditionalCameraData_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.InitializeStackedCameraData: 0
+  Inl_UniversalRenderPipeline.InitializeStackedCameraData_valid: true
+  Inl_UniversalRenderPipeline.InitializeStackedCameraData_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera: 0
+  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_valid: true
+  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: SceneCamera: 0
+  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: SceneCamera_valid: true
+  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: SceneCamera_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.SetupPerCameraShaderConstants: 0
+  Inl_UniversalRenderPipeline.SetupPerCameraShaderConstants_valid: true
+  Inl_UniversalRenderPipeline.SetupPerCameraShaderConstants_unit: TimeNanoseconds
+  Inl_UniversalRenderPipeline.SetupPerFrameShaderConstants: 0
+  Inl_UniversalRenderPipeline.SetupPerFrameShaderConstants_valid: true
+  Inl_UniversalRenderPipeline.SetupPerFrameShaderConstants_unit: TimeNanoseconds
+  Inl_UniversalRenderTotal: 0
+  Inl_UniversalRenderTotal_valid: true
+  Inl_UniversalRenderTotal_unit: TimeNanoseconds
+  Inl_UpdateReflectionProbeAtlas: 0
+  Inl_UpdateReflectionProbeAtlas_valid: true
+  Inl_UpdateReflectionProbeAtlas_unit: TimeNanoseconds
+  Inl_UpdateShaderGlobalPropertiesForFinalValidationPass: 0
+  Inl_UpdateShaderGlobalPropertiesForFinalValidationPass_valid: true
+  Inl_UpdateShaderGlobalPropertiesForFinalValidationPass_unit: TimeNanoseconds
+  Inl_UpdateVolumeFramework: 0
+  Inl_UpdateVolumeFramework_valid: true
+  Inl_UpdateVolumeFramework_unit: TimeNanoseconds
+  Inl_UpscalerPostProcessPass: 0
+  Inl_UpscalerPostProcessPass_valid: true
+  Inl_UpscalerPostProcessPass_unit: TimeNanoseconds
+  Inl_VFX Process Camera: 0
+  Inl_VFX Process Camera_valid: true
+  Inl_VFX Process Camera_unit: TimeNanoseconds
+  Inl_VrsConversion: 0
+  Inl_VrsConversion_valid: true
+  Inl_VrsConversion_unit: TimeNanoseconds
+  Inl_VrsVisualization: 0
+  Inl_VrsVisualization_valid: true
+  Inl_VrsVisualization_unit: TimeNanoseconds
+  Inl_XR Occlusion Mesh: 0
+  Inl_XR Occlusion Mesh_valid: true
+  Inl_XR Occlusion Mesh_unit: TimeNanoseconds
+  Inl_XR Visible Mesh: 0
+  Inl_XR Visible Mesh_valid: true
+  Inl_XR Visible Mesh_unit: TimeNanoseconds
+  Inl_XRDepthMotionPass: 0
+  Inl_XRDepthMotionPass_valid: true
+  Inl_XRDepthMotionPass_unit: TimeNanoseconds
+  Inl_XROcclusionMeshPass: 0
+  Inl_XROcclusionMeshPass_valid: true
+  Inl_XROcclusionMeshPass_unit: TimeNanoseconds
+  Instanced Batched Draw Calls Count: 0
+  Instanced Batched Draw Calls Count_valid: true
+  Instanced Batched Draw Calls Count_unit: Count
+  Instanced Batched Triangles Count: 0
+  Instanced Batched Triangles Count_valid: true
+  Instanced Batched Triangles Count_unit: Count
+  Instanced Batched Vertices Count: 0
+  Instanced Batched Vertices Count_valid: true
+  Instanced Batched Vertices Count_unit: Count
+  Instanced Batches Count: 0
+  Instanced Batches Count_valid: true
+  Instanced Batches Count_unit: Count
+  Invoke OnRenderObject Callback: 0
+  Invoke OnRenderObject Callback_valid: true
+  Invoke OnRenderObject Callback_unit: TimeNanoseconds
+  InvokeOnRenderObjectCallbackPass: 0
+  InvokeOnRenderObjectCallbackPass_valid: true
+  InvokeOnRenderObjectCallbackPass_unit: TimeNanoseconds
+  JobConsumer: 0
+  JobConsumer_valid: true
+  JobConsumer_unit: TimeNanoseconds
+  LensFlareDataDriven: 0
+  LensFlareDataDriven_valid: true
+  LensFlareDataDriven_unit: TimeNanoseconds
+  LensFlareDataDrivenComputeOcclusion: 0
+  LensFlareDataDrivenComputeOcclusion_valid: true
+  LensFlareDataDrivenComputeOcclusion_unit: TimeNanoseconds
+  LensFlareDataDrivenPostProcessPass: 0
+  LensFlareDataDrivenPostProcessPass_valid: true
+  LensFlareDataDrivenPostProcessPass_unit: TimeNanoseconds
+  LensFlareScreenSpace: 0
+  LensFlareScreenSpace_valid: true
+  LensFlareScreenSpace_unit: TimeNanoseconds
+  LensFlareScreenSpacePostProcessPass: 0
+  LensFlareScreenSpacePostProcessPass_valid: true
+  LensFlareScreenSpacePostProcessPass_unit: TimeNanoseconds
+  LightCookies: 0
+  LightCookies_valid: true
+  LightCookies_unit: TimeNanoseconds
+  LightProbeProxyVolumeManager.Update: 0
+  LightProbeProxyVolumeManager.Update_valid: true
+  LightProbeProxyVolumeManager.Update_unit: TimeNanoseconds
+  LineRenderer.Render: 0
+  LineRenderer.Render_valid: true
+  LineRenderer.Render_unit: TimeNanoseconds
+  LineRenderer.RenderGeometryJob: 0
+  LineRenderer.RenderGeometryJob_valid: true
+  LineRenderer.RenderGeometryJob_unit: TimeNanoseconds
+  LineRenderer.ScheduleGeometryJobs: 0
+  LineRenderer.ScheduleGeometryJobs_valid: true
+  LineRenderer.ScheduleGeometryJobs_unit: TimeNanoseconds
+  LOD.ComputeLOD: 0
+  LOD.ComputeLOD_valid: true
+  LOD.ComputeLOD_unit: TimeNanoseconds
+  LODTreeInstanceRenderer.UpdateWind: 0
+  LODTreeInstanceRenderer.UpdateWind_valid: true
+  LODTreeInstanceRenderer.UpdateWind_unit: TimeNanoseconds
+  MainLightShadow: 0
+  MainLightShadow_valid: true
+  MainLightShadow_unit: TimeNanoseconds
+  MainLightShadowCasterPass: 0
+  MainLightShadowCasterPass_valid: true
+  MainLightShadowCasterPass_unit: TimeNanoseconds
+  Material.ResetAllCachedMaterialData: 0
+  Material.ResetAllCachedMaterialData_valid: true
+  Material.ResetAllCachedMaterialData_unit: TimeNanoseconds
+  Material.SetPassFast: 0
+  Material.SetPassFast_valid: true
+  Material.SetPassFast_unit: TimeNanoseconds
+  Mesh.CalcBoneBounds: 0
+  Mesh.CalcBoneBounds_valid: true
+  Mesh.CalcBoneBounds_unit: TimeNanoseconds
+  Mesh.CreateMesh: 0
+  Mesh.CreateMesh_valid: true
+  Mesh.CreateMesh_unit: TimeNanoseconds
+  Mesh.DrawVBO: 0
+  Mesh.DrawVBO_valid: true
+  Mesh.DrawVBO_unit: TimeNanoseconds
+  Mesh.SubmitVBO: 0
+  Mesh.SubmitVBO_valid: true
+  Mesh.SubmitVBO_unit: TimeNanoseconds
+  MeshRenderer.ComputeScaledMesh: 0
+  MeshRenderer.ComputeScaledMesh_valid: true
+  MeshRenderer.ComputeScaledMesh_unit: TimeNanoseconds
+  MeshRenderer.Render: 0
+  MeshRenderer.Render_valid: true
+  MeshRenderer.Render_unit: TimeNanoseconds
+  MeshRendererFinalizeUpdate: 0
+  MeshRendererFinalizeUpdate_valid: true
+  MeshRendererFinalizeUpdate_unit: TimeNanoseconds
+  MeshRendererPrepareDispatchUpdate: 0
+  MeshRendererPrepareDispatchUpdate_valid: true
+  MeshRendererPrepareDispatchUpdate_unit: TimeNanoseconds
+  MeshSkinning.CalcMatrices: 0
+  MeshSkinning.CalcMatrices_valid: true
+  MeshSkinning.CalcMatrices_unit: TimeNanoseconds
+  MeshSkinning.CalculateSkinningMatrices: 0
+  MeshSkinning.CalculateSkinningMatrices_valid: true
+  MeshSkinning.CalculateSkinningMatrices_unit: TimeNanoseconds
+  MeshSkinning.ComputeBlendShape: 0
+  MeshSkinning.ComputeBlendShape_valid: true
+  MeshSkinning.ComputeBlendShape_unit: TimeNanoseconds
+  MeshSkinning.ComputeSkinning: 0
+  MeshSkinning.ComputeSkinning_valid: true
+  MeshSkinning.ComputeSkinning_unit: TimeNanoseconds
+  MeshSkinning.GPUBatchedBlendShape: 0
+  MeshSkinning.GPUBatchedBlendShape_valid: true
+  MeshSkinning.GPUBatchedBlendShape_unit: TimeNanoseconds
+  MeshSkinning.GPUBatchedCopy: 0
+  MeshSkinning.GPUBatchedCopy_valid: true
+  MeshSkinning.GPUBatchedCopy_unit: TimeNanoseconds
+  MeshSkinning.GPUBatchedSkin: 0
+  MeshSkinning.GPUBatchedSkin_valid: true
+  MeshSkinning.GPUBatchedSkin_unit: TimeNanoseconds
+  MeshSkinning.GPUBatchedSkinInPlace: 0
+  MeshSkinning.GPUBatchedSkinInPlace_valid: true
+  MeshSkinning.GPUBatchedSkinInPlace_unit: TimeNanoseconds
+  MeshSkinning.Prepare: 0
+  MeshSkinning.Prepare_valid: true
+  MeshSkinning.Prepare_unit: TimeNanoseconds
+  MeshSkinning.Render: 0
+  MeshSkinning.Render_valid: true
+  MeshSkinning.Render_unit: TimeNanoseconds
+  MeshSkinning.Skin: 0
+  MeshSkinning.Skin_valid: true
+  MeshSkinning.Skin_unit: TimeNanoseconds
+  MeshSkinning.SkinOnGPU: 0
+  MeshSkinning.SkinOnGPU_valid: true
+  MeshSkinning.SkinOnGPU_unit: TimeNanoseconds
+  MeshSkinning.SkinOnGPUNonBatched: 0
+  MeshSkinning.SkinOnGPUNonBatched_valid: true
+  MeshSkinning.SkinOnGPUNonBatched_unit: TimeNanoseconds
+  MeshSkinning.Update: 0
+  MeshSkinning.Update_valid: true
+  MeshSkinning.Update_unit: TimeNanoseconds
+  MeshSkinning.UpdateImmediate: 0
+  MeshSkinning.UpdateImmediate_valid: true
+  MeshSkinning.UpdateImmediate_unit: TimeNanoseconds
+  MeshSkinning.WaitForSkinThreads: 0
+  MeshSkinning.WaitForSkinThreads_valid: true
+  MeshSkinning.WaitForSkinThreads_unit: TimeNanoseconds
+  MotionBlur: 0
+  MotionBlur_valid: true
+  MotionBlur_unit: TimeNanoseconds
+  MotionBlurPostProcessPass: 0
+  MotionBlurPostProcessPass_valid: true
+  MotionBlurPostProcessPass_unit: TimeNanoseconds
+  MotionVector.Render: 0
+  MotionVector.Render_valid: true
+  MotionVector.Render_unit: TimeNanoseconds
+  MotionVector.RenderJob: 0
+  MotionVector.RenderJob_valid: true
+  MotionVector.RenderJob_unit: TimeNanoseconds
+  MotionVector.Sort: 0
+  MotionVector.Sort_valid: true
+  MotionVector.Sort_unit: TimeNanoseconds
+  MotionVectorRenderPass: 0
+  MotionVectorRenderPass_valid: true
+  MotionVectorRenderPass_unit: TimeNanoseconds
+  Null Geometry Draw Calls Count: 0
+  Null Geometry Draw Calls Count_valid: true
+  Null Geometry Draw Calls Count_unit: Undefined
+  Null Geometry Indirect Draw Calls Count: 0
+  Null Geometry Indirect Draw Calls Count_valid: true
+  Null Geometry Indirect Draw Calls Count_unit: Undefined
+  Null Geometry Indirect Instances Count: 0
+  Null Geometry Indirect Instances Count_valid: true
+  Null Geometry Indirect Instances Count_unit: Undefined
+  Null Geometry Instances Count: 0
+  Null Geometry Instances Count_valid: true
+  Null Geometry Instances Count_unit: Undefined
+  OcclusionAndConnectivityCullLight: 0
+  OcclusionAndConnectivityCullLight_valid: true
+  OcclusionAndConnectivityCullLight_unit: TimeNanoseconds
+  On Record Render Graph: 0
+  On Record Render Graph_valid: true
+  On Record Render Graph_unit: TimeNanoseconds
+  PaniniProjection: 0
+  PaniniProjection_valid: true
+  PaniniProjection_unit: TimeNanoseconds
+  PaniniProjectionPostProcessPass: 0
+  PaniniProjectionPostProcessPass_valid: true
+  PaniniProjectionPostProcessPass_unit: TimeNanoseconds
+  ParticleSystem.Draw: 0
+  ParticleSystem.Draw_valid: true
+  ParticleSystem.Draw_unit: TimeNanoseconds
+  ParticleSystem.DrawSystem: 0
+  ParticleSystem.DrawSystem_valid: true
+  ParticleSystem.DrawSystem_unit: TimeNanoseconds
+  PrecalculateSkinnedMeshRendererBoundingVolumes: 0
+  PrecalculateSkinnedMeshRendererBoundingVolumes_valid: true
+  PrecalculateSkinnedMeshRendererBoundingVolumes_unit: TimeNanoseconds
+  PrepareSceneCullingParameters: 0
+  PrepareSceneCullingParameters_valid: true
+  PrepareSceneCullingParameters_unit: TimeNanoseconds
+  PrepareSceneNodes: 0
+  PrepareSceneNodes_valid: true
+  PrepareSceneNodes_unit: TimeNanoseconds
+  PrepareSceneNodesCombineJob: 0
+  PrepareSceneNodesCombineJob_valid: true
+  PrepareSceneNodesCombineJob_unit: TimeNanoseconds
+  PrepareSceneNodesJob: 0
+  PrepareSceneNodesJob_valid: true
+  PrepareSceneNodesJob_unit: TimeNanoseconds
+  PrepareSceneNodesSetUp: 0
+  PrepareSceneNodesSetUp_valid: true
+  PrepareSceneNodesSetUp_unit: TimeNanoseconds
+  PrepareUpdateRendererBoundingVolumes: 0
+  PrepareUpdateRendererBoundingVolumes_valid: true
+  PrepareUpdateRendererBoundingVolumes_unit: TimeNanoseconds
+  Prewarm Shaders: 0
+  Prewarm Shaders_valid: true
+  Prewarm Shaders_unit: TimeNanoseconds
+  ProbeSetTetrahedralizationBuildBoundingBox: 0
+  ProbeSetTetrahedralizationBuildBoundingBox_valid: true
+  ProbeSetTetrahedralizationBuildBoundingBox_unit: TimeNanoseconds
+  ProbeVolumeDebugPass: 0
+  ProbeVolumeDebugPass_valid: true
+  ProbeVolumeDebugPass_unit: TimeNanoseconds
+  Profiler.CollectUsedTextureStats: 0
+  Profiler.CollectUsedTextureStats_valid: true
+  Profiler.CollectUsedTextureStats_unit: TimeNanoseconds
+  Profiler.ExceededUsedTextureStatsSlots: 0
+  Profiler.ExceededUsedTextureStatsSlots_valid: true
+  Profiler.ExceededUsedTextureStatsSlots_unit: TimeNanoseconds
+  Profiler.FlushRenderCounters: 21600
+  Profiler.FlushRenderCounters_valid: true
+  Profiler.FlushRenderCounters_unit: TimeNanoseconds
+  Projector.Render: 0
+  Projector.Render_valid: true
+  Projector.Render_unit: TimeNanoseconds
+  PutAllGeometryJobFence: 6700
+  PutAllGeometryJobFence_valid: true
+  PutAllGeometryJobFence_unit: TimeNanoseconds
+  PutGeometryJobFence: 0
+  PutGeometryJobFence_valid: true
+  PutGeometryJobFence_unit: TimeNanoseconds
+  QuadTreeBatchNode.Render: 0
+  QuadTreeBatchNode.Render_valid: true
+  QuadTreeBatchNode.Render_unit: TimeNanoseconds
+  QuadTreeNode.Render: 0
+  QuadTreeNode.Render_valid: true
+  QuadTreeNode.Render_unit: TimeNanoseconds
+  QueuePrepareIntegrateMainThreadObjects: 0
+  QueuePrepareIntegrateMainThreadObjects_valid: true
+  QueuePrepareIntegrateMainThreadObjects_unit: TimeNanoseconds
+  RayTracing.BlendLightProbesJob: 0
+  RayTracing.BlendLightProbesJob_valid: true
+  RayTracing.BlendLightProbesJob_unit: TimeNanoseconds
+  RayTracing.Dispatch: 0
+  RayTracing.Dispatch_valid: true
+  RayTracing.Dispatch_unit: TimeNanoseconds
+  RayTracing.SetInstanceShaders: 0
+  RayTracing.SetInstanceShaders_valid: true
+  RayTracing.SetInstanceShaders_unit: TimeNanoseconds
+  RayTracingAccelerationStructure.AddInstanceList: 0
+  RayTracingAccelerationStructure.AddInstanceList_valid: true
+  RayTracingAccelerationStructure.AddInstanceList_unit: TimeNanoseconds
+  RayTracingAccelerationStructure.Build: 0
+  RayTracingAccelerationStructure.Build_valid: true
+  RayTracingAccelerationStructure.Build_unit: TimeNanoseconds
+  RayTracingAccelerationStructure.ClearInstances: 0
+  RayTracingAccelerationStructure.ClearInstances_valid: true
+  RayTracingAccelerationStructure.ClearInstances_unit: TimeNanoseconds
+  RayTracingAccelerationStructure.CullInstances: 0
+  RayTracingAccelerationStructure.CullInstances_valid: true
+  RayTracingAccelerationStructure.CullInstances_unit: TimeNanoseconds
+  RayTracingAccelerationStructure.Delete: 0
+  RayTracingAccelerationStructure.Delete_valid: true
+  RayTracingAccelerationStructure.Delete_unit: TimeNanoseconds
+  RayTracingAccelerationStructure.PrepareGeometries: 0
+  RayTracingAccelerationStructure.PrepareGeometries_valid: true
+  RayTracingAccelerationStructure.PrepareGeometries_unit: TimeNanoseconds
+  RayTracingAccelerationStructure.RemoveInstances: 0
+  RayTracingAccelerationStructure.RemoveInstances_valid: true
+  RayTracingAccelerationStructure.RemoveInstances_unit: TimeNanoseconds
+  RayTracingAccelerationStructureManager.Update: 0
+  RayTracingAccelerationStructureManager.Update_valid: true
+  RayTracingAccelerationStructureManager.Update_unit: TimeNanoseconds
+  RayTracingInstanceCulling.CullingJob: 0
+  RayTracingInstanceCulling.CullingJob_valid: true
+  RayTracingInstanceCulling.CullingJob_unit: TimeNanoseconds
+  RayTracingInstanceCulling.GenerateInstances: 0
+  RayTracingInstanceCulling.GenerateInstances_valid: true
+  RayTracingInstanceCulling.GenerateInstances_unit: TimeNanoseconds
+  RayTracingMeshInstanceListRenderer.SetCustomInstanceData: 0
+  RayTracingMeshInstanceListRenderer.SetCustomInstanceData_valid: true
+  RayTracingMeshInstanceListRenderer.SetCustomInstanceData_unit: TimeNanoseconds
+  RayTracingMeshInstanceListRenderer.UploadBuiltinInstanceData: 0
+  RayTracingMeshInstanceListRenderer.UploadBuiltinInstanceData_valid: true
+  RayTracingMeshInstanceListRenderer.UploadBuiltinInstanceData_unit: TimeNanoseconds
+  RayTracingMeshInstanceListRenderer.WriteLightProbeInstanceData: 0
+  RayTracingMeshInstanceListRenderer.WriteLightProbeInstanceData_valid: true
+  RayTracingMeshInstanceListRenderer.WriteLightProbeInstanceData_unit: TimeNanoseconds
+  RayTracingShadersSetupLoop.Execute: 0
+  RayTracingShadersSetupLoop.Execute_valid: true
+  RayTracingShadersSetupLoop.Execute_unit: TimeNanoseconds
+  RayTracingShadersSetupLoop.SetupShadersForRange: 0
+  RayTracingShadersSetupLoop.SetupShadersForRange_valid: true
+  RayTracingShadersSetupLoop.SetupShadersForRange_unit: TimeNanoseconds
+  Recalc Bounds: 0
+  Recalc Bounds_valid: true
+  Recalc Bounds_unit: TimeNanoseconds
+  RecordRenderGraph: 0
+  RecordRenderGraph_valid: true
+  RecordRenderGraph_unit: TimeNanoseconds
+  ReflectionProbeAnchorManagerUpdate: 0
+  ReflectionProbeAnchorManagerUpdate_valid: true
+  ReflectionProbeAnchorManagerUpdate_unit: TimeNanoseconds
+  ReflectionProbeAnchorPositionUpdate: 0
+  ReflectionProbeAnchorPositionUpdate_valid: true
+  ReflectionProbeAnchorPositionUpdate_unit: TimeNanoseconds
+  ReflectionProbes.Convolution: 0
+  ReflectionProbes.Convolution_valid: true
+  ReflectionProbes.Convolution_unit: TimeNanoseconds
+  ReflectionProbes.RenderProbe: 0
+  ReflectionProbes.RenderProbe_valid: true
+  ReflectionProbes.RenderProbe_unit: TimeNanoseconds
+  ReflectionProbes.Update: 0
+  ReflectionProbes.Update_valid: true
+  ReflectionProbes.Update_unit: TimeNanoseconds
+  Render As 2D: 0
+  Render As 2D_valid: true
+  Render As 2D_unit: TimeNanoseconds
+  Render Textures Bytes: 75223884
+  Render Textures Bytes_valid: true
+  Render Textures Bytes_unit: Bytes
+  Render Textures Changes Count: 0
+  Render Textures Changes Count_valid: true
+  Render Textures Changes Count_unit: Count
+  Render Textures Count: 22
+  Render Textures Count_valid: true
+  Render Textures Count_unit: Count
+  Render.LineOrTrail: 0
+  Render.LineOrTrail_valid: true
+  Render.LineOrTrail_unit: TimeNanoseconds
+  Render.Mesh: 0
+  Render.Mesh_valid: true
+  Render.Mesh_unit: TimeNanoseconds
+  Render.MotionVectors: 0
+  Render.MotionVectors_valid: true
+  Render.MotionVectors_unit: TimeNanoseconds
+  Render.OpaqueGeometry: 0
+  Render.OpaqueGeometry_valid: true
+  Render.OpaqueGeometry_unit: TimeNanoseconds
+  Render.Prepare: 0
+  Render.Prepare_valid: true
+  Render.Prepare_unit: TimeNanoseconds
+  Render.TransparentGeometry: 0
+  Render.TransparentGeometry_valid: true
+  Render.TransparentGeometry_unit: TimeNanoseconds
+  RenderCameraStack: 0
+  RenderCameraStack_valid: true
+  RenderCameraStack_unit: TimeNanoseconds
+  RenderDeferred.CombineDepthNormals: 0
+  RenderDeferred.CombineDepthNormals_valid: true
+  RenderDeferred.CombineDepthNormals_unit: TimeNanoseconds
+  RenderDeferred.CopyDepth: 0
+  RenderDeferred.CopyDepth_valid: true
+  RenderDeferred.CopyDepth_unit: TimeNanoseconds
+  RenderDeferred.DefaultReflection: 0
+  RenderDeferred.DefaultReflection_valid: true
+  RenderDeferred.DefaultReflection_unit: TimeNanoseconds
+  RenderDeferred.FinalPass: 0
+  RenderDeferred.FinalPass_valid: true
+  RenderDeferred.FinalPass_unit: TimeNanoseconds
+  RenderDeferred.ForwardObjectsIntoDepth: 0
+  RenderDeferred.ForwardObjectsIntoDepth_valid: true
+  RenderDeferred.ForwardObjectsIntoDepth_unit: TimeNanoseconds
+  RenderDeferred.ForwardObjectsIntoDepthNormals: 0
+  RenderDeferred.ForwardObjectsIntoDepthNormals_valid: true
+  RenderDeferred.ForwardObjectsIntoDepthNormals_unit: TimeNanoseconds
+  RenderDeferred.ForwardObjectsToDepth: 0
+  RenderDeferred.ForwardObjectsToDepth_valid: true
+  RenderDeferred.ForwardObjectsToDepth_unit: TimeNanoseconds
+  RenderDeferred.GBuffer: 0
+  RenderDeferred.GBuffer_valid: true
+  RenderDeferred.GBuffer_unit: TimeNanoseconds
+  RenderDeferred.Light: 0
+  RenderDeferred.Light_valid: true
+  RenderDeferred.Light_unit: TimeNanoseconds
+  RenderDeferred.Lighting: 0
+  RenderDeferred.Lighting_valid: true
+  RenderDeferred.Lighting_unit: TimeNanoseconds
+  RenderDeferred.Reflections: 0
+  RenderDeferred.Reflections_valid: true
+  RenderDeferred.Reflections_unit: TimeNanoseconds
+  RenderDeferred.ReflectionsToEmissive: 0
+  RenderDeferred.ReflectionsToEmissive_valid: true
+  RenderDeferred.ReflectionsToEmissive_unit: TimeNanoseconds
+  RenderDeferred.ReflProbeQuad: 0
+  RenderDeferred.ReflProbeQuad_valid: true
+  RenderDeferred.ReflProbeQuad_unit: TimeNanoseconds
+  RenderDeferred.Sort: 0
+  RenderDeferred.Sort_valid: true
+  RenderDeferred.Sort_unit: TimeNanoseconds
+  Renderers.DebugDataAlloc: 0
+  Renderers.DebugDataAlloc_valid: true
+  Renderers.DebugDataAlloc_unit: TimeNanoseconds
+  Renderers.OncePerFrameUpdate: 0
+  Renderers.OncePerFrameUpdate_valid: true
+  Renderers.OncePerFrameUpdate_unit: TimeNanoseconds
+  RenderForward.AssignProjectorQueuesJob: 0
+  RenderForward.AssignProjectorQueuesJob_valid: true
+  RenderForward.AssignProjectorQueuesJob_unit: TimeNanoseconds
+  RenderForward.PrepareRenderNodes: 0
+  RenderForward.PrepareRenderNodes_valid: true
+  RenderForward.PrepareRenderNodes_unit: TimeNanoseconds
+  RenderForward.RenderLoopJob: 0
+  RenderForward.RenderLoopJob_valid: true
+  RenderForward.RenderLoopJob_unit: TimeNanoseconds
+  RenderForwardAlpha.Prepare: 0
+  RenderForwardAlpha.Prepare_valid: true
+  RenderForwardAlpha.Prepare_unit: TimeNanoseconds
+  RenderForwardAlpha.Render: 0
+  RenderForwardAlpha.Render_valid: true
+  RenderForwardAlpha.Render_unit: TimeNanoseconds
+  RenderForwardAlpha.Sort: 0
+  RenderForwardAlpha.Sort_valid: true
+  RenderForwardAlpha.Sort_unit: TimeNanoseconds
+  RenderForwardOpaque.CollectShadows: 0
+  RenderForwardOpaque.CollectShadows_valid: true
+  RenderForwardOpaque.CollectShadows_unit: TimeNanoseconds
+  RenderForwardOpaque.Prepare: 0
+  RenderForwardOpaque.Prepare_valid: true
+  RenderForwardOpaque.Prepare_unit: TimeNanoseconds
+  RenderForwardOpaque.Render: 0
+  RenderForwardOpaque.Render_valid: true
+  RenderForwardOpaque.Render_unit: TimeNanoseconds
+  RenderForwardOpaque.Sort: 0
+  RenderForwardOpaque.Sort_valid: true
+  RenderForwardOpaque.Sort_unit: TimeNanoseconds
+  RenderingCommandBuffer.PrepareKeywords: 0
+  RenderingCommandBuffer.PrepareKeywords_valid: true
+  RenderingCommandBuffer.PrepareKeywords_unit: TimeNanoseconds
+  RenderLoop: 398000
+  RenderLoop_valid: true
+  RenderLoop_unit: TimeNanoseconds
+  RenderLoop.CleanupNodeQueue: 0
+  RenderLoop.CleanupNodeQueue_valid: true
+  RenderLoop.CleanupNodeQueue_unit: TimeNanoseconds
+  RenderLoop.Draw: 0
+  RenderLoop.Draw_valid: true
+  RenderLoop.Draw_unit: TimeNanoseconds
+  RenderLoop.DrawSRPBatcher: 0
+  RenderLoop.DrawSRPBatcher_valid: true
+  RenderLoop.DrawSRPBatcher_unit: TimeNanoseconds
+  RenderLoop.Prepare: 0
+  RenderLoop.Prepare_valid: true
+  RenderLoop.Prepare_unit: TimeNanoseconds
+  RenderLoop.PrepareRenderNodes: 0
+  RenderLoop.PrepareRenderNodes_valid: true
+  RenderLoop.PrepareRenderNodes_unit: TimeNanoseconds
+  RenderLoop.PrepareRenderNodes.AddProjectorNodes: 0
+  RenderLoop.PrepareRenderNodes.AddProjectorNodes_valid: true
+  RenderLoop.PrepareRenderNodes.AddProjectorNodes_unit: TimeNanoseconds
+  RenderLoop.ScheduleDraw: 0
+  RenderLoop.ScheduleDraw_valid: true
+  RenderLoop.ScheduleDraw_unit: TimeNanoseconds
+  RenderLoop.Sort: 0
+  RenderLoop.Sort_valid: true
+  RenderLoop.Sort_unit: TimeNanoseconds
+  RenderLoopDevice.Idle: 0
+  RenderLoopDevice.Idle_valid: true
+  RenderLoopDevice.Idle_unit: TimeNanoseconds
+  RenderPipeline.BeginCameraRendering: 0
+  RenderPipeline.BeginCameraRendering_valid: true
+  RenderPipeline.BeginCameraRendering_unit: TimeNanoseconds
+  RenderPipeline.BeginContextRendering: 0
+  RenderPipeline.BeginContextRendering_valid: true
+  RenderPipeline.BeginContextRendering_unit: TimeNanoseconds
+  RenderPipeline.EndCameraRendering: 0
+  RenderPipeline.EndCameraRendering_valid: true
+  RenderPipeline.EndCameraRendering_unit: TimeNanoseconds
+  RenderPipeline.EndContextRendering: 0
+  RenderPipeline.EndContextRendering_valid: true
+  RenderPipeline.EndContextRendering_unit: TimeNanoseconds
+  RenderTarget.GrabPixels: 0
+  RenderTarget.GrabPixels_valid: true
+  RenderTarget.GrabPixels_unit: TimeNanoseconds
+  RenderTarget.SetActive: 0
+  RenderTarget.SetActive_valid: true
+  RenderTarget.SetActive_unit: TimeNanoseconds
+  RenderTexture.GarbageCollectTemporary: 1400
+  RenderTexture.GarbageCollectTemporary_valid: true
+  RenderTexture.GarbageCollectTemporary_unit: TimeNanoseconds
+  RenderTexture.ResolveAA: 0
+  RenderTexture.ResolveAA_valid: true
+  RenderTexture.ResolveAA_unit: TimeNanoseconds
+  ReplacementPass.Job: 0
+  ReplacementPass.Job_valid: true
+  ReplacementPass.Job_unit: TimeNanoseconds
+  ReplacementPass.Sort: 0
+  ReplacementPass.Sort_valid: true
+  ReplacementPass.Sort_unit: TimeNanoseconds
+  SamplePerObjectReflectionProbes: 0
+  SamplePerObjectReflectionProbes_valid: true
+  SamplePerObjectReflectionProbes_unit: TimeNanoseconds
+  ScalingSetupPostProcessPass: 0
+  ScalingSetupPostProcessPass_valid: true
+  ScalingSetupPostProcessPass_unit: TimeNanoseconds
+  SceneCamera.Clear: 0
+  SceneCamera.Clear_valid: true
+  SceneCamera.Clear_unit: TimeNanoseconds
+  SceneCamera.CollectSelection: 0
+  SceneCamera.CollectSelection_valid: true
+  SceneCamera.CollectSelection_unit: TimeNanoseconds
+  SceneCamera.FilterNodes: 0
+  SceneCamera.FilterNodes_valid: true
+  SceneCamera.FilterNodes_unit: TimeNanoseconds
+  SceneCamera.Finish: 0
+  SceneCamera.Finish_valid: true
+  SceneCamera.Finish_unit: TimeNanoseconds
+  SceneCamera.PrepareRenderBatch: 0
+  SceneCamera.PrepareRenderBatch_valid: true
+  SceneCamera.PrepareRenderBatch_unit: TimeNanoseconds
+  SceneCamera.Render: 0
+  SceneCamera.Render_valid: true
+  SceneCamera.Render_unit: TimeNanoseconds
+  SceneCamera.RenderBatch: 0
+  SceneCamera.RenderBatch_valid: true
+  SceneCamera.RenderBatch_unit: TimeNanoseconds
+  SceneCamera.RenderOutline: 0
+  SceneCamera.RenderOutline_valid: true
+  SceneCamera.RenderOutline_unit: TimeNanoseconds
+  SceneCamera.RenderSelected: 0
+  SceneCamera.RenderSelected_valid: true
+  SceneCamera.RenderSelected_unit: TimeNanoseconds
+  SceneCamera.RenderSingle: 0
+  SceneCamera.RenderSingle_valid: true
+  SceneCamera.RenderSingle_unit: TimeNanoseconds
+  SceneCamera.RenderWire: 0
+  SceneCamera.RenderWire_valid: true
+  SceneCamera.RenderWire_unit: TimeNanoseconds
+  SceneCamera.SearchFade: 0
+  SceneCamera.SearchFade_valid: true
+  SceneCamera.SearchFade_unit: TimeNanoseconds
+  SceneCulling: 0
+  SceneCulling_valid: true
+  SceneCulling_unit: TimeNanoseconds
+  SceneNodesInitJob: 0
+  SceneNodesInitJob_valid: true
+  SceneNodesInitJob_unit: TimeNanoseconds
+  ScheduleCullingGroups: 0
+  ScheduleCullingGroups_valid: true
+  ScheduleCullingGroups_unit: TimeNanoseconds
+  ScheduleGeometryJobs: 0
+  ScheduleGeometryJobs_valid: true
+  ScheduleGeometryJobs_unit: TimeNanoseconds
+  ScheduleShadowSplitMasksComputation: 0
+  ScheduleShadowSplitMasksComputation_valid: true
+  ScheduleShadowSplitMasksComputation_unit: TimeNanoseconds
+  ScheduleUpdateRendererBoundingVolumes: 0
+  ScheduleUpdateRendererBoundingVolumes_valid: true
+  ScheduleUpdateRendererBoundingVolumes_unit: TimeNanoseconds
+  ScriptableRenderContext.Submit: 0
+  ScriptableRenderContext.Submit_valid: true
+  ScriptableRenderContext.Submit_unit: TimeNanoseconds
+  ScriptableRenderer.AddRenderPasses: 0
+  ScriptableRenderer.AddRenderPasses_valid: true
+  ScriptableRenderer.AddRenderPasses_unit: TimeNanoseconds
+  ScriptableRenderer.ClearRenderingState: 0
+  ScriptableRenderer.ClearRenderingState_valid: true
+  ScriptableRenderer.ClearRenderingState_unit: TimeNanoseconds
+  ScriptableRenderer.InternalFinishRenderingCommon: 0
+  ScriptableRenderer.InternalFinishRenderingCommon_valid: true
+  ScriptableRenderer.InternalFinishRenderingCommon_unit: TimeNanoseconds
+  ScriptableRenderer.SetPerCameraShaderVariables: 0
+  ScriptableRenderer.SetPerCameraShaderVariables_valid: true
+  ScriptableRenderer.SetPerCameraShaderVariables_unit: TimeNanoseconds
+  ScriptableRenderer.SetupCullingParameters: 0
+  ScriptableRenderer.SetupCullingParameters_valid: true
+  ScriptableRenderer.SetupCullingParameters_unit: TimeNanoseconds
+  Set Editor Target: 0
+  Set Editor Target_valid: true
+  Set Editor Target_unit: TimeNanoseconds
+  Set Global Texture: 0
+  Set Global Texture_valid: true
+  Set Global Texture_unit: TimeNanoseconds
+  Set Motion Vector Global Matrices: 0
+  Set Motion Vector Global Matrices_valid: true
+  Set Motion Vector Global Matrices_unit: TimeNanoseconds
+  Set Transparent Parameters: 0
+  Set Transparent Parameters_valid: true
+  Set Transparent Parameters_unit: TimeNanoseconds
+  SetPass Calls Count: 0
+  SetPass Calls Count_valid: true
+  SetPass Calls Count_unit: Count
+  Setup Additional Shadows: 0
+  Setup Additional Shadows_valid: true
+  Setup Additional Shadows_unit: TimeNanoseconds
+  Setup Camera Properties: 0
+  Setup Camera Properties_valid: true
+  Setup Camera Properties_unit: TimeNanoseconds
+  Setup Debug Properties: 0
+  Setup Debug Properties_valid: true
+  Setup Debug Properties_unit: TimeNanoseconds
+  Setup Deferred lights: 0
+  Setup Deferred lights_valid: true
+  Setup Deferred lights_unit: TimeNanoseconds
+  Setup Final Post Processing: 0
+  Setup Final Post Processing_valid: true
+  Setup Final Post Processing_unit: TimeNanoseconds
+  Setup Forward Lights: 0
+  Setup Forward Lights_valid: true
+  Setup Forward Lights_unit: TimeNanoseconds
+  Setup Light Constants: 0
+  Setup Light Constants_valid: true
+  Setup Light Constants_unit: TimeNanoseconds
+  Setup Main Shadowmap: 0
+  Setup Main Shadowmap_valid: true
+  Setup Main Shadowmap_unit: TimeNanoseconds
+  SetupDoF: 0
+  SetupDoF_valid: true
+  SetupDoF_unit: TimeNanoseconds
+  SetupLights: 0
+  SetupLights_valid: true
+  SetupLights_unit: TimeNanoseconds
+  Shader.CompileGPUProgram: 0
+  Shader.CompileGPUProgram_valid: true
+  Shader.CompileGPUProgram_unit: TimeNanoseconds
+  Shader.CreateGPUProgram: 0
+  Shader.CreateGPUProgram_valid: true
+  Shader.CreateGPUProgram_unit: TimeNanoseconds
+  Shader.CreateGPUPrograms: 0
+  Shader.CreateGPUPrograms_valid: true
+  Shader.CreateGPUPrograms_unit: TimeNanoseconds
+  Shader.DynamicLoadGPUProgram: 0
+  Shader.DynamicLoadGPUProgram_valid: true
+  Shader.DynamicLoadGPUProgram_unit: TimeNanoseconds
+  Shader.EditorCompileVariant: 0
+  Shader.EditorCompileVariant_valid: true
+  Shader.EditorCompileVariant_unit: TimeNanoseconds
+  Shader.EditorInvalidateMaterialsAfterCompilation: 0
+  Shader.EditorInvalidateMaterialsAfterCompilation_valid: true
+  Shader.EditorInvalidateMaterialsAfterCompilation_unit: TimeNanoseconds
+  Shader.EditorLoadVariant: 0
+  Shader.EditorLoadVariant_valid: true
+  Shader.EditorLoadVariant_unit: TimeNanoseconds
+  Shader.EditorLoadVariantFromCache: 0
+  Shader.EditorLoadVariantFromCache_valid: true
+  Shader.EditorLoadVariantFromCache_unit: TimeNanoseconds
+  Shader.EditorSaveVariantToCache: 0
+  Shader.EditorSaveVariantToCache_valid: true
+  Shader.EditorSaveVariantToCache_unit: TimeNanoseconds
+  Shader.MainThreadCleanup: 0
+  Shader.MainThreadCleanup_valid: true
+  Shader.MainThreadCleanup_unit: TimeNanoseconds
+  Shader.ParseMainThread: 0
+  Shader.ParseMainThread_valid: true
+  Shader.ParseMainThread_unit: TimeNanoseconds
+  Shader.ParseThreaded: 0
+  Shader.ParseThreaded_valid: true
+  Shader.ParseThreaded_unit: TimeNanoseconds
+  Shader.WarmupAllShaders: 0
+  Shader.WarmupAllShaders_valid: true
+  Shader.WarmupAllShaders_unit: TimeNanoseconds
+  ShaderFromSerializedShader: 0
+  ShaderFromSerializedShader_valid: true
+  ShaderFromSerializedShader_unit: TimeNanoseconds
+  ShaderVariantCollection.WarmupShaders: 0
+  ShaderVariantCollection.WarmupShaders_valid: true
+  ShaderVariantCollection.WarmupShaders_unit: TimeNanoseconds
+  Shadow Casters Count: 0
+  Shadow Casters Count_valid: true
+  Shadow Casters Count_unit: Count
+  Shadows.CollectShadows: 0
+  Shadows.CollectShadows_valid: true
+  Shadows.CollectShadows_unit: TimeNanoseconds
+  Shadows.CombineDirectionalShadowCasterCullignIndexListsAndDestroy: 0
+  Shadows.CombineDirectionalShadowCasterCullignIndexListsAndDestroy_valid: true
+  Shadows.CombineDirectionalShadowCasterCullignIndexListsAndDestroy_unit: TimeNanoseconds
+  Shadows.CombineLocalShadowCasterBoundsAndDestroyJob: 0
+  Shadows.CombineLocalShadowCasterBoundsAndDestroyJob_valid: true
+  Shadows.CombineLocalShadowCasterBoundsAndDestroyJob_unit: TimeNanoseconds
+  Shadows.CombineLocalShadowCasterCullignIndexListsAndDestroy: 0
+  Shadows.CombineLocalShadowCasterCullignIndexListsAndDestroy_valid: true
+  Shadows.CombineLocalShadowCasterCullignIndexListsAndDestroy_unit: TimeNanoseconds
+  Shadows.CreateUmbraShadowCuller: 0
+  Shadows.CreateUmbraShadowCuller_valid: true
+  Shadows.CreateUmbraShadowCuller_unit: TimeNanoseconds
+  Shadows.CullDirectionalCascades: 0
+  Shadows.CullDirectionalCascades_valid: true
+  Shadows.CullDirectionalCascades_unit: TimeNanoseconds
+  Shadows.CullDirectionalShadowCasters: 0
+  Shadows.CullDirectionalShadowCasters_valid: true
+  Shadows.CullDirectionalShadowCasters_unit: TimeNanoseconds
+  Shadows.CullingCallbacks: 0
+  Shadows.CullingCallbacks_valid: true
+  Shadows.CullingCallbacks_unit: TimeNanoseconds
+  Shadows.CullLocalLightShadowCasters: 0
+  Shadows.CullLocalLightShadowCasters_valid: true
+  Shadows.CullLocalLightShadowCasters_unit: TimeNanoseconds
+  Shadows.CullShadowCastersDetailPoint: 0
+  Shadows.CullShadowCastersDetailPoint_valid: true
+  Shadows.CullShadowCastersDetailPoint_unit: TimeNanoseconds
+  Shadows.CullShadowCastersDetailSpot: 0
+  Shadows.CullShadowCastersDetailSpot_valid: true
+  Shadows.CullShadowCastersDetailSpot_unit: TimeNanoseconds
+  Shadows.CullShadowCastersDirectional: 0
+  Shadows.CullShadowCastersDirectional_valid: true
+  Shadows.CullShadowCastersDirectional_unit: TimeNanoseconds
+  Shadows.CullShadowCastersDirectionalDetail: 0
+  Shadows.CullShadowCastersDirectionalDetail_valid: true
+  Shadows.CullShadowCastersDirectionalDetail_unit: TimeNanoseconds
+  Shadows.CullShadowCastersDirectionalUmbra: 0
+  Shadows.CullShadowCastersDirectionalUmbra_valid: true
+  Shadows.CullShadowCastersDirectionalUmbra_unit: TimeNanoseconds
+  Shadows.CullShadowCastersLocal: 0
+  Shadows.CullShadowCastersLocal_valid: true
+  Shadows.CullShadowCastersLocal_unit: TimeNanoseconds
+  Shadows.CullShadowCastersLocalDetail: 0
+  Shadows.CullShadowCastersLocalDetail_valid: true
+  Shadows.CullShadowCastersLocalDetail_unit: TimeNanoseconds
+  Shadows.CullShadowCastersWithoutUmbra: 0
+  Shadows.CullShadowCastersWithoutUmbra_valid: true
+  Shadows.CullShadowCastersWithoutUmbra_unit: TimeNanoseconds
+  Shadows.Draw: 0
+  Shadows.Draw_valid: true
+  Shadows.Draw_unit: TimeNanoseconds
+  Shadows.DrawSRPBatcher: 0
+  Shadows.DrawSRPBatcher_valid: true
+  Shadows.DrawSRPBatcher_unit: TimeNanoseconds
+  Shadows.ExecuteDrawShadows: 0
+  Shadows.ExecuteDrawShadows_valid: true
+  Shadows.ExecuteDrawShadows_unit: TimeNanoseconds
+  Shadows.ExtractCasters: 0
+  Shadows.ExtractCasters_valid: true
+  Shadows.ExtractCasters_unit: TimeNanoseconds
+  Shadows.ExtractShaderPassContext: 0
+  Shadows.ExtractShaderPassContext_valid: true
+  Shadows.ExtractShaderPassContext_unit: TimeNanoseconds
+  Shadows.GenerateCombinedDynamicVisibleList: 0
+  Shadows.GenerateCombinedDynamicVisibleList_valid: true
+  Shadows.GenerateCombinedDynamicVisibleList_unit: TimeNanoseconds
+  Shadows.GenerateRenderNodeQueue: 0
+  Shadows.GenerateRenderNodeQueue_valid: true
+  Shadows.GenerateRenderNodeQueue_unit: TimeNanoseconds
+  Shadows.PrepareDrawShadows: 0
+  Shadows.PrepareDrawShadows_valid: true
+  Shadows.PrepareDrawShadows_unit: TimeNanoseconds
+  Shadows.PrepareJob: 0
+  Shadows.PrepareJob_valid: true
+  Shadows.PrepareJob_unit: TimeNanoseconds
+  Shadows.PrepareShadowmap: 0
+  Shadows.PrepareShadowmap_valid: true
+  Shadows.PrepareShadowmap_unit: TimeNanoseconds
+  Shadows.PrepareUmbraShadowCullerBuffers: 0
+  Shadows.PrepareUmbraShadowCullerBuffers_valid: true
+  Shadows.PrepareUmbraShadowCullerBuffers_unit: TimeNanoseconds
+  Shadows.RenderJob: 0
+  Shadows.RenderJob_valid: true
+  Shadows.RenderJob_unit: TimeNanoseconds
+  Shadows.RenderJobDir: 0
+  Shadows.RenderJobDir_valid: true
+  Shadows.RenderJobDir_unit: TimeNanoseconds
+  Shadows.RenderJobPoint: 0
+  Shadows.RenderJobPoint_valid: true
+  Shadows.RenderJobPoint_unit: TimeNanoseconds
+  Shadows.RenderJobSpot: 0
+  Shadows.RenderJobSpot_valid: true
+  Shadows.RenderJobSpot_unit: TimeNanoseconds
+  Shadows.RenderShadowMap: 0
+  Shadows.RenderShadowMap_valid: true
+  Shadows.RenderShadowMap_unit: TimeNanoseconds
+  Shadows.ScheduleRenderJobs: 0
+  Shadows.ScheduleRenderJobs_valid: true
+  Shadows.ScheduleRenderJobs_unit: TimeNanoseconds
+  Shadows.Sort: 0
+  Shadows.Sort_valid: true
+  Shadows.Sort_unit: TimeNanoseconds
+  Shadows.SplitAndSortCasters: 0
+  Shadows.SplitAndSortCasters_valid: true
+  Shadows.SplitAndSortCasters_unit: TimeNanoseconds
+  SkinnedMeshFinalizeUpdate: 0
+  SkinnedMeshFinalizeUpdate_valid: true
+  SkinnedMeshFinalizeUpdate_unit: TimeNanoseconds
+  SkinnedMeshOncePerFrameUpdate: 0
+  SkinnedMeshOncePerFrameUpdate_valid: true
+  SkinnedMeshOncePerFrameUpdate_unit: TimeNanoseconds
+  SkinnedMeshPrepareDispatchUpdate: 0
+  SkinnedMeshPrepareDispatchUpdate_valid: true
+  SkinnedMeshPrepareDispatchUpdate_unit: TimeNanoseconds
+  SkinnedMeshUpdateAllNeeded: 0
+  SkinnedMeshUpdateAllNeeded_valid: true
+  SkinnedMeshUpdateAllNeeded_unit: TimeNanoseconds
+  SMAABlendWeight: 0
+  SMAABlendWeight_valid: true
+  SMAABlendWeight_unit: TimeNanoseconds
+  SMAAEdgeDetection: 0
+  SMAAEdgeDetection_valid: true
+  SMAAEdgeDetection_unit: TimeNanoseconds
+  SMAAMaterialSetup: 0
+  SMAAMaterialSetup_valid: true
+  SMAAMaterialSetup_unit: TimeNanoseconds
+  SMAANeighborhoodBlend: 0
+  SMAANeighborhoodBlend_valid: true
+  SMAANeighborhoodBlend_unit: TimeNanoseconds
+  SmaaPostProcessPass: 0
+  SmaaPostProcessPass_valid: true
+  SmaaPostProcessPass_unit: TimeNanoseconds
+  Sort Render Passes: 0
+  Sort Render Passes_valid: true
+  Sort Render Passes_unit: TimeNanoseconds
+  SortLights: 0
+  SortLights_valid: true
+  SortLights_unit: TimeNanoseconds
+  SpeedTreeWind.Advance: 0
+  SpeedTreeWind.Advance_valid: true
+  SpeedTreeWind.Advance_unit: TimeNanoseconds
+  SpeedTreeWindManager.ClearWindParams: 0
+  SpeedTreeWindManager.ClearWindParams_valid: true
+  SpeedTreeWindManager.ClearWindParams_unit: TimeNanoseconds
+  SpeedTreeWindManager.ClearWindParamsJob: 0
+  SpeedTreeWindManager.ClearWindParamsJob_valid: true
+  SpeedTreeWindManager.ClearWindParamsJob_unit: TimeNanoseconds
+  SpeedTreeWindManager.GetEffectiveWindAndSetWindShaderProperties: 0
+  SpeedTreeWindManager.GetEffectiveWindAndSetWindShaderProperties_valid: true
+  SpeedTreeWindManager.GetEffectiveWindAndSetWindShaderProperties_unit: TimeNanoseconds
+  SpeedTreeWindManager.InitializeLocalWindsJob: 0
+  SpeedTreeWindManager.InitializeLocalWindsJob_valid: true
+  SpeedTreeWindManager.InitializeLocalWindsJob_unit: TimeNanoseconds
+  SpeedTreeWindManager.PrepareTreesAndWriteWindParamsJob: 0
+  SpeedTreeWindManager.PrepareTreesAndWriteWindParamsJob_valid: true
+  SpeedTreeWindManager.PrepareTreesAndWriteWindParamsJob_unit: TimeNanoseconds
+  SpeedTreeWindManager.Update: 0
+  SpeedTreeWindManager.Update_valid: true
+  SpeedTreeWindManager.Update_unit: TimeNanoseconds
+  SpeedTreeWindManager.UpdateGlobalAndLocalWinds: 0
+  SpeedTreeWindManager.UpdateGlobalAndLocalWinds_valid: true
+  SpeedTreeWindManager.UpdateGlobalAndLocalWinds_unit: TimeNanoseconds
+  SpeedTreeWindManager.UpdateGlobalWindsJob: 0
+  SpeedTreeWindManager.UpdateGlobalWindsJob_valid: true
+  SpeedTreeWindManager.UpdateGlobalWindsJob_unit: TimeNanoseconds
+  SpeedTreeWindManager.UpdateLocalWindInterpolation: 0
+  SpeedTreeWindManager.UpdateLocalWindInterpolation_valid: true
+  SpeedTreeWindManager.UpdateLocalWindInterpolation_unit: TimeNanoseconds
+  SpeedTreeWindManager.UpdateLocalWindsJob: 0
+  SpeedTreeWindManager.UpdateLocalWindsJob_valid: true
+  SpeedTreeWindManager.UpdateLocalWindsJob_unit: TimeNanoseconds
+  SpeedTreeWindManager.UpdateWindAndWriteWindParams: 0
+  SpeedTreeWindManager.UpdateWindAndWriteWindParams_valid: true
+  SpeedTreeWindManager.UpdateWindAndWriteWindParams_unit: TimeNanoseconds
+  SpeedTreeWindManager.UploadGfxBuffer: 0
+  SpeedTreeWindManager.UploadGfxBuffer_valid: true
+  SpeedTreeWindManager.UploadGfxBuffer_unit: TimeNanoseconds
+  SplashScreenRender: 0
+  SplashScreenRender_valid: true
+  SplashScreenRender_unit: TimeNanoseconds
+  SplashScreenRenderBackground: 0
+  SplashScreenRenderBackground_valid: true
+  SplashScreenRenderBackground_unit: TimeNanoseconds
+  SplashScreenRenderForeground: 0
+  SplashScreenRenderForeground_valid: true
+  SplashScreenRenderForeground_unit: TimeNanoseconds
+  SplitCullSceneDynamicObjects: 0
+  SplitCullSceneDynamicObjects_valid: true
+  SplitCullSceneDynamicObjects_unit: TimeNanoseconds
+  SplitCullSceneDynamicObjectsCombineJob: 0
+  SplitCullSceneDynamicObjectsCombineJob_valid: true
+  SplitCullSceneDynamicObjectsCombineJob_unit: TimeNanoseconds
+  SplitJobConsumer: 0
+  SplitJobConsumer_valid: true
+  SplitJobConsumer_unit: TimeNanoseconds
+  SplitSceneCulling: 0
+  SplitSceneCulling_valid: true
+  SplitSceneCulling_unit: TimeNanoseconds
+  Sprite.Get9SliceRenderDataJob: 0
+  Sprite.Get9SliceRenderDataJob_valid: true
+  Sprite.Get9SliceRenderDataJob_unit: TimeNanoseconds
+  Sprite.GetSourceAndDestinationRect: 0
+  Sprite.GetSourceAndDestinationRect_valid: true
+  Sprite.GetSourceAndDestinationRect_unit: TimeNanoseconds
+  Sprite.GetSpriteTileVertexAndIndexCount: 0
+  Sprite.GetSpriteTileVertexAndIndexCount_valid: true
+  Sprite.GetSpriteTileVertexAndIndexCount_unit: TimeNanoseconds
+  SpriteMask.Render: 0
+  SpriteMask.Render_valid: true
+  SpriteMask.Render_unit: TimeNanoseconds
+  SpriteMeshGenerator.Decompose: 0
+  SpriteMeshGenerator.Decompose_valid: true
+  SpriteMeshGenerator.Decompose_unit: TimeNanoseconds
+  SpriteMeshGenerator.Simplify: 0
+  SpriteMeshGenerator.Simplify_valid: true
+  SpriteMeshGenerator.Simplify_unit: TimeNanoseconds
+  SpriteMeshGenerator.TraceShape: 0
+  SpriteMeshGenerator.TraceShape_valid: true
+  SpriteMeshGenerator.TraceShape_unit: TimeNanoseconds
+  SpriteRenderer.PrepareNode: 0
+  SpriteRenderer.PrepareNode_valid: true
+  SpriteRenderer.PrepareNode_unit: TimeNanoseconds
+  SpriteRenderer.Render: 0
+  SpriteRenderer.Render_valid: true
+  SpriteRenderer.Render_unit: TimeNanoseconds
+  SpriteRenderer.RenderMultiple: 0
+  SpriteRenderer.RenderMultiple_valid: true
+  SpriteRenderer.RenderMultiple_unit: TimeNanoseconds
+  SpriteShapeRenderer::IntegrateGeometryData: 0
+  SpriteShapeRenderer::IntegrateGeometryData_valid: true
+  SpriteShapeRenderer::IntegrateGeometryData_unit: TimeNanoseconds
+  SpriteShapeRenderer::IntegrateTextureData: 0
+  SpriteShapeRenderer::IntegrateTextureData_valid: true
+  SpriteShapeRenderer::IntegrateTextureData_unit: TimeNanoseconds
+  SRP Batcher Draw Calls Count: 0
+  SRP Batcher Draw Calls Count_valid: true
+  SRP Batcher Draw Calls Count_unit: Undefined
+  SRP Batcher Instances Count: 0
+  SRP Batcher Instances Count_valid: true
+  SRP Batcher Instances Count_unit: Undefined
+  SRPBatcher.DrawCommandsInjection: 0
+  SRPBatcher.DrawCommandsInjection_valid: true
+  SRPBatcher.DrawCommandsInjection_unit: TimeNanoseconds
+  SRPBatcher.Flush: 0
+  SRPBatcher.Flush_valid: true
+  SRPBatcher.Flush_unit: TimeNanoseconds
+  SRPBatcher.InstancedFill: 0
+  SRPBatcher.InstancedFill_valid: true
+  SRPBatcher.InstancedFill_unit: TimeNanoseconds
+  SRPBRender.ApplyShader: 0
+  SRPBRender.ApplyShader_valid: true
+  SRPBRender.ApplyShader_unit: TimeNanoseconds
+  SRPBShadow.ApplyShader: 0
+  SRPBShadow.ApplyShader_valid: true
+  SRPBShadow.ApplyShader_unit: TimeNanoseconds
+  SSAO: 0
+  SSAO_valid: true
+  SSAO_unit: TimeNanoseconds
+  SSR: 0
+  SSR_valid: true
+  SSR_unit: TimeNanoseconds
+  StageUtility.MarkGameObjectVisibility: 0
+  StageUtility.MarkGameObjectVisibility_valid: true
+  StageUtility.MarkGameObjectVisibility_unit: TimeNanoseconds
+  Standard Draw Calls Count: 0
+  Standard Draw Calls Count_valid: true
+  Standard Draw Calls Count_unit: Undefined
+  Standard Indirect Draw Calls Count: 0
+  Standard Indirect Draw Calls Count_valid: true
+  Standard Indirect Draw Calls Count_unit: Undefined
+  Standard Indirect Instances Count: 0
+  Standard Indirect Instances Count_valid: true
+  Standard Indirect Instances Count_unit: Undefined
+  Standard Instanced Draw Calls Count: 0
+  Standard Instanced Draw Calls Count_valid: true
+  Standard Instanced Draw Calls Count_unit: Undefined
+  Standard Instanced Instances Count: 0
+  Standard Instanced Instances Count_valid: true
+  Standard Instanced Instances Count_unit: Undefined
+  Standard Instances Count: 0
+  Standard Instances Count_valid: true
+  Standard Instances Count_unit: Undefined
+  Static Batched Draw Calls Count: 0
+  Static Batched Draw Calls Count_valid: true
+  Static Batched Draw Calls Count_unit: Count
+  Static Batched Triangles Count: 0
+  Static Batched Triangles Count_valid: true
+  Static Batched Triangles Count_unit: Count
+  Static Batched Vertices Count: 0
+  Static Batched Vertices Count_valid: true
+  Static Batched Vertices Count_unit: Count
+  Static Batches Count: 0
+  Static Batches Count_valid: true
+  Static Batches Count_unit: Count
+  StaticBatching.BakeTransforms: 0
+  StaticBatching.BakeTransforms_valid: true
+  StaticBatching.BakeTransforms_unit: TimeNanoseconds
+  StaticBatching.CollectBatches: 0
+  StaticBatching.CollectBatches_valid: true
+  StaticBatching.CollectBatches_unit: TimeNanoseconds
+  StaticBatching.FilterObjects: 0
+  StaticBatching.FilterObjects_valid: true
+  StaticBatching.FilterObjects_unit: TimeNanoseconds
+  StaticBatching.Finish: 0
+  StaticBatching.Finish_valid: true
+  StaticBatching.Finish_unit: TimeNanoseconds
+  StaticBatching.KickOffBatching: 0
+  StaticBatching.KickOffBatching_valid: true
+  StaticBatching.KickOffBatching_unit: TimeNanoseconds
+  StaticBatching.MakeBatch: 0
+  StaticBatching.MakeBatch_valid: true
+  StaticBatching.MakeBatch_unit: TimeNanoseconds
+  StaticBatching.SortObjects: 0
+  StaticBatching.SortObjects_valid: true
+  StaticBatching.SortObjects_unit: TimeNanoseconds
+  StdRender.ApplyShader: 0
+  StdRender.ApplyShader_valid: true
+  StdRender.ApplyShader_unit: TimeNanoseconds
+  StdShadow.ApplyShader: 0
+  StdShadow.ApplyShader_valid: true
+  StdShadow.ApplyShader_unit: TimeNanoseconds
+  StencilDitherMaskSeed: 0
+  StencilDitherMaskSeed_valid: true
+  StencilDitherMaskSeed_unit: TimeNanoseconds
+  StopNanPostProcessPass: 0
+  StopNanPostProcessPass_valid: true
+  StopNanPostProcessPass_unit: TimeNanoseconds
+  StopNaNs: 0
+  StopNaNs_valid: true
+  StopNaNs_unit: TimeNanoseconds
+  StpPostProcessPass: 0
+  StpPostProcessPass_valid: true
+  StpPostProcessPass_unit: TimeNanoseconds
+  SyncUpdateRendererBoundingVolumes: 0
+  SyncUpdateRendererBoundingVolumes_valid: true
+  SyncUpdateRendererBoundingVolumes_unit: TimeNanoseconds
+  TAA: 0
+  TAA_valid: true
+  TAA_unit: TimeNanoseconds
+  TAACopyHistory: 0
+  TAACopyHistory_valid: true
+  TAACopyHistory_unit: TimeNanoseconds
+  TemporalAntiAliasingPostProcessPass: 0
+  TemporalAntiAliasingPostProcessPass_valid: true
+  TemporalAntiAliasingPostProcessPass_unit: TimeNanoseconds
+  Terrain.Details.Render: 0
+  Terrain.Details.Render_valid: true
+  Terrain.Details.Render_unit: TimeNanoseconds
+  Terrain.FlushDirty: 0
+  Terrain.FlushDirty_valid: true
+  Terrain.FlushDirty_unit: TimeNanoseconds
+  Terrain.Heightmap.RayTracingCullingStep1: 0
+  Terrain.Heightmap.RayTracingCullingStep1_valid: true
+  Terrain.Heightmap.RayTracingCullingStep1_unit: TimeNanoseconds
+  Terrain.Heightmap.RayTracingCullingStep2: 0
+  Terrain.Heightmap.RayTracingCullingStep2_valid: true
+  Terrain.Heightmap.RayTracingCullingStep2_unit: TimeNanoseconds
+  Terrain.Heightmap.RayTracingCullingStep3: 0
+  Terrain.Heightmap.RayTracingCullingStep3_valid: true
+  Terrain.Heightmap.RayTracingCullingStep3_unit: TimeNanoseconds
+  Terrain.Heightmap.RenderStep1: 0
+  Terrain.Heightmap.RenderStep1_valid: true
+  Terrain.Heightmap.RenderStep1_unit: TimeNanoseconds
+  Terrain.Heightmap.RenderStep2: 0
+  Terrain.Heightmap.RenderStep2_valid: true
+  Terrain.Heightmap.RenderStep2_unit: TimeNanoseconds
+  Terrain.Heightmap.RenderStep3: 0
+  Terrain.Heightmap.RenderStep3_valid: true
+  Terrain.Heightmap.RenderStep3_unit: TimeNanoseconds
+  Terrain.Trees.OnWillRender: 0
+  Terrain.Trees.OnWillRender_valid: true
+  Terrain.Trees.OnWillRender_unit: TimeNanoseconds
+  Terrain.Trees.RayTracingCulling: 0
+  Terrain.Trees.RayTracingCulling_valid: true
+  Terrain.Trees.RayTracingCulling_unit: TimeNanoseconds
+  Terrain.Trees.Render: 0
+  Terrain.Trees.Render_valid: true
+  Terrain.Trees.Render_unit: TimeNanoseconds
+  Terrain.UpdateSplatMaterials: 0
+  Terrain.UpdateSplatMaterials_valid: true
+  Terrain.UpdateSplatMaterials_unit: TimeNanoseconds
+  Terrain.UpdateSplatProperties: 0
+  Terrain.UpdateSplatProperties_valid: true
+  Terrain.UpdateSplatProperties_unit: TimeNanoseconds
+  Terrain.UpdateTreeBillboardTexture: 0
+  Terrain.UpdateTreeBillboardTexture_valid: true
+  Terrain.UpdateTreeBillboardTexture_unit: TimeNanoseconds
+  Terrain.UpdateTreeBillboardTexture2: 0
+  Terrain.UpdateTreeBillboardTexture2_valid: true
+  Terrain.UpdateTreeBillboardTexture2_unit: TimeNanoseconds
+  TerrainManager.CullAllTerrains: 0
+  TerrainManager.CullAllTerrains_valid: true
+  TerrainManager.CullAllTerrains_unit: TimeNanoseconds
+  TextRendering.Cleanup: 0
+  TextRendering.Cleanup_valid: true
+  TextRendering.Cleanup_unit: TimeNanoseconds
+  Tilemap.DrawGizmoTilemapRenderer: 0
+  Tilemap.DrawGizmoTilemapRenderer_valid: true
+  Tilemap.DrawGizmoTilemapRenderer_unit: TimeNanoseconds
+  TilemapRenderer.BuildChunkJob: 0
+  TilemapRenderer.BuildChunkJob_valid: true
+  TilemapRenderer.BuildChunkJob_unit: TimeNanoseconds
+  TilemapRenderer.CalculateChunkCullingBounds: 0
+  TilemapRenderer.CalculateChunkCullingBounds_valid: true
+  TilemapRenderer.CalculateChunkCullingBounds_unit: TimeNanoseconds
+  TilemapRenderer.CameraBoundsCheck: 0
+  TilemapRenderer.CameraBoundsCheck_valid: true
+  TilemapRenderer.CameraBoundsCheck_unit: TimeNanoseconds
+  TilemapRenderer.CameraBoundsJob: 0
+  TilemapRenderer.CameraBoundsJob_valid: true
+  TilemapRenderer.CameraBoundsJob_unit: TimeNanoseconds
+  TilemapRenderer.CheckDirtyChunks: 0
+  TilemapRenderer.CheckDirtyChunks_valid: true
+  TilemapRenderer.CheckDirtyChunks_unit: TimeNanoseconds
+  TilemapRenderer.CleanupIndividualJob: 0
+  TilemapRenderer.CleanupIndividualJob_valid: true
+  TilemapRenderer.CleanupIndividualJob_unit: TimeNanoseconds
+  TilemapRenderer.CleanupSRPBatchJob: 0
+  TilemapRenderer.CleanupSRPBatchJob_valid: true
+  TilemapRenderer.CleanupSRPBatchJob_unit: TimeNanoseconds
+  TilemapRenderer.ClearChunks: 0
+  TilemapRenderer.ClearChunks_valid: true
+  TilemapRenderer.ClearChunks_unit: TimeNanoseconds
+  TilemapRenderer.CombineIndividualJob: 0
+  TilemapRenderer.CombineIndividualJob_valid: true
+  TilemapRenderer.CombineIndividualJob_unit: TimeNanoseconds
+  TilemapRenderer.CountIndividualJob: 0
+  TilemapRenderer.CountIndividualJob_valid: true
+  TilemapRenderer.CountIndividualJob_unit: TimeNanoseconds
+  TilemapRenderer.DispatchJob: 0
+  TilemapRenderer.DispatchJob_valid: true
+  TilemapRenderer.DispatchJob_unit: TimeNanoseconds
+  TilemapRenderer.DistributeJobs: 0
+  TilemapRenderer.DistributeJobs_valid: true
+  TilemapRenderer.DistributeJobs_unit: TimeNanoseconds
+  TilemapRenderer.ExecuteIndividualJob: 0
+  TilemapRenderer.ExecuteIndividualJob_valid: true
+  TilemapRenderer.ExecuteIndividualJob_unit: TimeNanoseconds
+  TilemapRenderer.ExecuteSRPBatchJob: 0
+  TilemapRenderer.ExecuteSRPBatchJob_valid: true
+  TilemapRenderer.ExecuteSRPBatchJob_unit: TimeNanoseconds
+  TilemapRenderer.GeometryJob: 0
+  TilemapRenderer.GeometryJob_valid: true
+  TilemapRenderer.GeometryJob_unit: TimeNanoseconds
+  TilemapRenderer.PrepareChunkMode: 0
+  TilemapRenderer.PrepareChunkMode_valid: true
+  TilemapRenderer.PrepareChunkMode_unit: TimeNanoseconds
+  TilemapRenderer.PrepareIndividualMode: 0
+  TilemapRenderer.PrepareIndividualMode_valid: true
+  TilemapRenderer.PrepareIndividualMode_unit: TimeNanoseconds
+  TilemapRenderer.PrepareSRPBatchMode: 0
+  TilemapRenderer.PrepareSRPBatchMode_valid: true
+  TilemapRenderer.PrepareSRPBatchMode_unit: TimeNanoseconds
+  TilemapRenderer.Render: 0
+  TilemapRenderer.Render_valid: true
+  TilemapRenderer.Render_unit: TimeNanoseconds
+  TilemapRenderer.ScheduleIndividual: 0
+  TilemapRenderer.ScheduleIndividual_valid: true
+  TilemapRenderer.ScheduleIndividual_unit: TimeNanoseconds
+  TilemapRenderer.ScheduleSRPBatch: 0
+  TilemapRenderer.ScheduleSRPBatch_valid: true
+  TilemapRenderer.ScheduleSRPBatch_unit: TimeNanoseconds
+  TrailRenderer.Render: 0
+  TrailRenderer.Render_valid: true
+  TrailRenderer.Render_unit: TimeNanoseconds
+  TrailRenderer.RenderGeometryJob: 0
+  TrailRenderer.RenderGeometryJob_valid: true
+  TrailRenderer.RenderGeometryJob_unit: TimeNanoseconds
+  TrailRenderer.ScheduleGeometryJobs: 0
+  TrailRenderer.ScheduleGeometryJobs_valid: true
+  TrailRenderer.ScheduleGeometryJobs_unit: TimeNanoseconds
+  TransparentSettingsPass: 0
+  TransparentSettingsPass_valid: true
+  TransparentSettingsPass_unit: TimeNanoseconds
+  Tree.ComputeWindPropertiesForAllVisible: 0
+  Tree.ComputeWindPropertiesForAllVisible_valid: true
+  Tree.ComputeWindPropertiesForAllVisible_unit: TimeNanoseconds
+  Tree.FilterNonProcessedTreesJob: 0
+  Tree.FilterNonProcessedTreesJob_valid: true
+  Tree.FilterNonProcessedTreesJob_unit: TimeNanoseconds
+  TreeRenderer.Render: 0
+  TreeRenderer.Render_valid: true
+  TreeRenderer.Render_unit: TimeNanoseconds
+  TreeRenderer.TreeUpdated: 0
+  TreeRenderer.TreeUpdated_valid: true
+  TreeRenderer.TreeUpdated_unit: TimeNanoseconds
+  TreeRenderer.UpdateTreeSceneNodes: 0
+  TreeRenderer.UpdateTreeSceneNodes_valid: true
+  TreeRenderer.UpdateTreeSceneNodes_unit: TimeNanoseconds
+  TreeRenderer.UpdateVisibility: 0
+  TreeRenderer.UpdateVisibility_valid: true
+  TreeRenderer.UpdateVisibility_unit: TimeNanoseconds
+  Triangles Count: 0
+  Triangles Count_valid: true
+  Triangles Count_unit: Count
+  UberPostProcess: 0
+  UberPostProcess_valid: true
+  UberPostProcess_unit: TimeNanoseconds
+  UberPostProcessPass: 0
+  UberPostProcessPass_valid: true
+  UberPostProcessPass_unit: TimeNanoseconds
+  UberPostSetupBloomPass: 0
+  UberPostSetupBloomPass_valid: true
+  UberPostSetupBloomPass_unit: TimeNanoseconds
+  UIR.DrawChain: 0
+  UIR.DrawChain_valid: true
+  UIR.DrawChain_unit: TimeNanoseconds
+  UIR.DrawRanges: 0
+  UIR.DrawRanges_valid: true
+  UIR.DrawRanges_unit: TimeNanoseconds
+  UIR.Job.ConvertMesh: 0
+  UIR.Job.ConvertMesh_valid: true
+  UIR.Job.ConvertMesh_unit: TimeNanoseconds
+  UIR.Job.CopyMesh: 0
+  UIR.Job.CopyMesh_valid: true
+  UIR.Job.CopyMesh_unit: TimeNanoseconds
+  UniversalRenderPipeline.BuildAdditionalLightsShadowAtlasLayout: 0
+  UniversalRenderPipeline.BuildAdditionalLightsShadowAtlasLayout_valid: true
+  UniversalRenderPipeline.BuildAdditionalLightsShadowAtlasLayout_unit: TimeNanoseconds
+  UniversalRenderPipeline.ComputeShadowCasterCullingInfos: 0
+  UniversalRenderPipeline.ComputeShadowCasterCullingInfos_valid: true
+  UniversalRenderPipeline.ComputeShadowCasterCullingInfos_unit: TimeNanoseconds
+  UniversalRenderPipeline.CreateCameraData: 0
+  UniversalRenderPipeline.CreateCameraData_valid: true
+  UniversalRenderPipeline.CreateCameraData_unit: TimeNanoseconds
+  UniversalRenderPipeline.CreateLightData: 0
+  UniversalRenderPipeline.CreateLightData_valid: true
+  UniversalRenderPipeline.CreateLightData_unit: TimeNanoseconds
+  UniversalRenderPipeline.CreateRenderingData: 0
+  UniversalRenderPipeline.CreateRenderingData_valid: true
+  UniversalRenderPipeline.CreateRenderingData_unit: TimeNanoseconds
+  UniversalRenderPipeline.CreateShadowData: 0
+  UniversalRenderPipeline.CreateShadowData_valid: true
+  UniversalRenderPipeline.CreateShadowData_unit: TimeNanoseconds
+  UniversalRenderPipeline.GetMainLightIndex: 0
+  UniversalRenderPipeline.GetMainLightIndex_valid: true
+  UniversalRenderPipeline.GetMainLightIndex_unit: TimeNanoseconds
+  UniversalRenderPipeline.GetPerObjectLightFlags: 0
+  UniversalRenderPipeline.GetPerObjectLightFlags_valid: true
+  UniversalRenderPipeline.GetPerObjectLightFlags_unit: TimeNanoseconds
+  UniversalRenderPipeline.InitializeAdditionalCameraData: 0
+  UniversalRenderPipeline.InitializeAdditionalCameraData_valid: true
+  UniversalRenderPipeline.InitializeAdditionalCameraData_unit: TimeNanoseconds
+  UniversalRenderPipeline.InitializeStackedCameraData: 0
+  UniversalRenderPipeline.InitializeStackedCameraData_valid: true
+  UniversalRenderPipeline.InitializeStackedCameraData_unit: TimeNanoseconds
+  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera: 0
+  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_valid: true
+  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera_unit: TimeNanoseconds
+  UniversalRenderPipeline.RenderSingleCameraInternal: SceneCamera: 0
+  UniversalRenderPipeline.RenderSingleCameraInternal: SceneCamera_valid: true
+  UniversalRenderPipeline.RenderSingleCameraInternal: SceneCamera_unit: TimeNanoseconds
+  UniversalRenderPipeline.SetupPerCameraShaderConstants: 0
+  UniversalRenderPipeline.SetupPerCameraShaderConstants_valid: true
+  UniversalRenderPipeline.SetupPerCameraShaderConstants_unit: TimeNanoseconds
+  UniversalRenderPipeline.SetupPerFrameShaderConstants: 0
+  UniversalRenderPipeline.SetupPerFrameShaderConstants_valid: true
+  UniversalRenderPipeline.SetupPerFrameShaderConstants_unit: TimeNanoseconds
+  UniversalRenderTotal: 0
+  UniversalRenderTotal_valid: true
+  UniversalRenderTotal_unit: TimeNanoseconds
+  Update Lights: 0
+  Update Lights_valid: true
+  Update Lights_unit: TimeNanoseconds
+  UpdateDepthNormalsTexture: 0
+  UpdateDepthNormalsTexture_valid: true
+  UpdateDepthNormalsTexture_unit: TimeNanoseconds
+  UpdateDepthTexture: 0
+  UpdateDepthTexture_valid: true
+  UpdateDepthTexture_unit: TimeNanoseconds
+  UpdateODSWorldTexture: 0
+  UpdateODSWorldTexture_valid: true
+  UpdateODSWorldTexture_unit: TimeNanoseconds
+  UpdateReflectionProbeAtlas: 0
+  UpdateReflectionProbeAtlas_valid: true
+  UpdateReflectionProbeAtlas_unit: TimeNanoseconds
+  UpdateRendererBoundingVolumes: 0
+  UpdateRendererBoundingVolumes_valid: true
+  UpdateRendererBoundingVolumes_unit: TimeNanoseconds
+  UpdateShaderGlobalPropertiesForFinalValidationPass: 0
+  UpdateShaderGlobalPropertiesForFinalValidationPass_valid: true
+  UpdateShaderGlobalPropertiesForFinalValidationPass_unit: TimeNanoseconds
+  UpdateSkinnedMeshBoundingVolumes: 0
+  UpdateSkinnedMeshBoundingVolumes_valid: true
+  UpdateSkinnedMeshBoundingVolumes_unit: TimeNanoseconds
+  UpdateVolumeFramework: 0
+  UpdateVolumeFramework_valid: true
+  UpdateVolumeFramework_unit: TimeNanoseconds
+  UpscalerPostProcessPass: 0
+  UpscalerPostProcessPass_valid: true
+  UpscalerPostProcessPass_unit: TimeNanoseconds
+  Used Buffers Bytes: 6458470
+  Used Buffers Bytes_valid: true
+  Used Buffers Bytes_unit: Bytes
+  Used Buffers Count: 640
+  Used Buffers Count_valid: true
+  Used Buffers Count_unit: Count
+  Used Textures Bytes: 0
+  Used Textures Bytes_valid: true
+  Used Textures Bytes_unit: Bytes
+  Used Textures Count: 0
+  Used Textures Count_valid: true
+  Used Textures Count_unit: Count
+  UvUnwrapper.Unwrap: 0
+  UvUnwrapper.Unwrap_valid: true
+  UvUnwrapper.Unwrap_unit: TimeNanoseconds
+  VCSCache::GetEntry: 0
+  VCSCache::GetEntry_valid: true
+  VCSCache::GetEntry_unit: TimeNanoseconds
+  Vertex Buffer Upload In Frame Bytes: 0
+  Vertex Buffer Upload In Frame Bytes_valid: true
+  Vertex Buffer Upload In Frame Bytes_unit: Bytes
+  Vertex Buffer Upload In Frame Count: 0
+  Vertex Buffer Upload In Frame Count_valid: true
+  Vertex Buffer Upload In Frame Count_unit: Count
+  Vertices Count: 0
+  Vertices Count_valid: true
+  Vertices Count_unit: Count
+  VFX Process Camera: 0
+  VFX Process Camera_valid: true
+  VFX Process Camera_unit: TimeNanoseconds
+  Video Memory Bytes: 8468299776
+  Video Memory Bytes_valid: true
+  Video Memory Bytes_unit: Bytes
+  Visible Skinned Meshes Count: 0
+  Visible Skinned Meshes Count_valid: true
+  Visible Skinned Meshes Count_unit: Count
+  VKUploadBuffer.Allocate: 0
+  VKUploadBuffer.Allocate_valid: true
+  VKUploadBuffer.Allocate_unit: TimeNanoseconds
+  VKUploadBuffer.Deallocate: 0
+  VKUploadBuffer.Deallocate_valid: true
+  VKUploadBuffer.Deallocate_unit: TimeNanoseconds
+  VrsConversion: 0
+  VrsConversion_valid: true
+  VrsConversion_unit: TimeNanoseconds
+  VrsVisualization: 0
+  VrsVisualization_valid: true
+  VrsVisualization_unit: TimeNanoseconds
+  WaitForLastPresentation: 0
+  WaitForLastPresentation_valid: true
+  WaitForLastPresentation_unit: TimeNanoseconds
+  WaitForRenderJobs: 0
+  WaitForRenderJobs_valid: true
+  WaitForRenderJobs_unit: TimeNanoseconds
+  WatermarkRender: 0
+  WatermarkRender_valid: true
+  WatermarkRender_unit: TimeNanoseconds
+  WriteHitGroupRecordsJobKernel: 0
+  WriteHitGroupRecordsJobKernel_valid: true
+  WriteHitGroupRecordsJobKernel_unit: TimeNanoseconds
+  XR Occlusion Mesh: 0
+  XR Occlusion Mesh_valid: true
+  XR Occlusion Mesh_unit: TimeNanoseconds
+  XR Visible Mesh: 0
+  XR Visible Mesh_valid: true
+  XR Visible Mesh_unit: TimeNanoseconds
+  XRDepthMotionPass: 0
+  XRDepthMotionPass_valid: true
+  XRDepthMotionPass_unit: TimeNanoseconds
+  XROcclusionMeshPass: 0
+  XROcclusionMeshPass_valid: true
+  XROcclusionMeshPass_unit: TimeNanoseconds

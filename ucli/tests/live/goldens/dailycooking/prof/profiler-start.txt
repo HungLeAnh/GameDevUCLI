@@ -1,0 +1,3 @@
+enabled: true
+recording: false
+allocation_callstacks: false

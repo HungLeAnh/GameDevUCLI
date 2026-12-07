@@ -4,14 +4,14 @@ dimension: 3d
 rigidbodies:
   -
     name: GoldenBody
-    instanceID: -31504
+    instanceID: 87472
     position:
       - 0
-      - 4.996476
+      - 4.996276
       - 0
     velocity:
       - 0
-      - -0.1762
+      - -0.1862
       - 0
     angularVelocity:
       - 0

@@ -1,10 +1,10 @@
-gameObjectID: 81218
+gameObjectID: 87494
 gameObjectName: GoldenLight
 components:
-  - typeName=UnityEngine.Transform instanceID=81222 position=(0,0,0) localPosition=(0,0,0) eulerAngles=(0,0,0) localEulerAngles=(0,0,0) localScale=(1,1,1) right=(1,0,0) up=(0,1,0) forward=(0,0,1) parentInstanceID=0 rootInstanceID=81218 childCount=0 name=GoldenLight tag=Untagged gameObjectInstanceID=81218
+  - typeName=UnityEngine.Transform instanceID=87498 position=(0,0,0) localPosition=(0,0,0) eulerAngles=(0,0,0) localEulerAngles=(0,0,0) localScale=(1,1,1) right=(1,0,0) up=(0,1,0) forward=(0,0,1) parentInstanceID=0 rootInstanceID=87494 childCount=0 name=GoldenLight tag=Untagged gameObjectInstanceID=87494
   -
     typeName: UnityEngine.Light
-    instanceID: 81220
+    instanceID: 87496
     properties:
       type: 1
       shape: 0
@@ -116,7 +116,7 @@ components:
       isActiveAndEnabled: true
       gameObject:
         name: GoldenLight
-        instanceID: 81218
+        instanceID: 87494
       tag: Untagged
       name: GoldenLight
       hideFlags: 0

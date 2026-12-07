@@ -1,1 +1,1 @@
-error: type name 'Transform' is ambiguous: UnityEngine.Transform, log4net.Util.Transform. Use the full name.
+(0,0,0)

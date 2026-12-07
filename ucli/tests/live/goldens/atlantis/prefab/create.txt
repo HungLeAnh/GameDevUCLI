@@ -1,5 +1,5 @@
 prefabPath: Assets/__ucli_golden/GoldenParent.prefab
-instanceId: 81312
+instanceId: 87532
 instanceName: GoldenParent
 wasUnlinked: false
 wasReplaced: false

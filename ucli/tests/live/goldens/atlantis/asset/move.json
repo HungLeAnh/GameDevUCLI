@@ -1,1 +1,1 @@
-error: An asset already exists at the destination path: Assets/__ucli_golden/Moved.mat
+error: MoveAsset call failed unexpectedly for 'Assets/__ucli_golden/MoveSource-json.mat' to 'Assets/__ucli_golden/MoveTarget-json.mat'.

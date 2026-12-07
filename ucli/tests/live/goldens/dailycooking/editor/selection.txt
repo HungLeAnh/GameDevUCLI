@@ -1,0 +1,9 @@
+activeObject: GoldenVisualEffect
+activeGameObject: GoldenVisualEffect
+activeTransform: GoldenVisualEffect
+activeInstanceID: 53434
+count: 1
+objects:
+  - name=GoldenVisualEffect type=UnityEngine.GameObject instanceID=53434
+gameObjects:
+  - name=GoldenVisualEffect instanceID=53434

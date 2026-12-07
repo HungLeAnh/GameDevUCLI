@@ -1,0 +1,2 @@
+- path=Assets/Scenes/MainMenuScene.unity guid=39ca55e0a991e1d4b922e93336026bb1 enabled=true buildIndex=0
+- path=Assets/Scenes/GameScene.unity guid=7f94d3d76c9d7b241acdc9b266a4f8da enabled=true buildIndex=1

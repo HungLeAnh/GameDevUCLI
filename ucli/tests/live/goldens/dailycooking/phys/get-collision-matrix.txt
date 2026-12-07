@@ -1,0 +1,90 @@
+layers:
+  - index=0 name=Default
+  - index=1 name=TransparentFX
+  - index=2 name=Ignore Raycast
+  - index=4 name=Water
+  - index=5 name=UI
+  - index=6 name=Building
+  - index=7 name=BuildingGhost
+  - index=8 name=Bot
+  - index=9 name=ConstraintWall
+  - index=10 name=KitchenObjects
+  - index=11 name=CameraBlocker
+matrix:
+  Default:
+    Default: true
+  TransparentFX:
+    Default: true
+    TransparentFX: true
+  Ignore Raycast:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+  Water:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+  UI:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+  Building:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Building: true
+  BuildingGhost:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Building: true
+    BuildingGhost: true
+  Bot:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Building: true
+    BuildingGhost: false
+    Bot: false
+  ConstraintWall:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Building: true
+    BuildingGhost: true
+    Bot: true
+    ConstraintWall: true
+  KitchenObjects:
+    Default: true
+    TransparentFX: true
+    Ignore Raycast: true
+    Water: true
+    UI: true
+    Building: true
+    BuildingGhost: true
+    Bot: true
+    ConstraintWall: true
+    KitchenObjects: true
+  CameraBlocker:
+    Default: false
+    TransparentFX: false
+    Ignore Raycast: false
+    Water: false
+    UI: false
+    Building: false
+    BuildingGhost: false
+    Bot: false
+    ConstraintWall: false
+    KitchenObjects: false
+    CameraBlocker: false

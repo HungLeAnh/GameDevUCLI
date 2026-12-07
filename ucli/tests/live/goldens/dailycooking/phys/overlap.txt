@@ -1,0 +1,3 @@
+colliders:
+  - gameObject=GoldenCube instanceID=52998 collider_type=BoxCollider
+  - gameObject=GoldenPrefabSource instanceID=53201 collider_type=SphereCollider

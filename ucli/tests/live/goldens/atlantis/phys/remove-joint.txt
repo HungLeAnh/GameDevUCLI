@@ -1,2 +1,2 @@
-removedCount: 2
-gameObjectInstanceID: -31504
+removedCount: 1
+gameObjectInstanceID: 87472

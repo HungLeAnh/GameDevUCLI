@@ -1,0 +1,4 @@
+prefabPath: Assets/__ucli_golden/GoldenPrefab.prefab
+openedPrefabPath: Assets/__ucli_golden/GoldenPrefab.prefab
+rootName: GoldenPrefab
+enteredPrefabStage: true

@@ -1,0 +1,3 @@
+material: GoldenMat
+set:
+  - _Glossiness
