@@ -81,14 +81,14 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 
 ## Slice 4: The dev loop: exec, refresh, tests
 
-- [ ] `ucli exec "<expr>"` prints the returned value
-- [ ] `ucli exec` with a C# compile error prints the compiler errors and exits with the same code as today
-- [ ] `ucli exec` refuses blocked patterns unless `--unsafe` is given
-- [ ] `ucli refresh --wait` prints `compiled ok` after a clean compile
-- [ ] `ucli refresh --wait` prints the compile errors and exits 6 when compilation fails
-- [ ] `ucli test run --mode EditMode` starts a job and prints the same summary as today; `ucli test list` and `ucli test job <id>` work
-- [ ] `ucli test run` exits 5 when any test fails
-- [ ] A test run that spans a domain reload still reports its final result
+- [x] `ucli exec "<expr>"` prints the returned value
+- [x] `ucli exec` with a C# compile error prints the compiler errors and exits with the same code as today
+- [x] `ucli exec` refuses blocked patterns unless `--unsafe` is given
+- [x] `ucli refresh --wait` prints `compiled ok` after a clean compile
+- [x] `ucli refresh --wait` prints the compile errors and exits 6 when compilation fails
+- [x] `ucli test run --mode EditMode` starts a job and prints the same summary as today; `ucli test list` and `ucli test job <id>` work
+- [x] `ucli test run` exits 5 when any test fails
+- [x] A test run that spans a domain reload still reports its final result
 
 ## Slice 5: Scene and object editing
 

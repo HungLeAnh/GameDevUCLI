@@ -1,4 +1,4 @@
-"""exec: run C# in the Editor (execute_code). A single expression is wrapped as `return <expr>;`."""
+"""exec: run C# in the Editor (wire type `exec`). A single expression is wrapped as `return <expr>;`."""
 from __future__ import annotations
 
 from ..execute import run_exec

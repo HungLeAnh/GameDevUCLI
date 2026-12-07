@@ -76,6 +76,9 @@ namespace Ucli.Editor.Bridge
             var table = new BridgeToolTable();
             EditorTools.Register(table);
             UcliOwnTools.Register(table);
+            ExecTools.Register(table);
+            RefreshTools.Register(table);
+            TestTools.Register(table);
             BridgeManifest.Register(table);
             return table;
         }

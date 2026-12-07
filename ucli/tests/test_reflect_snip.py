@@ -186,11 +186,11 @@ def test_snip_save_needs_exactly_one_source_of_code(fake_project, capsys):
 
 def test_snip_run_substitutes_variables_then_executes_through_exec(fake_project, capsys):
     snippets.save("add", "{{a}} + {{b}}", "project", fake_project.root)
-    fake_project.bridge.respond("execute_code", {"result": 5})
+    fake_project.bridge.respond("exec", {"result": 5})
     code, out = run(capsys, "snip", "run", "add", "a=2", "b=3")
     assert code == 0
     assert out.strip() == "5"
-    assert last_params(fake_project.bridge, "execute_code")["code"] == "return 2 + 3;"
+    assert last_params(fake_project.bridge, "exec")["code"] == "return 2 + 3;"
 
 
 def test_snip_run_fails_before_calling_the_bridge_when_a_variable_is_missing(fake_project, capsys):
@@ -198,7 +198,7 @@ def test_snip_run_fails_before_calling_the_bridge_when_a_variable_is_missing(fak
     code, out = run(capsys, "snip", "run", "add", "a=2")
     assert code == 2
     assert "needs: b" in out
-    assert fake_project.bridge.requests_of("execute_code") == []
+    assert fake_project.bridge.requests_of("exec") == []
 
 
 def test_snip_rm_removes_the_snippet(fake_project, capsys):

@@ -10,7 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from ucli import registry
+from tests.fakes import success
+from ucli import cli, registry
 from ucli.groups import __path__ as group_dir
 from ucli.groups import console as console_group
 from ucli.groups import load_group
@@ -19,8 +20,7 @@ MANIFEST = Path(__file__).parent / "fixtures" / "bridge_manifest.json"
 
 # Whole groups whose bridge commands still use an MCP for Unity tool.
 PENDING_GROUPS = {"anim", "build", "cam", "comp", "gen", "gfx", "go", "mat", "menu", "pb", "phys", "pkg", "prof",
-                  "scene", "script", "shader", "so", "tex", "uitk", "vfx", "editor", "tag", "layer", "refresh",
-                  "test"}
+                  "scene", "script", "shader", "so", "tex", "uitk", "vfx", "editor", "tag", "layer"}
 # Single specs of a group that is otherwise migrated.
 PENDING_SPECS = {("asset", name) for name in ("search", "info", "create", "modify", "folder", "import", "delete",
                                               "move", "duplicate")}
@@ -101,7 +101,7 @@ def test_the_pending_lists_name_only_specs_that_are_still_on_mcp():
     assert not [pair for pair in PENDING_SPECS if pair in migrated_keys]
     for group in PENDING_GROUPS:
         specs = registry.specs_of(group)
-        assert not specs or any(spec.tool is not None for spec in specs) or group in {"refresh", "test", "editor"}, group
+        assert not specs or any(spec.tool is not None for spec in specs) or group in {"editor"}, group
 
 
 def test_the_console_cursor_read_has_its_own_wire_type_in_the_manifest():
@@ -114,3 +114,49 @@ def test_the_wire_type_of_a_spec_is_its_group_and_name():
     assert registry.find("asset", "refs").wire_type == "asset.refs"
     load_group("missing")
     assert registry.find("missing", None).wire_type == "missing"
+
+
+# ---- handlers that build their own requests (exec, refresh, test, close, dev agent-define) ----------------------
+
+def answer_like_the_bridge(bridge) -> None:
+    """Replies that let each handler run to its end; test.run / test.job answer as a finished job right away."""
+    idle = {"compilation": {"is_compiling": False}, "assets": {"is_updating": False}}
+    job = {"job_id": "j1", "status": "succeeded", "mode": "EditMode", "progress": {},
+           "result": {"summary": {"passed": 1, "failed": 0, "skipped": 0, "durationSeconds": 0.1}, "results": []}}
+    started = success({"job_id": "j1", "status": "running"})
+    started["result"]["pending"] = {"job_id": "j1", "poll": "test.job", "interval_s": 0.01}
+    bridge.respond("exec", {"result": "x"})
+    bridge.respond("refresh", {"resulting_state": "idle"})
+    bridge.respond("status", idle)
+    bridge.respond("console", [])
+    bridge.respond_with("test.run", lambda params: started)
+    bridge.respond("test.job", job)
+
+
+HANDLER_COMMANDS = [
+    ["exec", "1+1"],
+    ["exec", "--unsafe", "return 1;"],
+    ["refresh", "--wait", "--mode", "force", "--scope", "all", "--compile", "request"],
+    ["test", "run", "--mode", "EditMode", "--group", "A", "--filter", "X.Y,Bare", "--category", "c", "--assembly", "a"],
+    ["test", "job", "j1"],
+    ["dev", "agent-define", "on"],
+]
+
+
+@pytest.mark.parametrize("argv", HANDLER_COMMANDS, ids=lambda argv: " ".join(argv[:2]))
+def test_a_handler_sends_only_wire_types_and_keys_the_bridge_serves(fake_project, capsys, argv):
+    answer_like_the_bridge(fake_project.bridge)
+    cli.main(argv)
+    capsys.readouterr()
+    served = manifest()
+    assert fake_project.bridge.requests, "the handler sent nothing"
+    for type_, params in fake_project.bridge.requests:
+        assert type_ in served, f"`{' '.join(argv)}` sends `{type_}`, which the bridge does not serve"
+        unread = set(params) - set(served[type_]["params"])
+        assert not unread, f"`{' '.join(argv)}` sends {sorted(unread)} to `{type_}` but the bridge never reads them"
+
+
+def test_the_pending_test_wire_types_are_marked_pending_in_the_manifest():
+    served = manifest()
+    assert served["test.run"]["pending"] and served["test.job"]["pending"] and served["test.list"]["pending"]
+    assert not served["exec"]["pending"] and not served["refresh"]["pending"]

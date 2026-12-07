@@ -41,5 +41,37 @@ namespace Ucli.Tests
         {
             Assert.IsNull(JObject.Parse(BridgeReplies.From(UcliToolResult.Ok()))["result"]["data"]);
         }
+
+        [Test]
+        public void AFailedResultCarriesItsDetailData()
+        {
+            var reply = JObject.Parse(BridgeReplies.From(UcliToolResult.Fail("Compilation failed", new JObject { ["errors"] = new JArray("Line 1: x") })));
+
+            Assert.IsFalse((bool)reply["result"]["success"]);
+            Assert.AreEqual("Line 1: x", (string)reply["result"]["data"]["errors"][0]);
+        }
+
+        [Test]
+        public void APendingResultNamesItsJobThePollTypeAndTheIntervalNextToItsMessageAndData()
+        {
+            var result = UcliToolResult.Pending("j1", "test.job", 0.5, new JObject { ["status"] = "running" }, "Test job started.");
+
+            var reply = JObject.Parse(BridgeReplies.From(result));
+
+            Assert.IsTrue(result.IsSuccess && result.IsPending);
+            Assert.AreEqual("success", (string)reply["status"]);
+            Assert.IsTrue((bool)reply["result"]["success"]);
+            Assert.AreEqual("Test job started.", (string)reply["result"]["message"]);
+            Assert.AreEqual("running", (string)reply["result"]["data"]["status"]);
+            Assert.AreEqual("{\"job_id\":\"j1\",\"poll\":\"test.job\",\"interval_s\":0.5}",
+                reply["result"]["pending"].ToString(Newtonsoft.Json.Formatting.None));
+        }
+
+        [Test]
+        public void AFinalResultCarriesNoPendingKey()
+        {
+            Assert.IsFalse(UcliToolResult.Ok().IsPending);
+            Assert.IsNull(JObject.Parse(BridgeReplies.From(UcliToolResult.Ok()))["result"]["pending"]);
+        }
     }
 }

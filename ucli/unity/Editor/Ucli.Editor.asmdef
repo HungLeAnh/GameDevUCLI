@@ -2,7 +2,9 @@
     "name": "Ucli.Editor",
     "rootNamespace": "Ucli.Editor",
     "references": [
-        "Ucli.Runtime"
+        "Ucli.Runtime",
+        "UnityEditor.TestRunner",
+        "UnityEngine.TestRunner"
     ],
     "includePlatforms": [
         "Editor"

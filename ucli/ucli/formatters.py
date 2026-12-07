@@ -178,7 +178,7 @@ def _compile_error_line(error: dict) -> str:
 # ---- test_summary --------------------------------------------------------------------------
 
 def test_summary(data: Any, ctx: Context) -> str:
-    """get_test_job payload -> `G: P pass / F fail / S skip (t s)` + one line per failing test.
+    """test.job payload -> `G: P pass / F fail / S skip (t s)` + one line per failing test.
     `G` is data['label'] when the caller set one, else the run's mode.
     A job that finished with failing assertions is `failed` without an `error`, and carries no `result`;
     its counts and failures come from `progress` (see _summary_from_progress)."""

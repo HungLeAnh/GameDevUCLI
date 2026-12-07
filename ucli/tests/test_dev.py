@@ -454,9 +454,9 @@ def test_dev_commands_with_several_devices_demand_a_serial(fake_adb, fake_projec
 # ---- agent-define ------------------------------------------------------------------------------
 
 def test_agent_define_on_sends_code_that_only_adds_ucli_agent(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": "DEVELOPMENT_BUILD;FOO;UCLI_AGENT"})
+    fake_project.bridge.respond("exec", {"result": "DEVELOPMENT_BUILD;FOO;UCLI_AGENT"})
     code, out = run(capsys, "dev", "agent-define", "on")
-    sent = fake_project.bridge.requests_of("execute_code")[0]
+    sent = fake_project.bridge.requests_of("exec")[0]
     assert code == 0
     assert "BuildTargetGroup.Android" in sent["code"]
     assert 'symbols.Add("UCLI_AGENT")' in sent["code"]
@@ -467,9 +467,9 @@ def test_agent_define_on_sends_code_that_only_adds_ucli_agent(fake_project, caps
 
 
 def test_agent_define_off_sends_code_that_only_removes_ucli_agent(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": "DEVELOPMENT_BUILD;FOO"})
+    fake_project.bridge.respond("exec", {"result": "DEVELOPMENT_BUILD;FOO"})
     code, out = run(capsys, "dev", "agent-define", "off")
-    sent = fake_project.bridge.requests_of("execute_code")[0]["code"]
+    sent = fake_project.bridge.requests_of("exec")[0]["code"]
     assert 'RemoveAll(s => s == "UCLI_AGENT")' in sent
     assert ".Add(" not in sent
     assert out.splitlines()[-1] == "Android defines: DEVELOPMENT_BUILD;FOO"

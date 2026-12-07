@@ -1,4 +1,4 @@
-"""Running C# in the Editor (execute_code). A single expression is wrapped as `return <expr>;`. Shared by `exec` and `snip run`."""
+"""Running C# in the Editor (wire type `exec`). A single expression is wrapped as `return <expr>;`. Shared by `exec` and `snip run`."""
 from __future__ import annotations
 
 import re
@@ -8,14 +8,15 @@ from . import runner
 from .context import Context, Result, UcliError, usage_error
 from .output import render
 
+EXEC_WIRE_TYPE = "exec"
 _ERROR_LINE = re.compile(r"^Line (\d+): (.*)$")
 
 
 def run_exec(ctx: Context, params: dict) -> Result:
     code = _body(params.get("code"), params.get("file"))
-    request = {"action": "execute", "code": code, "safety_checks": not params.get("unsafe")}
+    request = {"code": code, "safety_checks": not params.get("unsafe")}
     try:
-        reply = runner.call_tool(ctx, "execute_code", request)
+        reply = runner.call_tool(ctx, EXEC_WIRE_TYPE, request)
     except UcliError as exc:
         raise _with_error_lines(exc) from exc
     data = reply.get("data") or {}

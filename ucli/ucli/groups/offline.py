@@ -10,6 +10,7 @@ from .. import bridge, editorlog, editors, files, i2, nunit
 from ..bridge import BridgeClient, BridgeError
 from ..context import (EXIT_COMPILE_ERRORS, EXIT_FAILED, EXIT_OK, EXIT_TESTS_FAILED, EXIT_TIMEOUT, EXIT_UNREACHABLE,
                        Context, Result, UcliError, usage_error)
+from ..execute import EXEC_WIRE_TYPE
 from ..output import format_result, limit_lines
 from .dsl import flag, local_spec, opt, pos
 
@@ -183,7 +184,7 @@ def send_exit(port: int, token: str | None, timeout: float) -> None:
     """The request may never be answered (the Editor dies first): a lost connection is the expected outcome."""
     client = BridgeClient(port, timeout, token)
     try:
-        client.request("execute_code", {"action": "execute", "code": EXIT_EDITOR_CODE, "safety_checks": False})
+        client.request(EXEC_WIRE_TYPE, {"code": EXIT_EDITOR_CODE, "safety_checks": False})
     except BridgeError as exc:
         if exc.kind == "tool":
             raise UcliError(f"the Editor refused to exit: {exc}", EXIT_FAILED) from exc

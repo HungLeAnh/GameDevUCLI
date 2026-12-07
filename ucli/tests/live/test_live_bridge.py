@@ -7,8 +7,8 @@ on the MCP path: the text line and the `--json` document, every token and leaf e
 The JSON comparison needs the Editor in the golden state (`golden_state.py`): the golden scene active (it is
 created for the test and removed afterwards; nothing else in the project changes), Edit mode, the Editor not the
 focused application. Until the own bridge serves scene commands, that state is set up through a ucli checkout that
-still drives the Editor over MCP for Unity: `UCLI_SETUP_UCLI_PATH=<Dev checkout>/ucli`. The same checkout forces the
-script compile (and domain reload) of the reload test.
+still drives the Editor over MCP for Unity: `UCLI_SETUP_UCLI_PATH=<Dev checkout>/ucli`. The reload test forces its
+script compile (and domain reload) through the own bridge (`ucli refresh --compile request`).
 
 Resilience (spec Slice 2): `status` across a forced script-compile reload, two ucli processes at once, a client held
 on MCP for Unity's bridge alongside, the round-trip median. The minimised-Editor check moves the developer's Editor
@@ -51,7 +51,6 @@ STATUS_LINE = re.compile(r"^ready \S+ port=65\d\d play=(yes|no) compiling=(yes|n
 RELOAD_TIMEOUT = 240.0
 MEDIAN_ROUND_TRIP_LIMIT = 0.030
 ADDED_LATENCY_LIMIT = 1.0
-REQUEST_COMPILATION = "UnityEditor.Compilation.CompilationPipeline.RequestScriptCompilation(); return true;"
 
 
 def golden_project() -> Path:
@@ -73,11 +72,11 @@ def project_root() -> Path:
 
 
 def setup_ucli() -> Ucli:
-    """A ucli that still drives the Editor over MCP for Unity (scene loads, exec) for what the own bridge cannot yet."""
+    """A ucli that still drives the Editor over MCP for Unity (scene loads) for what the own bridge cannot yet."""
     setup_path = os.environ.get("UCLI_SETUP_UCLI_PATH")
     if not setup_path:
         pytest.fail("set UCLI_SETUP_UCLI_PATH to a ucli checkout on the MCP for Unity path (Dev) so the test can put "
-                    "the Editor in the golden state and force a script compile")
+                    "the Editor in the golden state")
     return Ucli(project_root(), Path(setup_path))
 
 
@@ -217,7 +216,8 @@ def test_status_keeps_answering_across_a_script_compile_reload_on_the_same_port_
     before = raw_discovery()
     watcher = DiscoveryWatcher()
     watcher.start()
-    assert setup_ucli().exec_json(REQUEST_COMPILATION) is True
+    assert cli.main(["refresh", "--scope", "scripts", "--compile", "request"]) == 0, "the own bridge requested a compile"
+    capsys.readouterr()
     exits, deadline = [], time.monotonic() + RELOAD_TIMEOUT
     try:
         while time.monotonic() < deadline and not watcher.saw_a_new_bridge_since(before["started_at"]):

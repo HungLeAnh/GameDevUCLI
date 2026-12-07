@@ -93,6 +93,14 @@
     "pending": false
   },
   {
+    "type": "exec",
+    "params": [
+      "code",
+      "safety_checks"
+    ],
+    "pending": false
+  },
+  {
     "type": "find",
     "params": [
       "expr",
@@ -178,6 +186,15 @@
     "pending": false
   },
   {
+    "type": "refresh",
+    "params": [
+      "compile",
+      "mode",
+      "scope"
+    ],
+    "pending": false
+  },
+  {
     "type": "set",
     "params": [
       "expr",
@@ -189,5 +206,36 @@
     "type": "status",
     "params": [],
     "pending": false
+  },
+  {
+    "type": "test.job",
+    "params": [
+      "includeFailedTests",
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
+    "type": "test.list",
+    "params": [
+      "cursor",
+      "filter",
+      "job_id",
+      "mode",
+      "page_size"
+    ],
+    "pending": true
+  },
+  {
+    "type": "test.run",
+    "params": [
+      "assemblyNames",
+      "categoryNames",
+      "groupNames",
+      "includeFailedTests",
+      "mode",
+      "testNames"
+    ],
+    "pending": true
   }
 ]

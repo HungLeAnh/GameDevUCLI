@@ -196,37 +196,46 @@ def editor_state_with(is_compiling):
 
 def test_refresh_wait_prints_compiled_ok_once_the_editor_stays_idle(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("refresh_unity", {"refresh_triggered": True, "resulting_state": "compiling"})
-    bridge.respond_sequence("get_editor_state", [success(editor_state_with(True)), success(editor_state_with(False))])
-    bridge.respond("read_console", [])
+    bridge.respond("refresh", {"refresh_triggered": True, "resulting_state": "compiling"})
+    bridge.respond_sequence("status", [success(editor_state_with(True)), success(editor_state_with(False))])
+    bridge.respond("console", [])
     code, out = run(capsys, "refresh", "--wait")
     assert (code, out.strip()) == (0, "compiled ok")
-    assert len(bridge.requests_of("get_editor_state")) >= refresh_group.READY_POLLS_REQUIRED + 1
+    assert len(bridge.requests_of("status")) >= refresh_group.READY_POLLS_REQUIRED + 1
 
 
 def test_refresh_wait_prints_errors_and_exits_6_when_compilation_failed(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("refresh_unity", {"resulting_state": "idle"})
-    bridge.respond("get_editor_state", editor_state_with(False))
-    bridge.respond("read_console", fixture("console_compile_errors.json"))
+    bridge.respond("refresh", {"resulting_state": "idle"})
+    bridge.respond("status", editor_state_with(False))
+    bridge.respond("console", fixture("console_compile_errors.json"))
     code, out = run(capsys, "refresh", "--wait")
     assert code == 6
     assert out.splitlines()[0] == "2 errors"
-    assert last_params(bridge, "read_console")["filterText"] == "error CS"
+
+
+def test_refresh_wait_reads_compile_errors_through_the_own_console_wire_type(fake_project, capsys):
+    bridge = fake_project.bridge
+    bridge.respond("refresh", {"resulting_state": "idle"})
+    bridge.respond("status", editor_state_with(False))
+    bridge.respond("console", [])
+    run(capsys, "refresh", "--wait")
+    assert last_params(bridge, "console") == {"types": ["error"], "format": "json", "filterText": "error CS"}
+    assert bridge.requests_of("read_console") == [] and bridge.requests_of("get_editor_state") == []
 
 
 def test_refresh_without_wait_returns_right_after_requesting(fake_project, capsys):
-    fake_project.bridge.respond("refresh_unity", {"resulting_state": "compiling"})
+    fake_project.bridge.respond("refresh", {"resulting_state": "compiling"})
     code, out = run(capsys, "refresh", "--compile", "request")
     assert (code, out.strip()) == (0, "refresh requested (compiling)")
-    assert fake_project.bridge.requests_of("get_editor_state") == []
-    assert last_params(fake_project.bridge, "refresh_unity") == {"compile": "request"}
+    assert fake_project.bridge.requests_of("status") == []
+    assert last_params(fake_project.bridge, "refresh") == {"compile": "request"}
 
 
 def test_refresh_wait_times_out_with_exit_4_when_the_editor_never_goes_idle(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("refresh_unity", {"resulting_state": "compiling"})
-    bridge.respond("get_editor_state", editor_state_with(True))
+    bridge.respond("refresh", {"resulting_state": "compiling"})
+    bridge.respond("status", editor_state_with(True))
     code, out = run(capsys, "refresh", "--wait", "--timeout", "0.3")
     assert code == 4
     assert out.startswith("error: Unity still compiling")
@@ -234,13 +243,13 @@ def test_refresh_wait_times_out_with_exit_4_when_the_editor_never_goes_idle(fake
 
 def test_refresh_wait_rides_out_a_domain_reload_in_the_middle(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("get_editor_state", editor_state_with(False))
-    bridge.respond("read_console", [])
+    bridge.respond("status", editor_state_with(False))
+    bridge.respond("console", [])
 
     def start_compiling(params):
-        bridge.reset_next_requests(1)  # the first get_editor_state dies like a reload dropping the socket
+        bridge.reset_next_requests(1)  # the first status dies like a reload dropping the socket
         return success({"resulting_state": "compiling"})
-    bridge.respond_with("refresh_unity", start_compiling)
+    bridge.respond_with("refresh", start_compiling)
     bridge.write_discovery(reloading=True)
     bridge.end_reload(after=0.1)
     code, out = run(capsys, "refresh", "--wait")
@@ -271,9 +280,30 @@ def failing_job(failures):
     return job
 
 
+def job_reply(job):
+    """test.job's answer: the job, still `pending` (poll test.job again) while it runs."""
+    reply = success(job, "Test job status retrieved.")
+    if job.get("status") == "running":
+        reply["result"]["pending"] = {"job_id": job["job_id"], "poll": "test.job", "interval_s": 1.0}
+    return reply
+
+
 def script_test_run(bridge, *job_states):
-    bridge.respond("run_tests", fixture("run_tests_started.json"))
-    bridge.respond_sequence("get_test_job", [success(state) for state in job_states])
+    started = fixture("run_tests_started.json")
+    run_reply = success(started, "Test job started.")
+    run_reply["result"]["pending"] = {"job_id": started["job_id"], "poll": "test.job", "interval_s": 1.0}
+    bridge.respond_with("test.run", lambda params: run_reply)
+    bridge.respond_sequence("test.job", [job_reply(state) for state in job_states])
+
+
+def test_test_run_follows_the_job_through_test_job_polls(fake_project, capsys, monkeypatch):
+    monkeypatch.setattr(test_group, "JOB_POLL_SECONDS", 0.0)
+    script_test_run(fake_project.bridge, fixture("test_job_running.json"), fixture("test_job_passed.json"))
+    code, _ = run(capsys, "test", "run")
+    job_id = fixture("run_tests_started.json")["job_id"]
+    assert code == 0
+    assert fake_project.bridge.requests_of("test.job") == [{"job_id": job_id, "includeFailedTests": True}] * 2
+    assert fake_project.bridge.requests_of("run_tests") == [] and fake_project.bridge.requests_of("get_test_job") == []
 
 
 def test_test_run_prints_the_summary_line_and_exits_0_when_everything_passes(fake_project, capsys):
@@ -292,7 +322,7 @@ def test_test_run_lists_failing_tests_with_their_first_message_line_and_exits_5(
 def test_test_run_sends_mode_filters_and_asks_for_failed_test_details(fake_project, capsys):
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     run(capsys, "test", "run", "--mode", "PlayMode", "--group", "A,B", "--filter", "X.Y")
-    assert last_params(fake_project.bridge, "run_tests") == {
+    assert last_params(fake_project.bridge, "test.run") == {
         "mode": "PlayMode", "groupNames": ["A", "B"], "testNames": ["X.Y"], "includeFailedTests": True}
 
 
@@ -314,7 +344,7 @@ def test_test_job_resumes_a_job_by_id(fake_project, capsys):
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     code, out = run(capsys, "test", "job", "abc123")
     assert code == 0 and out.startswith("EditMode: 118 pass")
-    assert last_params(fake_project.bridge, "get_test_job")["job_id"] == "abc123"
+    assert last_params(fake_project.bridge, "test.job")["job_id"] == "abc123"
 
 
 def test_test_run_that_cannot_start_reports_the_editor_error_with_exit_1(fake_project, capsys):
@@ -329,27 +359,26 @@ def test_test_run_that_cannot_start_reports_the_editor_error_with_exit_1(fake_pr
 # ---- exec -------------------------------------------------------------------------------------
 
 def test_exec_wraps_a_single_expression_and_prints_only_the_value(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", fixture("exec_ok.json"))
+    fake_project.bridge.respond("exec", fixture("exec_ok.json"))
     code, out = run(capsys, "exec", "1+1")
     assert (code, out) == (0, "2\n")
-    assert last_params(fake_project.bridge, "execute_code") == {
-        "action": "execute", "code": "return 1+1;", "safety_checks": True}
+    assert last_params(fake_project.bridge, "exec") == {"code": "return 1+1;", "safety_checks": True}
 
 
 def test_exec_passes_a_statement_body_through_unchanged(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": "x", "compiler": "codedom"})
+    fake_project.bridge.respond("exec", {"result": "x", "compiler": "codedom"})
     run(capsys, "exec", "var a = 1; return a;")
-    assert last_params(fake_project.bridge, "execute_code")["code"] == "var a = 1; return a;"
+    assert last_params(fake_project.bridge, "exec")["code"] == "var a = 1; return a;"
 
 
 def test_exec_unsafe_turns_the_safety_check_off(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": 1})
+    fake_project.bridge.respond("exec", {"result": 1})
     run(capsys, "exec", "1", "--unsafe")
-    assert last_params(fake_project.bridge, "execute_code")["safety_checks"] is False
+    assert last_params(fake_project.bridge, "exec")["safety_checks"] is False
 
 
 def test_exec_prints_compile_errors_as_line_number_messages(fake_project, capsys):
-    fake_project.bridge.respond_failure("execute_code", "Compilation failed", fixture("exec_compile_error.json"))
+    fake_project.bridge.respond_failure("exec", "Compilation failed", fixture("exec_compile_error.json"))
     code, out = run(capsys, "exec", "foo bar")
     assert code == 1
     assert out.splitlines() == ["error: Compilation failed", "L1: Unexpected symbol `bar'"]
@@ -358,10 +387,10 @@ def test_exec_prints_compile_errors_as_line_number_messages(fake_project, capsys
 def test_exec_reads_the_body_from_a_file(fake_project, capsys, tmp_path):
     body = tmp_path / "probe.cs"
     body.write_text("return 40 + 2;", encoding="utf-8")
-    fake_project.bridge.respond("execute_code", {"result": 42})
+    fake_project.bridge.respond("exec", {"result": 42})
     code, out = run(capsys, "exec", "-f", str(body))
     assert (code, out) == (0, "42\n")
-    assert last_params(fake_project.bridge, "execute_code")["code"] == "return 40 + 2;"
+    assert last_params(fake_project.bridge, "exec")["code"] == "return 40 + 2;"
 
 
 def test_exec_with_no_code_is_a_usage_error(fake_project, capsys):
@@ -370,7 +399,7 @@ def test_exec_with_no_code_is_a_usage_error(fake_project, capsys):
 
 
 def test_exec_returning_nothing_prints_nothing(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": None, "compiler": "codedom"})
+    fake_project.bridge.respond("exec", {"result": None, "compiler": "codedom"})
     code, out = run(capsys, "exec", "Debug.Log(1);")
     assert (code, out) == (0, "")
 
@@ -397,7 +426,8 @@ MAPPING_CASES = [
     (["asset", "search", "Hero", "--type", "Prefab", "--path", "Assets/Art"], "manage_asset",
      {"action": "search", "searchPattern": "Hero", "filterType": "Prefab", "path": "Assets/Art"}),
     (["script", "read", "Foo", "--path", "Scripts"], "manage_script", {"action": "read", "name": "Foo", "path": "Scripts"}),
-    (["test", "list", "--mode", "EditMode", "--filter", "Star"], "get_tests", {"mode": "EditMode", "filter": "Star"}),
+    (["test", "list", "--mode", "EditMode", "--filter", "Star"], "test.list", {"mode": "EditMode", "filter": "Star"}),
+    (["test", "list", "--page-size", "5", "--cursor", "10"], "test.list", {"page_size": 5, "cursor": 10}),
 ]
 
 
@@ -593,7 +623,7 @@ def test_test_filter_with_a_bare_name_becomes_a_regex_over_group_names(fake_proj
     import re
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     run(capsys, "test", "run", "--filter", "Adds,Sample.MathTests.Subtracts", "--group", "StarPass")
-    sent = last_params(fake_project.bridge, "run_tests")
+    sent = last_params(fake_project.bridge, "test.run")
     assert sent["testNames"] == ["Sample.MathTests.Subtracts"]
     assert sent["groupNames"][0] == "StarPass" and len(sent["groupNames"]) == 2
     bare = re.compile(sent["groupNames"][1])
@@ -604,5 +634,5 @@ def test_test_filter_with_a_bare_name_becomes_a_regex_over_group_names(fake_proj
 def test_test_filter_with_only_bare_names_sends_no_test_names(fake_project, capsys):
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     run(capsys, "test", "run", "--filter", "MathTests")
-    sent = last_params(fake_project.bridge, "run_tests")
+    sent = last_params(fake_project.bridge, "test.run")
     assert "testNames" not in sent and len(sent["groupNames"]) == 1
