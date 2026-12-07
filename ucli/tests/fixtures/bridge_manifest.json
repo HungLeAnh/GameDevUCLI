@@ -112,6 +112,77 @@
     "pending": false
   },
   {
+    "type": "build.batch",
+    "params": [
+      "development",
+      "options",
+      "output_dir",
+      "profiles",
+      "targets"
+    ],
+    "pending": true
+  },
+  {
+    "type": "build.cancel",
+    "params": [
+      "job_id"
+    ],
+    "pending": false
+  },
+  {
+    "type": "build.platform",
+    "params": [
+      "subtarget",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "build.profiles",
+    "params": [
+      "activate",
+      "profile"
+    ],
+    "pending": false
+  },
+  {
+    "type": "build.run",
+    "params": [
+      "development",
+      "options",
+      "output_path",
+      "profile",
+      "scenes",
+      "scripting_backend",
+      "subtarget",
+      "target"
+    ],
+    "pending": true
+  },
+  {
+    "type": "build.scenes",
+    "params": [
+      "scenes"
+    ],
+    "pending": false
+  },
+  {
+    "type": "build.settings",
+    "params": [
+      "property",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "build.status",
+    "params": [
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
     "type": "close",
     "params": [],
     "pending": false
@@ -384,6 +455,72 @@
     "pending": false
   },
   {
+    "type": "mat.assign-material-to-renderer",
+    "params": [
+      "materialPath",
+      "searchMethod",
+      "slot",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "mat.color",
+    "params": [
+      "color",
+      "materialPath",
+      "property"
+    ],
+    "pending": false
+  },
+  {
+    "type": "mat.create",
+    "params": [
+      "color",
+      "materialPath",
+      "properties",
+      "property",
+      "shader"
+    ],
+    "pending": false
+  },
+  {
+    "type": "mat.get-material-info",
+    "params": [
+      "materialPath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "mat.set-material-color",
+    "params": [
+      "color",
+      "materialPath",
+      "property"
+    ],
+    "pending": false
+  },
+  {
+    "type": "mat.set-material-shader-property",
+    "params": [
+      "materialPath",
+      "property",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "mat.set-renderer-color",
+    "params": [
+      "color",
+      "mode",
+      "searchMethod",
+      "slot",
+      "target"
+    ],
+    "pending": false
+  },
+  {
     "type": "menu.list",
     "params": [
       "refresh",
@@ -406,6 +543,81 @@
       "scope"
     ],
     "pending": false
+  },
+  {
+    "type": "pkg.add-package",
+    "params": [
+      "package"
+    ],
+    "pending": true
+  },
+  {
+    "type": "pkg.add-registry",
+    "params": [
+      "name",
+      "scopes",
+      "url"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pkg.embed-package",
+    "params": [
+      "package"
+    ],
+    "pending": true
+  },
+  {
+    "type": "pkg.get-package-info",
+    "params": [
+      "package"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pkg.list-packages",
+    "params": [],
+    "pending": true
+  },
+  {
+    "type": "pkg.list-registries",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "pkg.remove-package",
+    "params": [
+      "force",
+      "package"
+    ],
+    "pending": true
+  },
+  {
+    "type": "pkg.remove-registry",
+    "params": [
+      "name",
+      "url"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pkg.resolve-packages",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "pkg.search-packages",
+    "params": [
+      "query"
+    ],
+    "pending": true
+  },
+  {
+    "type": "pkg.status",
+    "params": [
+      "job_id"
+    ],
+    "pending": true
   },
   {
     "type": "prefab.apply",
@@ -614,6 +826,64 @@
     "pending": false
   },
   {
+    "type": "shader.create",
+    "params": [
+      "contents",
+      "contentsEncoded",
+      "encodedContents",
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "shader.delete",
+    "params": [
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "shader.read",
+    "params": [
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "shader.update",
+    "params": [
+      "contents",
+      "contentsEncoded",
+      "encodedContents",
+      "name",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "so.create",
+    "params": [
+      "assetName",
+      "folderPath",
+      "overwrite",
+      "patches",
+      "typeName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "so.modify",
+    "params": [
+      "dryRun",
+      "patches",
+      "target"
+    ],
+    "pending": false
+  },
+  {
     "type": "status",
     "params": [],
     "pending": false
@@ -667,5 +937,234 @@
       "testNames"
     ],
     "pending": true
+  },
+  {
+    "type": "tex.apply-gradient",
+    "params": [
+      "gradientAngle",
+      "gradientType",
+      "height",
+      "palette",
+      "path",
+      "spriteSettings",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tex.apply-noise",
+    "params": [
+      "height",
+      "noiseScale",
+      "octaves",
+      "palette",
+      "path",
+      "spriteSettings",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tex.apply-pattern",
+    "params": [
+      "fillColor",
+      "height",
+      "import_settings",
+      "palette",
+      "path",
+      "pattern",
+      "patternSize",
+      "pixels",
+      "spriteSettings",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tex.create",
+    "params": [
+      "fillColor",
+      "height",
+      "imagePath",
+      "import_settings",
+      "palette",
+      "path",
+      "pattern",
+      "patternSize",
+      "pixels",
+      "spriteSettings",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tex.create-sprite",
+    "params": [
+      "fillColor",
+      "height",
+      "imagePath",
+      "import_settings",
+      "palette",
+      "path",
+      "pattern",
+      "patternSize",
+      "pixels",
+      "spriteSettings",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tex.delete",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tex.modify",
+    "params": [
+      "as_sprite",
+      "import_settings",
+      "path",
+      "setPixels",
+      "spriteSettings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "tex.set-import-settings",
+    "params": [
+      "as_sprite",
+      "import_settings",
+      "path",
+      "spriteSettings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.attach-ui-document",
+    "params": [
+      "panel_settings",
+      "sort_order",
+      "source_asset",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.create",
+    "params": [
+      "contents",
+      "contents_encoded",
+      "encoded_contents",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.create-panel-settings",
+    "params": [
+      "path",
+      "reference_resolution",
+      "scale_mode",
+      "settings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.delete",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.detach-ui-document",
+    "params": [
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.get-visual-tree",
+    "params": [
+      "max_depth",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.link-stylesheet",
+    "params": [
+      "path",
+      "stylesheet"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.list",
+    "params": [
+      "filter_type",
+      "page_number",
+      "page_size",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.modify-visual-element",
+    "params": [
+      "add_classes",
+      "element_name",
+      "enabled",
+      "inline_style",
+      "remove_classes",
+      "style",
+      "target",
+      "text",
+      "toggle_classes",
+      "tooltip",
+      "visible"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.read",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.render-ui",
+    "params": [
+      "file_name",
+      "height",
+      "include_image",
+      "output_folder",
+      "path",
+      "target",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.update",
+    "params": [
+      "contents",
+      "contents_encoded",
+      "encoded_contents",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "uitk.update-panel-settings",
+    "params": [
+      "path",
+      "settings"
+    ],
+    "pending": false
   }
 ]

@@ -37,7 +37,7 @@ namespace Ucli.Editor.Bridge.Tools
             foreach (var entry in map.Properties())
             {
                 if (entry.Name == "shader") continue; // chosen when the material is made
-                if (TrySetShaderProperty(material, entry.Name, entry.Value, out var error))
+                if (TrySetProperty(material, entry.Name, entry.Value, out var error))
                 {
                     applied++;
                     continue;
@@ -53,7 +53,7 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>False with no error when the material has no such shader property; false with an error when the value does not fit it.</summary>
-        private static bool TrySetShaderProperty(Material material, string name, JToken value, out string error)
+        internal static bool TrySetProperty(Material material, string name, JToken value, out string error)
         {
             error = null;
             var property = FindProperty(material, name);

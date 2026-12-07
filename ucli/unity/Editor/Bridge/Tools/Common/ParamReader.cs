@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -12,6 +15,81 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var token = parameters?[key];
             return token == null || token.Type == JTokenType.Null ? null : token.ToString();
+        }
+
+        /// <summary>
+        /// The first present, non-null token among the key and its snake_case / camelCase spellings (`source_asset` and
+        /// `sourceAsset` are one key); null when none is given. Keys typed as `key=value` arrive in either spelling.
+        /// </summary>
+        public static JToken Token(JObject parameters, string key)
+        {
+            if (parameters == null) return null;
+            foreach (var spelling in Spellings(key))
+            {
+                var token = parameters[spelling];
+                if (token != null && token.Type != JTokenType.Null) return token;
+            }
+            return null;
+        }
+
+        /// <summary>The key's value as text, under any of its spellings; null when absent or null.</summary>
+        public static string TextOf(JObject parameters, string key) => Token(parameters, key)?.ToString();
+
+        /// <summary>Like <see cref="Flag"/>, under any spelling of the key.</summary>
+        public static bool? FlagOf(JObject parameters, string key)
+        {
+            var token = Token(parameters, key);
+            if (token == null) return null;
+            if (token.Type == JTokenType.Boolean) return (bool)token;
+            return bool.TryParse(token.ToString(), out var value) ? value : (bool?)null;
+        }
+
+        /// <summary>Like <see cref="Int"/>, under any spelling of the key.</summary>
+        public static int? IntOf(JObject parameters, string key) => Paging.IntOf(Token(parameters, key));
+
+        /// <summary>
+        /// A JSON array or object given as such or as a JSON string (`patches=[...]` typed on a command line arrives parsed,
+        /// one sent as text does not); anything else is returned as it is. Null when the key is absent.
+        /// </summary>
+        public static JToken Structured(JObject parameters, string key) => Structured(Token(parameters, key));
+
+        /// <summary>Like <see cref="Structured(JObject, string)"/> for a token already read.</summary>
+        public static JToken Structured(JToken token)
+        {
+            if (token == null || token.Type != JTokenType.String) return token;
+            var text = token.ToString().TrimStart();
+            if (!text.StartsWith("[") && !text.StartsWith("{")) return token;
+            try
+            {
+                return JToken.Parse(text);
+            }
+            catch (Newtonsoft.Json.JsonException)
+            {
+                return token;
+            }
+        }
+
+        /// <summary>A list of strings from a JSON array, a JSON-array string or a comma-separated string; empty when absent.</summary>
+        public static string[] Strings(JObject parameters, string key)
+        {
+            var token = Structured(parameters, key);
+            if (token == null) return new string[0];
+            if (token is JArray array) return array.Select(item => item.ToString()).ToArray();
+            return token.ToString().Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries)
+                .Select(part => part.Trim()).Where(part => part.Length > 0).ToArray();
+        }
+
+        private static IEnumerable<string> Spellings(string key)
+        {
+            yield return key;
+            var snake = Regex.Replace(key, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant();
+            if (snake != key) yield return snake;
+            if (key.Contains("_"))
+            {
+                var parts = key.Split('_');
+                var camel = parts[0] + string.Concat(parts.Skip(1).Select(part => part.Length == 0 ? part : char.ToUpperInvariant(part[0]) + part.Substring(1)));
+                if (camel != key) yield return camel;
+            }
         }
 
         /// <summary>A bool, or the strings "true"/"false" in any case; null when absent or not a bool.</summary>

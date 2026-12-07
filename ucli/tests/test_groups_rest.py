@@ -13,37 +13,26 @@ from ucli import cli, registry
 from ucli.groups import load_group
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tool_actions.json"
-GROUPS = ("so", "mat", "shader", "tex", "anim", "cam", "gfx", "phys", "vfx", "uitk", "pb", "prof", "pkg",
-          "build", "gen")
+GROUPS = ("anim", "cam", "gfx", "phys", "vfx", "pb", "prof", "gen")
+
+# Tools whose groups moved to ucli's own bridge (test_wire_contract.py covers them): the MCP fixture still lists them.
+MIGRATED_TOOLS = {"manage_scriptable_object", "manage_material", "manage_shader", "manage_texture", "manage_ui",
+                  "manage_packages", "manage_build"}
 
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
     ("manage_camera", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_graphics", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
-    ("manage_material", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
-    ("manage_packages", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_physics", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_probuilder", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_profiler", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
-    ("manage_ui", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("unity_reflect", "get_type"): "moved to ucli's own bridge as `reflect.get-type` (test_wire_contract.py)",
     ("unity_reflect", "get_member"): "moved to ucli's own bridge as `reflect.get-member` (test_wire_contract.py)",
     ("unity_reflect", "search"): "moved to ucli's own bridge as `reflect.search` (test_wire_contract.py)",
-    ("manage_scriptable_object", "createso"): "alias the tool normalizes to `create` (NormalizeAction)",
-    ("manage_scriptable_object", "modifyso"): "alias the tool normalizes to `modify` (NormalizeAction)",
 }
 
 # One representative command per group and the parameters it must send.
 MAPPING_CASES = {
-    "so": (["so", "create", "Foo", "Assets/Data", "bar", "--overwrite"],
-           {"action": "create", "typeName": "Foo", "folderPath": "Assets/Data", "assetName": "bar",
-            "overwrite": True}),
-    "mat": (["mat", "create", "Assets/M.mat", "--shader", "Standard"],
-            {"action": "create", "materialPath": "Assets/M.mat", "shader": "Standard"}),
-    "shader": (["shader", "read", "MyShader", "--path", "Assets/Shaders"],
-               {"action": "read", "name": "MyShader", "path": "Assets/Shaders"}),
-    "tex": (["tex", "create", "Assets/T.png", "--width", "64", "--height", "32"],
-            {"action": "create", "path": "Assets/T.png", "width": 64, "height": 32}),
     "anim": (["anim", "animator-play", "Player", "Idle", "--layer", "1"],
              {"action": "animator_play", "target": "Player", "stateName": "Idle", "layer": 1}),
     "cam": (["cam", "set-lens", "Main Camera", "--fov", "40"],
@@ -54,16 +43,10 @@ MAPPING_CASES = {
              {"action": "raycast", "dimension": "2d", "origin": [0, 1]}),
     "vfx": (["vfx", "particle-play", "Fx", "--by", "name"],
             {"action": "particle_play", "target": "Fx", "searchMethod": "name"}),
-    "uitk": (["uitk", "attach-ui-document", "Panel", "Assets/UI/Main.uxml"],
-             {"action": "attach_ui_document", "target": "Panel", "source_asset": "Assets/UI/Main.uxml"}),
     "pb": (["pb", "create-shape", "Cube"],
            {"action": "create_shape", "properties": {"shapeType": "Cube"}}),
     "prof": (["prof", "get-counters", "Rendering"],
              {"action": "get_counters", "category": "Rendering"}),
-    "pkg": (["pkg", "add-package", "com.unity.cinemachine"],
-            {"action": "add_package", "package": "com.unity.cinemachine"}),
-    "build": (["build", "run", "--target", "android", "--development"],
-              {"action": "build", "target": "android", "development": True}),
     "gen": (["gen", "image", "red cube", "--width", "512"],
             {"action": "generate", "prompt": "red cube", "width": 512}),
 }
@@ -88,7 +71,7 @@ def wire_pairs() -> list[tuple[str, str | None]]:
     pairs = []
     for tool, actions in fixture_actions().items():
         for action in actions or [None]:
-            if (tool, action) not in EXCLUDED:
+            if (tool, action) not in EXCLUDED and tool not in MIGRATED_TOOLS:
                 pairs.append((tool, action))
     return pairs
 
@@ -119,11 +102,9 @@ def test_every_exclusion_still_names_a_real_wire_action():
         assert action in fixture_actions()[tool]
 
 
-def test_color_alias_and_shot_alias_point_at_the_same_actions():
+def test_shot_alias_points_at_the_screenshot_action():
     load_all_groups()
-    color, _ = registry.resolve(["mat", "color"])
     shot, _ = registry.resolve(["cam", "shot"])
-    assert (color.tool, color.action) == ("manage_material", "set_material_color")
     assert (shot.tool, shot.action) == ("manage_camera", "screenshot")
 
 

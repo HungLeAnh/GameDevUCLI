@@ -80,6 +80,13 @@ namespace Ucli.Editor.Bridge
             AssetTools.Register(table);
             ScriptTools.Register(table);
             PrefabTools.Register(table);
+            MaterialTools.Register(table);
+            ShaderTools.Register(table);
+            TextureTools.Register(table);
+            ScriptableObjectTools.Register(table);
+            UiToolkitTools.Register(table);
+            PackageTools.Register(table);
+            BuildTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);
