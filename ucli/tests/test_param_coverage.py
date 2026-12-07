@@ -19,9 +19,8 @@ LOCK_RELATIVE = Path("Packages") / "packages-lock.json"
 PACKAGE_NAME = "com.coplaydev.unity-mcp"
 
 # ucli-local arguments a handler consumes before the call, so they never go on the wire: (group, key) -> why.
-LOCAL_ONLY_KEYS = {
-    ("console", "new"): "`console --new` is popped by read_new and tails the console through a ucli-side cursor",
-}
+# Empty while no MCP-bound spec has one; the specs on ucli's own bridge are checked in test_wire_contract.py.
+LOCAL_ONLY_KEYS = {}
 
 
 def to_snake_case(key: str) -> str:

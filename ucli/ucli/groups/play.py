@@ -74,7 +74,7 @@ def run_here(ctx: Context, params: dict) -> Result:
     if resolve_route(HERE, ctx) == "agent":
         data = runner.call_agent_data(ctx, "here", with_here_fields(ctx, params))
         return Result(True, str(data.get("here", "")), data)
-    state = runner.call_tool(ctx, "get_editor_state", {}).get("data") or {}
+    state = runner.call_tool(ctx, "status", {}).get("data") or {}
     return Result(True, edit_here_line(state), state)
 
 

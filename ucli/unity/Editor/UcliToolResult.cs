@@ -5,7 +5,7 @@ namespace Ucli.Editor
 {
     /// <summary>
     /// What a ucli tool's logic returns, free of any bridge type: success (message + optional data) or an error.
-    /// The MCP adapter (UcliMcpTools) maps it to the bridge's reply.
+    /// BridgeReplies maps it to the bridge's reply.
     /// </summary>
     public sealed class UcliToolResult
     {

@@ -50,6 +50,7 @@ class Spec:
     passthrough: bool = False      # everything after a bare `--` is handed to the handler untouched as "passthrough"
     raw_tail: bool = False         # no parsing at all: every remaining token is handed over as params["argv"]
     default_timeout: float | None = None  # seconds for a command that is slow by nature; --timeout still wins
+    native: bool = False           # served by ucli's own bridge: the request type is `wire_type`, no `tool` or `action`
 
     @property
     def wire_type(self) -> str:

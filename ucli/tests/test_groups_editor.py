@@ -132,7 +132,7 @@ def test_go_find_search_method_and_inactive_flag_reach_the_tool(fake_project, ca
 
 def test_console_collapses_identical_messages_into_one_line_with_a_count(fake_project, capsys):
     entry = fixture("console_entries.json")[0]
-    fake_project.bridge.respond("read_console", [entry, entry, entry])
+    fake_project.bridge.respond("console.errors", [entry, entry, entry])
     code, out = run(capsys, "console", "errors")
     assert code == 0
     assert out.strip() == "E System.InvalidOperationException: Insecure connection not allowed ×3"
@@ -146,17 +146,17 @@ def test_console_line_ends_with_the_first_file_and_line():
 
 
 def test_console_errors_asks_for_errors_and_warnings_as_json_entries(fake_project, capsys):
-    fake_project.bridge.respond("read_console", [])
+    fake_project.bridge.respond("console.errors", [])
     run(capsys, "console", "errors", "--grep", "Firebase", "--count", "5")
-    sent = last_params(fake_project.bridge, "read_console")
-    assert sent == {"action": "get", "types": ["error", "warning"], "format": "json", "filterText": "Firebase", "count": 5}
+    sent = last_params(fake_project.bridge, "console.errors")
+    assert sent == {"types": ["error", "warning"], "format": "json", "filterText": "Firebase", "count": 5}
 
 
-def test_console_clear_sends_the_clear_action(fake_project, capsys):
-    fake_project.bridge.respond("read_console", None, message="Console cleared successfully.")
+def test_console_clear_sends_the_clear_wire_type(fake_project, capsys):
+    fake_project.bridge.respond("console.clear", None, message="Console cleared successfully.")
     code, out = run(capsys, "console", "clear")
     assert (code, out.strip()) == (0, "Console cleared successfully.")
-    assert last_params(fake_project.bridge, "read_console") == {"action": "clear"}
+    assert last_params(fake_project.bridge, "console.clear") == {}
 
 
 def test_console_listing_is_capped_by_limit():
@@ -437,11 +437,11 @@ def console_page(count, *messages):
 
 
 def reads_of(fake):
-    return fake.requests_of("ucli_console")
+    return fake.requests_of("console.read")
 
 
 def test_console_new_prints_the_entries_added_since_the_previous_call(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [
+    fake_project.bridge.respond_sequence("console.read", [
         success(console_page(2, ("error", "first"), ("warning", "second"))),
         success(console_page(3, ("error", "third")))])
     _, first = run(capsys, "console", "--new")
@@ -452,7 +452,7 @@ def test_console_new_prints_the_entries_added_since_the_previous_call(fake_proje
 
 
 def test_console_new_prints_nothing_new_when_the_console_did_not_grow(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [success(console_page(1, ("error", "once"))),
+    fake_project.bridge.respond_sequence("console.read", [success(console_page(1, ("error", "once"))),
                                                            success(console_page(1))])
     run(capsys, "console", "--new")
     code, out = run(capsys, "console", "--new")
@@ -460,7 +460,7 @@ def test_console_new_prints_nothing_new_when_the_console_did_not_grow(fake_proje
 
 
 def test_console_new_rereads_from_the_start_when_the_console_was_cleared(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [
+    fake_project.bridge.respond_sequence("console.read", [
         success(console_page(5, ("error", "old"))), success(console_page(1)),
         success(console_page(1, ("error", "after clear")))])
     run(capsys, "console", "--new")
@@ -470,7 +470,7 @@ def test_console_new_rereads_from_the_start_when_the_console_was_cleared(fake_pr
 
 
 def test_console_new_after_a_clear_continues_from_the_new_count(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [
+    fake_project.bridge.respond_sequence("console.read", [
         success(console_page(5)), success(console_page(1)), success(console_page(1)), success(console_page(2))])
     for _ in range(3):
         run(capsys, "console", "--new")
@@ -478,86 +478,86 @@ def test_console_new_after_a_clear_continues_from_the_new_count(fake_project, ca
 
 
 def test_console_new_sends_type_and_grep_and_dedupes_repeats(fake_project, capsys):
-    fake_project.bridge.respond("ucli_console", console_page(
+    fake_project.bridge.respond("console.read", console_page(
         2, ("error", "same"), ("error", "same")))
     _, out = run(capsys, "console", "--new", "--type", "error,warning", "--grep", "sam.")
-    sent = last_params(fake_project.bridge, "ucli_console")
-    assert (sent["types"], sent["grep"], sent["action"]) == (["error", "warning"], "sam.", "read")
+    sent = last_params(fake_project.bridge, "console.read")
+    assert (sent["types"], sent["grep"]) == (["error", "warning"], "sam.")
     assert out.strip() == "E same ×2"
 
 
 def test_console_new_defaults_to_the_subcommands_types(fake_project, capsys):
-    fake_project.bridge.respond("ucli_console", console_page(0))
+    fake_project.bridge.respond("console.read", console_page(0))
     run(capsys, "console", "all", "--new")
-    assert last_params(fake_project.bridge, "ucli_console")["types"] == ["all"]
+    assert last_params(fake_project.bridge, "console.read")["types"] == ["all"]
 
 
 def test_console_new_cursors_are_kept_per_project(fake_project, capsys, state_home):
-    fake_project.bridge.respond("ucli_console", console_page(4))
+    fake_project.bridge.respond("console.read", console_page(4))
     run(capsys, "console", "--new")
     saved = sorted(p.name for p in state_home.glob("console_cursor_*.json"))
     assert saved == [f"console_cursor_{fake_project.hash}.json"]
 
 
-def test_console_without_new_still_reads_through_read_console(fake_project, capsys):
-    fake_project.bridge.respond("read_console", [])
+def test_console_without_new_reads_through_the_console_wire_type(fake_project, capsys):
+    fake_project.bridge.respond("console", [])
     run(capsys, "console", "--type", "log")
-    assert last_params(fake_project.bridge, "read_console")["types"] == ["log"]
-    assert fake_project.bridge.requests_of("ucli_console") == []
+    assert last_params(fake_project.bridge, "console")["types"] == ["log"]
+    assert fake_project.bridge.requests_of("console.read") == []
 
 
 # ---- assets / prefab / missing mappings ---------------------------------------------------------
 
 def test_asset_deps_sends_the_path_and_recursive_flag(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 2, "items": ["Assets/a.mat", "Assets/b.png"]})
+    fake_project.bridge.respond("asset.deps", {"total": 2, "items": ["Assets/a.mat", "Assets/b.png"]})
     _, out = run(capsys, "asset", "deps", "Assets/x.prefab", "--recursive")
-    assert last_params(fake_project.bridge, "ucli_assets") == {"action": "deps", "path": "Assets/x.prefab", "recursive": True}
+    assert last_params(fake_project.bridge, "asset.deps") == {"path": "Assets/x.prefab", "recursive": True}
     assert out.splitlines() == ["Assets/a.mat", "Assets/b.png"]
 
 
 def test_asset_refs_sends_the_in_filter(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 1, "items": ["Assets/p.prefab x2"]})
+    fake_project.bridge.respond("asset.refs", {"total": 1, "items": ["Assets/p.prefab x2"]})
     _, out = run(capsys, "asset", "refs", "Assets/a.mat", "--in", "t:Prefab|t:Scene")
-    assert last_params(fake_project.bridge, "ucli_assets") == {"action": "refs", "path": "Assets/a.mat", "in": "t:Prefab|t:Scene"}
+    assert last_params(fake_project.bridge, "asset.refs") == {"path": "Assets/a.mat", "in": "t:Prefab|t:Scene"}
     assert out.strip() == "Assets/p.prefab x2"
 
 
 def test_asset_refs_with_no_hits_says_none(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 0, "items": []})
+    fake_project.bridge.respond("asset.refs", {"total": 0, "items": []})
     _, out = run(capsys, "asset", "refs", "Assets/a.mat")
     assert out.strip() == "none"
 
 
 def test_item_list_reports_how_many_the_tool_cut_off(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 5, "items": ["a", "b"]})
+    fake_project.bridge.respond("asset.refs", {"total": 5, "items": ["a", "b"]})
     _, out = run(capsys, "asset", "refs", "Assets/a.mat")
     assert out.splitlines() == ["a", "b", "… +3 more (--limit)"]
 
 
 @pytest.mark.parametrize("action", ["overrides", "apply", "revert"])
 def test_prefab_instance_actions_send_the_object_path(fake_project, capsys, action):
-    fake_project.bridge.respond("ucli_prefab", {"total": 0, "items": []}, message="done")
+    fake_project.bridge.respond(f"prefab.{action}", {"total": 0, "items": []}, message="done")
     run(capsys, "prefab", action, "/Level/Door")
-    assert last_params(fake_project.bridge, "ucli_prefab") == {"action": action, "path": "/Level/Door"}
+    assert last_params(fake_project.bridge, f"prefab.{action}") == {"path": "/Level/Door"}
 
 
 def test_prefab_apply_prints_the_tools_message(fake_project, capsys):
-    fake_project.bridge.respond("ucli_prefab", None, message="applied /Door to Assets/Door.prefab")
+    fake_project.bridge.respond("prefab.apply", None, message="applied /Door to Assets/Door.prefab")
     _, out = run(capsys, "prefab", "apply", "/Door")
     assert out.strip() == "applied /Door to Assets/Door.prefab"
 
 
 def test_missing_scans_the_scene_by_default(fake_project, capsys):
-    fake_project.bridge.respond("ucli_missing", {"total": 1, "items": ["/Door (missing script)"]})
+    fake_project.bridge.respond("missing", {"total": 1, "items": ["/Door (missing script)"]})
     _, out = run(capsys, "missing")
-    assert last_params(fake_project.bridge, "ucli_missing") == {"action": "scan", "scope": "scene"}
+    assert last_params(fake_project.bridge, "missing") == {"scope": "scene"}
     assert out.strip() == "/Door (missing script)"
 
 
 def test_missing_prefabs_scans_the_given_folder(fake_project, capsys):
-    fake_project.bridge.respond("ucli_missing", {"total": 0, "items": []})
+    fake_project.bridge.respond("missing", {"total": 0, "items": []})
     run(capsys, "missing", "--prefabs", "Assets/Prefabs")
-    assert last_params(fake_project.bridge, "ucli_missing") == {"action": "scan", "scope": "prefabs", "path": "Assets/Prefabs"}
+    assert last_params(fake_project.bridge, "missing") == {"scope": "prefabs", "path": "Assets/Prefabs"}
 
 
 # ---- test run: a job whose assertions failed (real Editor package payload shape) ---------------

@@ -12,6 +12,8 @@ namespace Ucli.Editor
         public string Message;   // first line only
         public string File;
         public int Line;
+        public string Kind;      // Error | Warning | Log | Exception | Assert
+        public string FullMessage; // the whole message, stack trace included
     }
 
     /// <summary>Reads the Editor console through the internal UnityEditor.LogEntries API (reflection).</summary>
@@ -24,6 +26,10 @@ namespace Ucli.Editor
         private const int ErrorModeMask = (1 << 0) | (1 << 1) | (1 << 4) | (1 << 6) | (1 << 8) | (1 << 11)
                                           | (1 << 13) | (1 << 17) | (1 << 21) | (1 << 22);
         private const int WarningModeMask = (1 << 7) | (1 << 9) | (1 << 12);
+        private const int ExceptionModeMask = 1 << 17;
+        private const int AssertModeMask = (1 << 1) | (1 << 21);
+        private const string ExceptionKind = "Exception";
+        private const string AssertKind = "Assert";
         // ConsoleWindow.ConsoleFlags: the window's Collapse toggle and its Log/Warning/Error filters change what LogEntries
         // returns, so reads pin the view to "every entry, uncollapsed" and put the user's setting back afterwards.
         private const int CollapseFlag = 1 << 0;
@@ -36,6 +42,7 @@ namespace Ucli.Editor
         private static readonly MethodInfo StartGetting = EntriesType?.GetMethod("StartGettingEntries", AnyMember);
         private static readonly MethodInfo EndGetting = EntriesType?.GetMethod("EndGettingEntries", AnyMember);
         private static readonly MethodInfo GetEntry = EntriesType?.GetMethod("GetEntryInternal", AnyMember);
+        private static readonly MethodInfo ClearEntries = EntriesType?.GetMethod("Clear", AnyMember);
         private static readonly FieldInfo ModeField = EntryType?.GetField("mode", AnyMember);
         private static readonly FieldInfo MessageField = EntryType?.GetField("message", AnyMember);
         private static readonly FieldInfo FileField = EntryType?.GetField("file", AnyMember);
@@ -44,6 +51,13 @@ namespace Ucli.Editor
 
         public static bool IsAvailable => StartGetting != null && EndGetting != null && GetEntry != null
                                           && ModeField != null && MessageField != null && FileField != null && LineField != null;
+
+        /// <summary>Empties the Editor console, as the window's Clear button does.</summary>
+        public static void Clear()
+        {
+            if (ClearEntries == null) throw new InvalidOperationException("UnityEditor.LogEntries.Clear is not reflectable in this Unity version");
+            ClearEntries.Invoke(null, null);
+        }
 
         public static int Count()
         {
@@ -94,14 +108,29 @@ namespace Ucli.Editor
         {
             var message = (string)MessageField.GetValue(raw) ?? "";
             var newline = message.IndexOf('\n');
+            var mode = (int)ModeField.GetValue(raw);
             return new ConsoleEntry
             {
                 Index = index,
-                Type = TypeOfMode((int)ModeField.GetValue(raw)),
+                Type = TypeOfMode(mode),
                 Message = newline < 0 ? message : message.Substring(0, newline),
                 File = (string)FileField.GetValue(raw) ?? "",
                 Line = (int)LineField.GetValue(raw),
+                Kind = KindOfMode(mode),
+                FullMessage = message,
             };
+        }
+
+        private static string KindOfMode(int mode)
+        {
+            if ((mode & ExceptionModeMask) != 0) return ExceptionKind;
+            if ((mode & AssertModeMask) != 0) return AssertKind;
+            switch (TypeOfMode(mode))
+            {
+                case ErrorType: return "Error";
+                case WarningType: return "Warning";
+                default: return "Log";
+            }
         }
 
         private static string TypeOfMode(int mode)

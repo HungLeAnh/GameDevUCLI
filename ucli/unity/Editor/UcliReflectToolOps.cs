@@ -4,7 +4,7 @@ using Newtonsoft.Json.Linq;
 namespace Ucli.Editor
 {
     /// <summary>
-    /// Logic of the bridge tool `ucli_reflect`: get | set | dump | find | invoke over UcliPath, with no compile step.
+    /// Logic of the wire types `get`, `set`, `dump`, `find` and `invoke` (UcliOwnTools adds the action): get | set | dump | find | invoke over UcliPath, with no compile step.
     /// params: action, expr, value (set), depth (dump), limit (find). The work is UcliReflectOps, shared with the agent.
     /// </summary>
     public static class UcliReflectToolOps

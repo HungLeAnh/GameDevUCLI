@@ -14,7 +14,7 @@ from ucli.groups import load_group
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tool_actions.json"
 GROUPS = ("so", "mat", "shader", "tex", "anim", "cam", "gfx", "phys", "vfx", "uitk", "pb", "prof", "pkg",
-          "build", "reflect", "gen")
+          "build", "gen")
 
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
@@ -26,6 +26,9 @@ EXCLUDED = {
     ("manage_probuilder", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_profiler", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_ui", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
+    ("unity_reflect", "get_type"): "moved to ucli's own bridge as `reflect.get-type` (test_wire_contract.py)",
+    ("unity_reflect", "get_member"): "moved to ucli's own bridge as `reflect.get-member` (test_wire_contract.py)",
+    ("unity_reflect", "search"): "moved to ucli's own bridge as `reflect.search` (test_wire_contract.py)",
     ("manage_scriptable_object", "createso"): "alias the tool normalizes to `create` (NormalizeAction)",
     ("manage_scriptable_object", "modifyso"): "alias the tool normalizes to `modify` (NormalizeAction)",
 }
@@ -61,8 +64,6 @@ MAPPING_CASES = {
             {"action": "add_package", "package": "com.unity.cinemachine"}),
     "build": (["build", "run", "--target", "android", "--development"],
               {"action": "build", "target": "android", "development": True}),
-    "reflect": (["reflect", "get-member", "UnityEngine.Transform", "position"],
-                {"action": "get_member", "class_name": "UnityEngine.Transform", "member_name": "position"}),
     "gen": (["gen", "image", "red cube", "--width", "512"],
             {"action": "generate", "prompt": "red cube", "width": 512}),
 }

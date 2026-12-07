@@ -49,7 +49,7 @@ def settle_dual_routes(ctx: Context, lines: list[BatchLine]) -> list[BatchLine]:
 
 
 def _is_dual_bridge_tool(spec: registry.Spec) -> bool:
-    return spec.route == "bridge" and spec.handler is not None and spec.tool is not None
+    return spec.route == "bridge" and spec.handler is not None and spec.native
 
 
 def partition_runs(lines: list[BatchLine]) -> list[list[BatchLine]]:

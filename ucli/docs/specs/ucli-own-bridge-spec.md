@@ -70,14 +70,14 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 
 ## Slice 3: ucli's own tools off MCP (reflect ops, console, missing, assets, prefab)
 
-- [ ] `Ucli.Editor` compiles in a project without `com.coplaydev.unity-mcp`
-- [ ] No ucli assembly references any `MCPForUnity` assembly
-- [ ] `get`, `set`, `invoke`, `dump` and `find` work in Edit mode over ucli's bridge
-- [ ] `ucli reflect search|get-type|get-member` works
-- [ ] `console`, `console errors|log|all|clear` and `console --new` print the same output as today
-- [ ] `missing`, `asset refs|deps|components` and `prefab overrides|apply|revert|hierarchy` print the same output as today
-- [ ] `here` in Edit mode works
-- [ ] An unknown tool name gets an `unknown tool <name>` error that lists no internals
+- [x] `Ucli.Editor` compiles in a project without `com.coplaydev.unity-mcp`
+- [x] No ucli assembly references any `MCPForUnity` assembly
+- [x] `get`, `set`, `invoke`, `dump` and `find` work in Edit mode over ucli's bridge
+- [x] `ucli reflect search|get-type|get-member` works
+- [x] `console`, `console errors|log|all|clear` and `console --new` print the same output as today
+- [x] `missing`, `asset refs|deps|components` and `prefab overrides|apply|revert|hierarchy` print the same output as today
+- [x] `here` in Edit mode works
+- [x] An unknown tool name gets an `unknown tool <name>` error that lists no internals
 
 ## Slice 4: The dev loop: exec, refresh, tests
 

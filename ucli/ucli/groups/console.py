@@ -1,4 +1,4 @@
-"""console: the Unity console, deduplicated (read_console); `--new` tails it through a per-project cursor (ucli_console)."""
+"""console: the Unity console, deduplicated; `--new` tails it through a per-project cursor (wire type `console.read`)."""
 from __future__ import annotations
 
 from functools import partial
@@ -7,9 +7,9 @@ from .. import project, runner, state
 from ..context import Context, Result
 from ..output import format_result
 from ..registry import Spec
-from .dsl import bridge_spec, flag, opt
+from .dsl import flag, native_spec, opt
 
-TOOL = "ucli_console"
+READ_WIRE_TYPE = "console.read"
 CLEARED_NOTICE = "(console was cleared)"
 
 _READ_ARGS = [opt("grep", "filterText", help="case-insensitive substring (a regex with --new)"),
@@ -27,8 +27,7 @@ def read_new(ctx: Context, spec: Spec, params: dict) -> Result:
     """Entries logged since the last `--new` call. A console that shrank was cleared: read it from the start."""
     key = cursor_key(ctx)
     cursor = int(state.load_json(key, 0))
-    request = {"action": "read", "types": params.get("types") or spec.fixed.get("types"),
-               "grep": params.get("filterText"), "from": cursor}
+    request = {"types": params.get("types") or spec.fixed.get("types"), "grep": params.get("filterText"), "from": cursor}
     data = _read_entries(ctx, request)
     notice = ""
     if data["count"] < cursor:
@@ -42,7 +41,7 @@ def read_new(ctx: Context, spec: Spec, params: dict) -> Result:
 
 
 def _read_entries(ctx: Context, request: dict) -> dict:
-    return runner.call_tool(ctx, TOOL, {k: v for k, v in request.items() if v is not None}).get("data") or {}
+    return runner.call_tool(ctx, READ_WIRE_TYPE, {k: v for k, v in request.items() if v is not None}).get("data") or {}
 
 
 def run_console(spec: Spec, ctx: Context, params: dict) -> Result:
@@ -52,8 +51,8 @@ def run_console(spec: Spec, ctx: Context, params: dict) -> Result:
 
 
 def _read_spec(name: str | None, types: list[str], help: str) -> None:
-    spec = bridge_spec("console", name, "read_console", "get", list(_READ_ARGS), fmt="console",
-                       fixed={"types": types, "format": "json"}, help=help)
+    spec = native_spec("console", name, list(_READ_ARGS), fmt="console", fixed={"types": types, "format": "json"},
+                       help=help)
     spec.handler = partial(run_console, spec)
 
 
@@ -61,4 +60,4 @@ _read_spec(None, ["error", "warning"], "errors and warnings, deduplicated: E|W m
 _read_spec("errors", ["error", "warning"], "errors and warnings, deduplicated")
 _read_spec("log", ["log"], "plain log lines, deduplicated")
 _read_spec("all", ["all"], "everything, deduplicated")
-bridge_spec("console", "clear", "read_console", "clear", help="clear the console")
+native_spec("console", "clear", help="clear the console")

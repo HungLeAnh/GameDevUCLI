@@ -1,7 +1,7 @@
 """asset: search, inspect and edit project assets (manage_asset)."""
 from __future__ import annotations
 
-from .dsl import bridge_spec, flag, opt, pos, set_option
+from .dsl import bridge_spec, flag, native_spec, opt, pos, set_option
 
 _PATH = pos("path", help="Assets/...")
 
@@ -12,7 +12,7 @@ bridge_spec("asset", "search", "manage_asset", "search",
             help="find assets")
 bridge_spec("asset", "info", "manage_asset", "get_info", [_PATH, flag("preview", "generatePreview")],
             help="asset details")
-bridge_spec("asset", "components", "manage_asset", "get_components", [_PATH], help="components on a prefab asset")
+native_spec("asset", "components", [_PATH], help="components on a prefab asset")
 bridge_spec("asset", "create", "manage_asset", "create",
             [_PATH, pos("type", "assetType", help="Material|Folder|ScriptableObject|..."),
              set_option("properties", "property=value; repeatable")], help="create an asset")
@@ -24,11 +24,10 @@ bridge_spec("asset", "delete", "manage_asset", "delete", [_PATH], help="delete a
 bridge_spec("asset", "move", "manage_asset", "move", [_PATH, pos("destination")], help="move or rename an asset")
 bridge_spec("asset", "duplicate", "manage_asset", "duplicate", [_PATH, pos("destination")], help="duplicate an asset")
 
-_REFERENCES_TOOL = "ucli_assets"
 REFS_DEFAULT_TIMEOUT = 180.0  # a cold GUID search over a real project takes ~70 s
-bridge_spec("asset", "deps", _REFERENCES_TOOL, "deps", [_PATH, flag("recursive", help="include indirect dependencies")],
+native_spec("asset", "deps", [_PATH, flag("recursive", help="include indirect dependencies")],
             fmt="item_list", help="assets this asset depends on")
-bridge_spec("asset", "refs", _REFERENCES_TOOL, "refs",
+native_spec("asset", "refs",
             [_PATH, opt("in", help="narrow the search, e.g. 't:Prefab|t:Scene' (default: every text asset)")],
             fmt="item_list", default_timeout=REFS_DEFAULT_TIMEOUT,
             help="assets whose serialized data references this asset (GUID search)")

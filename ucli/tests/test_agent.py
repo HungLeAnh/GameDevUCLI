@@ -151,7 +151,7 @@ def test_here_sends_the_project_config_fields_as_extra(agent, fake_project, caps
 
 
 def test_here_falls_back_to_the_bridge_in_edit_mode(fake_project, capsys):
-    fake_project.bridge.respond("get_editor_state", EDIT_MODE_STATE)
+    fake_project.bridge.respond("status", EDIT_MODE_STATE)
     code, out = run(capsys, "here")
     assert (code, out) == (0, "edit scene=MainMenu compiling=no\n")
 
@@ -159,7 +159,7 @@ def test_here_falls_back_to_the_bridge_in_edit_mode(fake_project, capsys):
 def test_here_says_when_the_editor_plays_without_an_agent(fake_project, capsys):
     state = json.loads(json.dumps(EDIT_MODE_STATE))
     state["editor"]["play_mode"]["is_playing"] = True
-    fake_project.bridge.respond("get_editor_state", state)
+    fake_project.bridge.respond("status", state)
     code, out = run(capsys, "here")
     assert out == "play scene=MainMenu compiling=no agent=none\n"
 
@@ -223,7 +223,7 @@ def test_get_goes_to_the_agent_while_playing(agent, fake_project, capsys):
     code, out = run(capsys, "get", "S:Player.health")
     assert (code, out) == (0, "10\n")
     assert agent.requests_of("get") == [{"expr": "S:Player.health"}]
-    assert fake_project.bridge.requests_of("ucli_reflect") == []
+    assert fake_project.bridge.requests_of("get") == []
 
 
 def test_set_dump_and_invoke_go_to_the_agent_while_playing(agent, capsys):
@@ -245,7 +245,7 @@ def test_find_goes_to_the_agent_with_the_default_limit(agent, capsys):
 
 
 def test_asset_expressions_stay_on_the_bridge_while_playing(agent, fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"value": "Hero (Sprite)"})
+    fake_project.bridge.respond("get", {"value": "Hero (Sprite)"})
     code, out = run(capsys, "get", "A:Assets/Hero.png")
     assert out == "Hero (Sprite)\n"
     assert agent.requests_of("get") == []

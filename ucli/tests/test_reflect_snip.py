@@ -1,4 +1,4 @@
-"""Slice 4: get / set / dump / find / invoke (bridge tool ucli_reflect) and the snip group, against FakeBridge."""
+"""get / set / dump / find / invoke (wire types of the same names on ucli's own bridge) and the snip group, against FakeBridge."""
 import pytest
 
 from tests.fakes import success, tool_failure
@@ -11,59 +11,59 @@ def run(capsys, *argv):
     return code, capsys.readouterr().out
 
 
-def last_params(fake, tool="ucli_reflect"):
-    return fake.requests_of(tool)[-1]
+def last_params(fake, wire_type):
+    return fake.requests_of(wire_type)[-1]
 
 
 # ---- reflect ops: spec -> params ----------------------------------------------------------------
 
 def test_get_sends_the_expression_and_prints_the_value(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"value": "2022.3.62f3"})
+    fake_project.bridge.respond("get", {"value": "2022.3.62f3"})
     code, out = run(capsys, "get", "T:UnityEngine.Application.unityVersion")
     assert code == 0
     assert out.strip() == "2022.3.62f3"
-    assert last_params(fake_project.bridge) == {"action": "get", "expr": "T:UnityEngine.Application.unityVersion"}
+    assert last_params(fake_project.bridge, "get") == {"expr": "T:UnityEngine.Application.unityVersion"}
 
 
 def test_set_sends_the_value_as_text_and_prints_the_value_read_back(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"value": "(1,2,3)"})
+    fake_project.bridge.respond("set", {"value": "(1,2,3)"})
     code, out = run(capsys, "set", "G:/Cube.transform.position", "(1,2,3)")
     assert code == 0
     assert out.strip() == "(1,2,3)"
-    assert last_params(fake_project.bridge) == {
-        "action": "set", "expr": "G:/Cube.transform.position", "value": "(1,2,3)"}
+    assert last_params(fake_project.bridge, "set") == {
+        "expr": "G:/Cube.transform.position", "value": "(1,2,3)"}
 
 
 def test_set_keeps_a_numeric_value_as_the_text_the_user_typed(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"value": "5"})
+    fake_project.bridge.respond("set", {"value": "5"})
     run(capsys, "set", "S:Foo.health", "5")
-    assert last_params(fake_project.bridge)["value"] == "5"
+    assert last_params(fake_project.bridge, "set")["value"] == "5"
 
 
 def test_dump_sends_the_depth_and_prints_the_text_verbatim(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"text": "Screen (static)\n  width: 1080"})
+    fake_project.bridge.respond("dump", {"text": "Screen (static)\n  width: 1080"})
     code, out = run(capsys, "dump", "T:UnityEngine.Screen", "--depth", "3")
     assert code == 0
     assert out == "Screen (static)\n  width: 1080\n"
-    assert last_params(fake_project.bridge) == {"action": "dump", "expr": "T:UnityEngine.Screen", "depth": 3}
+    assert last_params(fake_project.bridge, "dump") == {"expr": "T:UnityEngine.Screen", "depth": 3}
 
 
 def test_invoke_sends_the_call_expression_and_prints_the_returned_value(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"value": "5"})
+    fake_project.bridge.respond("invoke", {"value": "5"})
     code, out = run(capsys, "invoke", "S:Foo.Add(2,3)")
     assert out.strip() == "5"
-    assert last_params(fake_project.bridge) == {"action": "invoke", "expr": "S:Foo.Add(2,3)"}
+    assert last_params(fake_project.bridge, "invoke") == {"expr": "S:Foo.Add(2,3)"}
 
 
 def test_invoke_of_a_void_method_prints_ok(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", None)
+    fake_project.bridge.respond("invoke", None)
     code, out = run(capsys, "invoke", "S:Foo.Ping()")
     assert code == 0
     assert out.strip() == "ok"
 
 
 def test_a_failed_reflection_prints_one_error_line_and_exits_1(fake_project, capsys):
-    fake_project.bridge.respond_failure("ucli_reflect", "null at .other (cannot read .health)")
+    fake_project.bridge.respond_failure("get", "null at .other (cannot read .health)")
     code, out = run(capsys, "get", "S:Foo.other.health")
     assert code == 1
     assert out.strip() == "error: null at .other (cannot read .health)"
@@ -72,21 +72,21 @@ def test_a_failed_reflection_prints_one_error_line_and_exits_1(fake_project, cap
 # ---- find -----------------------------------------------------------------------------------------
 
 def test_find_prints_one_line_per_hit_and_sends_the_default_limit(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"total": 2, "items": ["/A (Button)", "/B (Button)"]})
+    fake_project.bridge.respond("find", {"total": 2, "items": ["/A (Button)", "/B (Button)"]})
     code, out = run(capsys, "find", "Button")
     assert out.splitlines() == ["/A (Button)", "/B (Button)"]
-    assert last_params(fake_project.bridge) == {"action": "find", "expr": "Button", "limit": 50}
+    assert last_params(fake_project.bridge, "find") == {"expr": "Button", "limit": 50}
 
 
 def test_find_forwards_the_global_limit_and_reports_how_many_were_cut(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"total": 7, "items": ["/A (Button)", "/B (Button)"]})
+    fake_project.bridge.respond("find", {"total": 7, "items": ["/A (Button)", "/B (Button)"]})
     code, out = run(capsys, "find", "Button", "--limit", "2")
-    assert last_params(fake_project.bridge)["limit"] == 2
+    assert last_params(fake_project.bridge, "find")["limit"] == 2
     assert out.splitlines()[-1] == "… +5 more (--limit)"
 
 
 def test_find_with_no_hits_says_so(fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"total": 0, "items": []})
+    fake_project.bridge.respond("find", {"total": 0, "items": []})
     code, out = run(capsys, "find", "Nothing")
     assert out.strip() == "no matches"
 
@@ -95,8 +95,8 @@ def test_find_with_no_hits_says_so(fake_project, capsys):
 
 def test_batch_sends_consecutive_reflect_lines_as_one_batch_execute(fake_project, capsys, monkeypatch):
     fake_project.bridge.respond("batch_execute", {"results": [
-        {"tool": "ucli_reflect", "callSucceeded": True, "result": success({"value": "1"})["result"]},
-        {"tool": "ucli_reflect", "callSucceeded": True, "result": success({"value": "2"})["result"]}]})
+        {"tool": "get", "callSucceeded": True, "result": success({"value": "1"})["result"]},
+        {"tool": "get", "callSucceeded": True, "result": success({"value": "2"})["result"]}]})
     monkeypatch.setattr("sys.stdin", __import__("io").StringIO("get S:A.x\nget S:A.y\n"))
     code, out = run(capsys, "batch")
     assert len(fake_project.bridge.requests_of("batch_execute")) == 1

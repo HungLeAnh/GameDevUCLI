@@ -2,8 +2,7 @@
     "name": "Ucli.Editor",
     "rootNamespace": "Ucli.Editor",
     "references": [
-        "Ucli.Runtime",
-        "MCPForUnity.Editor"
+        "Ucli.Runtime"
     ],
     "includePlatforms": [
         "Editor"
@@ -16,12 +15,6 @@
     ],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [
-        {
-            "name": "com.coplaydev.unity-mcp",
-            "expression": "0.0.1",
-            "define": "UCLI_MCP_FOR_UNITY"
-        }
-    ],
+    "versionDefines": [],
     "noEngineReferences": false
 }

@@ -59,8 +59,7 @@ namespace Ucli.Editor.Bridge
         internal static BridgeHost CreateForEditor(bool isAssetImportWorker, BridgeDiscoveryFile discoveryFile)
         {
             if (isAssetImportWorker) return null;
-            var table = new BridgeToolTable();
-            EditorTools.Register(table);
+            var table = BuildToolTable();
             var mainThread = new BridgeMainThread(SynchronizationContext.Current);
             mainThread.Init();
             var host = new BridgeHost(table, new BridgeSessionState(), discoveryFile, () => BridgeSettings.IsEnabled,
@@ -69,6 +68,16 @@ namespace Ucli.Editor.Bridge
             EditorApplication.quitting += host.Shutdown;
             host.Start();
             return host;
+        }
+
+        /// <summary>Every wire type the Editor's bridge serves.</summary>
+        internal static BridgeToolTable BuildToolTable()
+        {
+            var table = new BridgeToolTable();
+            EditorTools.Register(table);
+            UcliOwnTools.Register(table);
+            BridgeManifest.Register(table);
+            return table;
         }
 
         internal BridgeHost(BridgeToolTable table, BridgeSessionState session, BridgeDiscoveryFile discoveryFile,

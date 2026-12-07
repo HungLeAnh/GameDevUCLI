@@ -52,6 +52,15 @@ def bridge_spec(group: str, name: str | None, tool: str, action: str | None = No
     return spec
 
 
+def native_spec(group: str, name: str | None, args: list[Arg] | None = None, *, fmt: str = "auto",
+                fixed: dict | None = None, help: str = "", default_timeout: float | None = None) -> Spec:
+    """A command ucli's own bridge serves: the request type is the spec's `wire_type`, params come from its args."""
+    spec = Spec(group=group, name=name, route="bridge", native=True, args=args or [], fixed=fixed or {}, fmt=fmt,
+                help=help, default_timeout=default_timeout)
+    register(spec)
+    return spec
+
+
 def spec_name(action: str) -> str:
     """Spec word for a tool action: kebab-case, one token (`bake_start` -> `bake-start`)."""
     return action.replace("_", "-")
@@ -89,11 +98,10 @@ def agent_spec(group: str, name: str | None, handler: Callable[[Context, dict], 
 
 
 def dual_spec(group: str, name: str | None, handler: Callable[[Context, dict], Result],
-              args: list[Arg] | None = None, *, tool: str | None = None, action: str | None = None, fmt: str = "auto",
-              help: str = "") -> Spec:
+              args: list[Arg] | None = None, *, native: bool = False, fmt: str = "auto", help: str = "") -> Spec:
     """Runs on the agent while the game plays (or on a device), else on the bridge; the handler asks
-    route.resolve_route. With a `tool`, its bridge side is that one tool call (batchable in Edit mode)."""
-    spec = Spec(group=group, name=name, route="bridge", tool=tool, action=action, args=args or [], fmt=fmt,
+    route.resolve_route. A `native` one's bridge side is that one wire type (batchable in Edit mode)."""
+    spec = Spec(group=group, name=name, route="bridge", native=native, args=args or [], fmt=fmt,
                 handler=handler, help=help)
     register(spec)
     return spec

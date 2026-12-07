@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace Ucli.Editor
 {
     /// <summary>
-    /// Logic of the bridge tool `ucli_missing`: scan. params: scope (`scene` = every loaded scene, default; `prefabs` = prefab
+    /// Logic of the wire type `missing`: scan. params: scope (`scene` = every loaded scene, default; `prefabs` = prefab
     /// assets under `path`), path (folder, for prefabs), limit.
     /// Returns `{total, items}`; lines are `/path Comp.field`, or `/path (missing script)`; prefab lines are
     /// prefixed with `Assets/x.prefab:`.

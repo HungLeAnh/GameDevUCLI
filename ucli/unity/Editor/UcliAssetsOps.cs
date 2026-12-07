@@ -9,7 +9,7 @@ using UnityEditor;
 namespace Ucli.Editor
 {
     /// <summary>
-    /// Logic of the bridge tool `ucli_assets`: deps | refs.
+    /// Logic of the wire types `asset.deps` and `asset.refs` (UcliOwnTools adds the action): deps | refs.
     /// deps: path, recursive (bool). Lists what the asset depends on (AssetDatabase.GetDependencies).
     /// refs: path, in (`t:Prefab|t:Scene`, optional filter), limit. Lists text-serialized assets whose YAML
     /// mentions the asset's GUID, as `path` or `path xN` when it appears more than once.
