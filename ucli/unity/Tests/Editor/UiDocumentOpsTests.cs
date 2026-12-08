@@ -37,6 +37,22 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void AttachingAgainReusesTheDocumentAndItsChangeIsOneUndo()
+        {
+            Assert.IsTrue(Attach().IsSuccess);
+            var document = Root.GetComponent<UIDocument>();
+            document.sortingOrder = 1;
+            UnityEditor.Undo.IncrementCurrentGroup();
+
+            Assert.IsTrue(Attach().IsSuccess);
+            Assert.AreEqual(1, Root.GetComponents<UIDocument>().Length);
+            Assert.AreEqual(3, document.sortingOrder);
+            UnityEditor.Undo.PerformUndo();
+
+            Assert.AreEqual(1, document.sortingOrder, "the second attach was not recorded on the UIDocument");
+        }
+
+        [Test]
         public void AttachFailsForAMissingTargetOrAsset()
         {
             var noTarget = UiDocumentOps.Attach(new JObject { ["target"] = "NoSuchObject", ["source_asset"] = uxml });
