@@ -545,6 +545,234 @@
     "pending": false
   },
   {
+    "type": "phys.add-joint",
+    "params": [
+      "connected_body",
+      "dimension",
+      "joint_type",
+      "properties",
+      "search_method",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.apply-force",
+    "params": [
+      "dimension",
+      "explosion_force",
+      "explosion_position",
+      "explosion_radius",
+      "force",
+      "force_mode",
+      "force_type",
+      "position",
+      "search_method",
+      "target",
+      "torque",
+      "upwards_modifier"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.assign-physics-material",
+    "params": [
+      "collider_type",
+      "component_index",
+      "material_path",
+      "search_method",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.configure-joint",
+    "params": [
+      "component_index",
+      "drive",
+      "joint_type",
+      "limits",
+      "motor",
+      "properties",
+      "search_method",
+      "spring",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.configure-physics-material",
+    "params": [
+      "dimension",
+      "path",
+      "properties"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.configure-rigidbody",
+    "params": [
+      "dimension",
+      "properties",
+      "search_method",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.create-physics-material",
+    "params": [
+      "bounce_combine",
+      "bounciness",
+      "dimension",
+      "dynamic_friction",
+      "friction",
+      "friction_combine",
+      "name",
+      "path",
+      "static_friction"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.get-collision-matrix",
+    "params": [
+      "dimension"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.get-rigidbody",
+    "params": [
+      "dimension",
+      "search_method",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.get-settings",
+    "params": [
+      "dimension"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.linecast",
+    "params": [
+      "dimension",
+      "end",
+      "layer_mask",
+      "query_trigger_interaction",
+      "start"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.overlap",
+    "params": [
+      "dimension",
+      "layer_mask",
+      "position",
+      "shape",
+      "size"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.raycast",
+    "params": [
+      "dimension",
+      "direction",
+      "layer_mask",
+      "max_distance",
+      "origin",
+      "query_trigger_interaction"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.raycast-all",
+    "params": [
+      "dimension",
+      "direction",
+      "layer_mask",
+      "max_distance",
+      "origin",
+      "query_trigger_interaction"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.remove-joint",
+    "params": [
+      "component_index",
+      "joint_type",
+      "search_method",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.set-collision-matrix",
+    "params": [
+      "collide",
+      "dimension",
+      "layer_a",
+      "layer_b"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.set-settings",
+    "params": [
+      "dimension",
+      "settings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.shapecast",
+    "params": [
+      "angle",
+      "capsule_direction",
+      "dimension",
+      "direction",
+      "height",
+      "layer_mask",
+      "max_distance",
+      "origin",
+      "point1",
+      "point2",
+      "query_trigger_interaction",
+      "shape",
+      "size"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.simulate-step",
+    "params": [
+      "dimension",
+      "search_method",
+      "step_size",
+      "steps",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "phys.validate",
+    "params": [
+      "cursor",
+      "dimension",
+      "page_size",
+      "search_method",
+      "target"
+    ],
+    "pending": false
+  },
+  {
     "type": "pkg.add-package",
     "params": [
       "package"

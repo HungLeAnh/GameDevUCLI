@@ -49,6 +49,17 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void SimulateStepDoesNotLeaveTheDynamicsSettingsDirty()
+        {
+            var settings = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/DynamicsManager.asset")[0];
+            if (UnityEditor.EditorUtility.IsDirty(settings)) Assert.Ignore("DynamicsManager.asset has unsaved changes in this Editor");
+
+            SimulateOps.Step(P("{\"steps\":1}"));
+
+            Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(settings), "a later save would re-serialise DynamicsManager.asset");
+        }
+
+        [Test]
         public void SimulateStepKeepsTheStepCountBetweenOneAndAHundred()
         {
             Assert.AreEqual(100, (int)SimulateOps.Step(P("{\"steps\":5000}")).Data["steps_executed"]);

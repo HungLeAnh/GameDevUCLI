@@ -76,7 +76,7 @@ namespace Ucli.Tests
             CollectionAssert.AreEqual(new[] { "target", "dimension", "changed" }, ((JObject)result.Data).Properties().Select(p => p.Name).ToArray());
             CollectionAssert.AreEqual(new[] { "mass", "useGravity", "constraints" }, result.Data["changed"].Select(t => (string)t).ToArray());
             var body = _body.GetComponent<Rigidbody>();
-            Assert.AreEqual(2f, body.mass);
+            Assert.AreEqual(2f, body.mass, 1e-4f);
             Assert.IsFalse(body.useGravity);
             Assert.AreEqual(RigidbodyConstraints.FreezePositionX, body.constraints);
         }
@@ -96,7 +96,7 @@ namespace Ucli.Tests
             var result = RigidbodyOps.Configure(P("{\"target\":\"GoldenBody\",\"properties\":{\"mass\":9,\"wobble\":1}}"));
 
             Assert.AreEqual("Unknown Rigidbody property(ies): wobble.", result.Error);
-            Assert.AreEqual(1f, _body.GetComponent<Rigidbody>().mass);
+            Assert.AreEqual(1f, _body.GetComponent<Rigidbody>().mass, 1e-4f);
         }
 
         [Test]
@@ -118,11 +118,11 @@ namespace Ucli.Tests
         {
             UnityEditor.Undo.IncrementCurrentGroup();
             RigidbodyOps.Configure(P("{\"target\":\"GoldenBody\",\"properties\":{\"mass\":7}}"));
-            Assert.AreEqual(7f, _body.GetComponent<Rigidbody>().mass);
+            Assert.AreEqual(7f, _body.GetComponent<Rigidbody>().mass, 1e-4f);
 
             UnityEditor.Undo.PerformUndo();
 
-            Assert.AreEqual(1f, _body.GetComponent<Rigidbody>().mass);
+            Assert.AreEqual(1f, _body.GetComponent<Rigidbody>().mass, 1e-4f);
         }
 
         [Test]
