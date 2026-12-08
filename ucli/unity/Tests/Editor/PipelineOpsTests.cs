@@ -156,6 +156,26 @@ namespace Ucli.Tests
             CollectionAssert.AreEqual(new[] { "gfx.bake-start", "gfx.bake-status", "prof.get-counters", "prof.memory-take-snapshot" }, pending);
         }
 
+        [Test]
+        public void ASettingWithoutASetterIsWrittenToItsAliasedFieldAndPropertyWritesSurviveTheFieldWrites()
+        {
+            var asset = ScriptableObject.CreateInstance<PipelineSettingsFixture>();
+            try
+            {
+                var outcome = PipelineOps.Apply(asset, P("{\"renderScale\":0.5,\"supportsSoftShadows\":true,\"defaultRendererIndex\":2,\"noSuchSetting\":1}"));
+
+                CollectionAssert.AreEqual(new[] { "renderScale", "supportsSoftShadows", "defaultRendererIndex", "noSuchSetting" }, outcome.Select(o => o.Key).ToArray());
+                CollectionAssert.AreEqual(new[] { true, true, true, false }, outcome.Select(o => o.Value).ToArray());
+                Assert.AreEqual(0.5f, asset.renderScale, "the field writes applied after it must not put the old value back");
+                Assert.IsTrue(asset.supportsSoftShadows);
+                Assert.AreEqual(2, asset.defaultRendererIndex);
+            }
+            finally
+            {
+                Object.DestroyImmediate(asset);
+            }
+        }
+
         private static UcliToolResult Run(string wireType, JObject parameters)
         {
             var table = new Ucli.Editor.Bridge.BridgeToolTable();
