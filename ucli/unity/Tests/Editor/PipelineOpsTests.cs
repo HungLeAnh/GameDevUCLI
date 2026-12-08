@@ -1,9 +1,11 @@
+using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Ucli.Editor;
 using Ucli.Editor.Bridge.Tools;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -16,6 +18,8 @@ namespace Ucli.Tests
     /// </summary>
     public class PipelineOpsTests
     {
+        private const string QualitySettingsFile = "ProjectSettings/QualitySettings.asset";
+
         private static JObject P(string json) => JObject.Parse(json);
 
         private static void AssumeBuiltIn() =>
@@ -105,6 +109,9 @@ namespace Ucli.Tests
             var names = QualitySettings.names;
             if (names.Length < 2) Assert.Ignore("the project has one quality level: switching to a different level cannot be tested");
             var target = (original + 1) % names.Length;
+            var fileBefore = File.ReadAllBytes(QualitySettingsFile);
+            var settings = AssetDatabase.LoadAllAssetsAtPath(QualitySettingsFile)[0];
+            var wasDirty = EditorUtility.IsDirty(settings);
             try
             {
                 var result = PipelineOps.SetQuality(P($"{{\"level\":\"{names[target].ToUpperInvariant()}\"}}"));
@@ -118,8 +125,12 @@ namespace Ucli.Tests
             finally
             {
                 QualitySettings.SetQualityLevel(original, true);
+                if (!wasDirty) EditorUtility.ClearDirty(settings);
             }
             Assert.AreEqual(original, QualitySettings.GetQualityLevel());
+            Assert.AreEqual(wasDirty, EditorUtility.IsDirty(settings),
+                "the switch left QualitySettings dirty: the next save re-serialises the project's file");
+            CollectionAssert.AreEqual(fileBefore, File.ReadAllBytes(QualitySettingsFile), QualitySettingsFile + " changed on disk");
         }
 
         [TestCase("gfx.volume-create")]

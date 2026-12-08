@@ -8,7 +8,9 @@ namespace Ucli.Tests
     /// <summary>
     /// A scratch asset folder created per test and deleted afterwards, so tests never touch project assets. It sits inside
     /// `Assets/__ucli_live`, the area the repo guard and TestRunGuard treat as ucli's own; the area's folder goes too when
-    /// the test leaves it empty. Creating a PanelSettings asset makes Unity add `Assets/UI Toolkit` (the default runtime
+    /// the fixture leaves it empty. That folder is removed once per fixture, not per test: deleting and recreating the
+    /// directory every test writes into made Windows refuse the next folder's .meta now and then ("Cannot open file
+    /// ... for write"). Creating a PanelSettings asset makes Unity add `Assets/UI Toolkit` (the default runtime
     /// theme); when it was not there before the test, it is removed afterwards.
     /// </summary>
     public abstract class TempAssetTestBase : SceneTestBase
@@ -33,6 +35,11 @@ namespace Ucli.Tests
         {
             AssetDatabase.DeleteAsset(TempFolder);
             if (!_uiToolkitFolderExisted && AssetDatabase.IsValidFolder(UiToolkitFolder)) AssetDatabase.DeleteAsset(UiToolkitFolder);
+        }
+
+        [OneTimeTearDown]
+        public void DeleteScratchRootWhenEmpty()
+        {
             if (AssetDatabase.IsValidFolder(ScratchRoot) && !Directory.EnumerateFileSystemEntries(ScratchRoot).Any(e => !e.EndsWith(".meta")))
             {
                 AssetDatabase.DeleteAsset(ScratchRoot);

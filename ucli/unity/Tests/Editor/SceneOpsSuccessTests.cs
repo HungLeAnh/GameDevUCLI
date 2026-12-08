@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -14,18 +15,23 @@ namespace Ucli.Tests
     /// <summary>
     /// The success paths of `scene create`, `scene save` and `scene load`, in scratch scenes under Assets/__ucli_live. Each test
     /// starts from a clean empty scene (SceneOpsTests covers the refusals) and uses file names of its own: recreating a scene
-    /// at a path just deleted makes the Editor ask "modified externally", a dialog that blocks the run.
+    /// at a path just deleted makes the Editor ask "modified externally", a dialog that blocks the run. Opening a saved scene
+    /// adds it to the Editor's recently used scenes, which Unity keeps in UserSettings/EditorUserSettings.asset: each test
+    /// leaves that list as it found it, so the project's file is not rewritten with scratch scenes.
     /// </summary>
     public class SceneOpsSuccessTests
     {
         private const string ScratchRoot = "Assets/__ucli_live";
+        private const string RecentSceneKeyPrefix = "RecentlyUsedSceneGuid-";
         private string _folder;
+        private Dictionary<string, string> _recentScenes;
 
         private static JObject P(string json) => JObject.Parse(json);
 
         [SetUp]
         public void CleanSceneAndFolder()
         {
+            _recentScenes = RecentScenes();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             if (!AssetDatabase.IsValidFolder(ScratchRoot)) AssetDatabase.CreateFolder("Assets", "__ucli_live");
             var leaf = "__UcliSceneOps" + Guid.NewGuid().ToString("N").Substring(0, 8);
@@ -41,6 +47,40 @@ namespace Ucli.Tests
             if (AssetDatabase.IsValidFolder(ScratchRoot) && !Directory.EnumerateFileSystemEntries(ScratchRoot).Any(e => !e.EndsWith(".meta")))
             {
                 AssetDatabase.DeleteAsset(ScratchRoot);
+            }
+            PutRecentScenesBack(_recentScenes);
+            CollectionAssert.AreEquivalent(_recentScenes, RecentScenes(), "the Editor's recently used scenes were not put back");
+        }
+
+        private static SerializedObject EditorUserSettingsObject() =>
+            new SerializedObject(Resources.FindObjectsOfTypeAll<EditorUserSettings>()[0]);
+
+        private static Dictionary<string, string> RecentScenes()
+        {
+            var found = new Dictionary<string, string>();
+            var map = EditorUserSettingsObject().FindProperty("m_ConfigSettings");
+            for (var i = 0; i < map.arraySize; i++)
+            {
+                var key = map.GetArrayElementAtIndex(i).FindPropertyRelative("first").stringValue;
+                if (key.StartsWith(RecentSceneKeyPrefix, StringComparison.Ordinal)) found[key] = EditorUserSettings.GetConfigValue(key);
+            }
+            return found;
+        }
+
+        // SetConfigValue(key, null) keeps the key with an empty value, so an entry the test added is removed from the map.
+        private static void PutRecentScenesBack(Dictionary<string, string> before)
+        {
+            var settings = EditorUserSettingsObject();
+            var map = settings.FindProperty("m_ConfigSettings");
+            for (var i = map.arraySize - 1; i >= 0; i--)
+            {
+                var key = map.GetArrayElementAtIndex(i).FindPropertyRelative("first").stringValue;
+                if (key.StartsWith(RecentSceneKeyPrefix, StringComparison.Ordinal) && !before.ContainsKey(key)) map.DeleteArrayElementAtIndex(i);
+            }
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            foreach (var pair in before)
+            {
+                if (EditorUserSettings.GetConfigValue(pair.Key) != pair.Value) EditorUserSettings.SetConfigValue(pair.Key, pair.Value);
             }
         }
 
