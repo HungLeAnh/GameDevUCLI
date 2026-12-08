@@ -37,7 +37,7 @@ def test_the_group_keeps_every_command_it_had(group):
 @pytest.mark.parametrize("group", sorted(COMMAND_COUNTS))
 def test_every_command_of_the_group_is_served_by_the_own_bridge(group):
     for spec in specs(group):
-        assert spec.native and spec.tool is None and spec.action is None, spec.name
+        assert spec.native, spec.name
         assert spec.wire_type == f"{group}.{spec.name}"
 
 

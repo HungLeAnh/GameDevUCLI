@@ -336,12 +336,12 @@ def test_stop_on_error_does_not_send_the_next_chunk(fake_project, monkeypatch, c
 @pytest.fixture
 def demo_specs(monkeypatch):
     monkeypatch.setattr(registry, "_specs", dict(registry._specs))
-    registry.register(Spec(group="demo", name="spin", route="bridge", tool="manage_demo", action="spin",
+    registry.register(Spec(group="demo", name="spin", route="bridge", native=True,
                            help="Spin the demo", args=[
                                Arg("target", None, "pos", "str", required=True, help="what to spin"),
                                Arg("speed", None, "opt", "float", help="rpm"),
                                Arg("loop", None, "flag", "bool", help="keep going")]))
-    registry.register(Spec(group="demo", name="stop", route="bridge", tool="manage_demo", action="stop", help="Stop it"))
+    registry.register(Spec(group="demo", name="stop", route="bridge", native=True, help="Stop it"))
 
 
 def test_help_lists_every_group_on_one_line_each(capsys):
@@ -401,12 +401,12 @@ def test_importing_the_cli_and_core_specs_does_not_load_argparse():
 def test_option_and_flag_args_map_to_bridge_keys(demo_specs):
     spec = registry.find("demo", "spin")
     params = registry.parse_params(spec, ["cube", "--speed", "2.5", "--loop"])
-    assert params == {"action": "spin", "target": "cube", "speed": 2.5, "loop": True}
+    assert params == {"target": "cube", "speed": 2.5, "loop": True}
 
 
 def test_csv_and_json_arg_types_are_decoded(monkeypatch):
     monkeypatch.setattr(registry, "_specs", dict(registry._specs))
-    registry.register(Spec(group="demo2", name="x", route="bridge", tool="t", args=[
+    registry.register(Spec(group="demo2", name="x", route="bridge", native=True, args=[
         Arg("tags", None, "opt", "csv"), Arg("props", "properties", "opt", "json")]))
     params = registry.parse_params(registry.find("demo2", "x"), ["--tags", "a,b", "--props", '{"k": 1}'])
     assert params == {"tags": ["a", "b"], "properties": {"k": 1}}
@@ -422,12 +422,12 @@ def test_missing_required_positional_is_a_usage_error(demo_specs):
 # ---- option values reaching the tool ----------------------------------------------------------
 
 def test_an_explicit_false_for_a_boolean_option_is_sent_not_dropped():
-    spec = Spec(group="t", name=None, route="bridge", tool="t",
+    spec = Spec(group="t", name=None, route="bridge", native=True,
                 args=[Arg("active", "setActive", "opt", "bool"), Arg("force", "force", "flag", "bool")])
     assert registry.parse_params(spec, ["--active", "false"]) == {"setActive": False}
 
 
 def test_repeatable_kv_option_builds_a_nested_object_with_coerced_values():
-    spec = Spec(group="t", name=None, route="bridge", tool="t", args=[Arg("set", "props", "opt", "kv")])
+    spec = Spec(group="t", name=None, route="bridge", native=True, args=[Arg("set", "props", "opt", "kv")])
     params = registry.parse_params(spec, ["--set", "Light.range=3.5", "--set", "Light.enabled=true", "--set", "name=x"])
     assert params == {"props": {"Light": {"range": 3.5, "enabled": True}, "name": "x"}}

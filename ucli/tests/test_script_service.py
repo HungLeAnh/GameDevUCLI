@@ -85,18 +85,8 @@ def test_search_method_opt_takes_its_choices_help():
     assert dsl.search_method_opt("by_name|by_component").help == "by_name|by_component"
 
 
-def test_tool_group_registers_one_bridge_action_under_the_kebab_case_word(monkeypatch):
-    monkeypatch.setattr(registry, "_specs", {})
-    action = dsl.tool_group("zz", "manage_zz")
-    spec = action("do_it", [dsl.flag("now")], help="does it")
-    assert (spec.group, spec.name, spec.tool, spec.action, spec.help) == ("zz", "do-it", "manage_zz", "do_it", "does it")
-    assert registry.find("zz", "do-it") is spec
-
-
-def test_tool_group_action_accepts_a_name_override(monkeypatch):
-    monkeypatch.setattr(registry, "_specs", {})
-    spec = dsl.tool_group("zz", "manage_zz")("build", name="build")
-    assert spec.name == "build"
+def test_spec_name_turns_a_snake_case_word_into_one_kebab_case_token():
+    assert dsl.spec_name("bake_start") == "bake-start"
 
 
 # ---- call_agent_data -----------------------------------------------------------------------------

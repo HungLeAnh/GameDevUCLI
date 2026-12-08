@@ -30,8 +30,8 @@ def test_phys_has_the_twenty_commands():
 
 
 @pytest.mark.parametrize("spec", phys_specs(), ids=lambda spec: spec.name)
-def test_a_phys_command_is_native_and_carries_no_tool_or_action(spec):
-    assert spec.native and spec.tool is None and spec.action is None
+def test_a_phys_command_is_native_with_its_own_wire_type(spec):
+    assert spec.native
     assert spec.wire_type == f"phys.{spec.name}"
 
 

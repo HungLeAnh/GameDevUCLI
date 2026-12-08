@@ -129,7 +129,7 @@ STATUS_SPEC = Spec(
 registry.register(STATUS_SPEC)
 
 registry.register(Spec(
-    group="call", name=None, route="bridge", tool=None,
+    group="call", name=None, route="bridge",
     args=[Arg("tool", "tool", "pos", "str", required=True, help="wire type, e.g. scene.active (see `call bridge.manifest`)")],
     help="Call any bridge wire type: call <type> key=value ... (e.g. scene.active; JSON values, dotted keys nest)"))
 

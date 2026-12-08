@@ -1,6 +1,6 @@
-"""Shorthand for declaring specs. Groups are data: one `bridge_spec(...)` per action.
+"""Shorthand for declaring specs. Groups are data: one `native_spec(...)` per command.
 
-A spec built here is a plain bridge call: `tool` + `action` + params from its args. Specs that need
+A native spec is a plain bridge call: its wire type (`<group>.<name>`) + params from its args. Specs that need
 more than one round trip carry a `handler` (see `local_spec`).
 """
 from __future__ import annotations
@@ -43,15 +43,6 @@ def set_option(key: str, help: str = "field=value; repeatable; dotted names nest
     return Arg("set", key, "opt", "kv", help=help)
 
 
-def bridge_spec(group: str, name: str | None, tool: str, action: str | None = None, args: list[Arg] | None = None,
-                *, fmt: str = "auto", fixed: dict | None = None, help: str = "",
-                default_timeout: float | None = None) -> Spec:
-    spec = Spec(group=group, name=name, route="bridge", tool=tool, action=action, args=args or [],
-                fixed=fixed or {}, fmt=fmt, help=help, default_timeout=default_timeout)
-    register(spec)
-    return spec
-
-
 def native_spec(group: str, name: str | None, args: list[Arg] | None = None, *, fmt: str = "auto",
                 fixed: dict | None = None, help: str = "", default_timeout: float | None = None) -> Spec:
     """A command ucli's own bridge serves: the request type is the spec's `wire_type`, params come from its args."""
@@ -61,23 +52,9 @@ def native_spec(group: str, name: str | None, args: list[Arg] | None = None, *, 
     return spec
 
 
-def spec_name(action: str) -> str:
-    """Spec word for a tool action: kebab-case, one token (`bake_start` -> `bake-start`)."""
-    return action.replace("_", "-")
-
-
-def action_spec(group: str, tool: str, action: str, args: list[Arg] | None = None, *, name: str | None = None,
-                help: str = "") -> Spec:
-    """One bridge action under its kebab-case spec word; `name` overrides it where the rule would clash."""
-    return bridge_spec(group, name or spec_name(action), tool, action, args, help=help)
-
-
-def tool_group(group: str, tool: str) -> Callable[..., Spec]:
-    """`action = tool_group("gfx", "manage_graphics")` -> `action("bake_start", [...], help=...)`: one bridge
-    action per call, so a group file does not repeat its group and tool on every line."""
-    def action(action_name: str, args: list[Arg] | None = None, *, name: str | None = None, help: str = "") -> Spec:
-        return action_spec(group, tool, action_name, args, name=name, help=help)
-    return action
+def spec_name(word: str) -> str:
+    """Spec word from a snake_case name: kebab-case, one token (`bake_start` -> `bake-start`)."""
+    return word.replace("_", "-")
 
 
 def local_spec(group: str, name: str | None, handler: Callable[[Context, dict], Result],

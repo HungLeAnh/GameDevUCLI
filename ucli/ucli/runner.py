@@ -32,11 +32,12 @@ def is_plain_bridge_spec(spec: Spec) -> bool:
 
 
 def bridge_command(spec: Spec, params: dict) -> tuple[str, dict]:
-    """The request type and params of a bridge spec: its wire type on ucli's own bridge, else its MCP tool."""
+    """The request type and params of a bridge spec: its own wire type, or for `call` the type its first argument
+    names."""
     tool_params = dict(params)
     if spec.native:
         return spec.wire_type, tool_params
-    tool = spec.tool or tool_params.pop("tool", None)
+    tool = tool_params.pop("tool", None)
     if not tool:
         raise usage_error("no tool given")
     return tool, tool_params

@@ -63,7 +63,7 @@ def test_every_gen_command_is_native():
 @pytest.mark.parametrize("name", sorted(NATIVE))
 def test_a_gen_command_is_native_with_its_own_wire_type(name):
     spec = registry.find("gen", name)
-    assert spec.native and spec.tool is None and spec.action is None
+    assert spec.native
     assert spec.wire_type == f"gen.{name}"
     assert {arg.param_key for arg in spec.args} == NATIVE[name]
 
@@ -71,6 +71,13 @@ def test_a_gen_command_is_native_with_its_own_wire_type(name):
 @pytest.mark.parametrize("name, seconds", sorted(DEFAULT_TIMEOUTS.items()))
 def test_a_generating_command_waits_as_long_as_mcp_polled(name, seconds):
     assert registry.find("gen", name).default_timeout == seconds
+
+
+def test_help_gen_lists_every_gen_command(capsys):
+    code, out = run(capsys, "help", "gen")
+    assert code == 0
+    for name in NATIVE:
+        assert f"gen {name}" in out
 
 
 @pytest.mark.parametrize("family", FAMILIES)

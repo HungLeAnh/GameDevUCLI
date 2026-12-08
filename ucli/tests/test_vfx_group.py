@@ -30,10 +30,9 @@ def test_each_family_keeps_its_commands(prefix, count):
     assert len([spec for spec in vfx_specs() if spec.name.startswith(prefix)]) == count
 
 
-def test_every_vfx_command_is_native_and_carries_no_tool_or_action():
+def test_every_vfx_command_is_native_with_its_own_wire_type():
     for spec in vfx_specs():
         assert spec.native, spec.name
-        assert spec.tool is None and spec.action is None, spec.name
         assert spec.wire_type == f"vfx.{spec.name}"
 
 

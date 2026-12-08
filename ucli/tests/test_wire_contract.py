@@ -1,8 +1,8 @@
 """The wire contract: every command ucli's own bridge serves is in the committed manifest, with the param keys it sends.
 
 tests/fixtures/bridge_manifest.json is the bridge's `bridge.manifest` reply (tools/write_manifest.py writes it from the
-live bridge; a C# test keeps it equal to the tool table). Groups that still go through MCP for Unity stay on the
-explicit pending-migration lists below; each slice shrinks them and Slice 10 empties them.
+live bridge; a C# test keeps it equal to the tool table). Every bridge command is native: its request type is its
+wire type. The only exception is `call`, whose wire type is its first argument.
 """
 import json
 import pkgutil
@@ -17,11 +17,6 @@ from ucli.groups import console as console_group
 from ucli.groups import load_group
 
 MANIFEST = Path(__file__).parent / "fixtures" / "bridge_manifest.json"
-
-# Whole groups whose bridge commands still use an MCP for Unity tool.
-PENDING_GROUPS: set[str] = set()
-# Single specs of a group that is otherwise migrated.
-PENDING_SPECS: set[tuple[str, str]] = set()
 
 
 def manifest() -> dict[str, dict]:
@@ -89,25 +84,10 @@ def test_a_native_spec_sends_only_keys_its_handler_reads(spec):
     assert not unread, f"`{spec.wire_type}` sends {sorted(unread)} but the bridge never reads them"
 
 
-def test_a_native_spec_carries_no_tool_or_action():
-    for spec in native_specs():
-        assert spec.tool is None and spec.action is None, spec.wire_type
-
-
-def test_every_bridge_spec_is_native_or_on_the_pending_list():
+def test_every_plain_bridge_spec_is_native_except_call():
     stragglers = [f"{spec.group} {spec.name or ''}".strip() for spec in all_specs()
-                  if spec.tool is not None and not spec.native
-                  and spec.group not in PENDING_GROUPS and (spec.group, spec.name) not in PENDING_SPECS]
-    assert not stragglers, f"migrate these to the bridge or list them as pending: {stragglers}"
-
-
-def test_the_pending_lists_name_only_specs_that_are_still_on_mcp():
-    migrated = [spec for spec in all_specs() if spec.native or spec.tool is None]
-    migrated_keys = {(spec.group, spec.name) for spec in migrated}
-    assert not [pair for pair in PENDING_SPECS if pair in migrated_keys]
-    for group in PENDING_GROUPS:
-        specs = registry.specs_of(group)
-        assert not specs or any(spec.tool is not None for spec in specs), group
+                  if runner.is_plain_bridge_spec(spec) and not spec.native]
+    assert stragglers == ["call"]
 
 
 def test_the_console_cursor_read_has_its_own_wire_type_in_the_manifest():

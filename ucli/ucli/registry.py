@@ -40,8 +40,6 @@ class Spec:
     group: str                     # first word; for a top-level command this is the command itself
     name: str | None               # second word; None for a top-level command
     route: Route
-    tool: str | None = None        # bridge tool; None for `call` (tool comes from the arguments)
-    action: str | None = None      # sent as params["action"]
     args: list[Arg] = field(default_factory=list)
     fixed: dict = field(default_factory=dict)
     fmt: str = "auto"
@@ -120,8 +118,6 @@ def _split_passthrough(spec: Spec, rest: list[str]) -> tuple[list[str], list[str
 
 def build_params(spec: Spec, ns: Any, extra: list[str]) -> dict:
     params = copy.deepcopy(spec.fixed)
-    if spec.action:
-        params.setdefault("action", spec.action)
     for arg in spec.args:
         value = getattr(ns, arg.dest, None)
         if value is None or (arg.kind == "flag" and value is False):

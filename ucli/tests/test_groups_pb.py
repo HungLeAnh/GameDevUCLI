@@ -43,7 +43,6 @@ def test_pb_has_its_35_commands():
 @pytest.mark.parametrize("spec", pb_specs(), ids=lambda spec: spec.name)
 def test_every_pb_command_is_native_with_its_own_wire_type(spec):
     assert spec.native
-    assert spec.tool is None and spec.action is None
     assert spec.wire_type == f"pb.{spec.name}"
 
 
