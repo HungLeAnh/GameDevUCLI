@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from typing import Callable
@@ -30,6 +31,12 @@ RELOADED_MESSAGE = ("the Editor began a domain reload while the request was runn
                     "- check before re-running")
 RELOADING_AGAIN_MESSAGE = ("the Editor began another domain reload before the request could run; nothing ran "
                            "- run it again")
+# BridgeRequest.TimedOutWhileRunningFormat: the request's timeout ran out after its handler had started on the main
+# thread. (The other timeout, "... waiting for the Editor's main thread ...", never ran and stays a tool failure.)
+TIMED_OUT_WHILE_RUNNING_REPLY = re.compile(
+    r"timed out after \d+ ms while the request was running on the Editor's main thread; it may have run")
+TIMED_OUT_WHILE_RUNNING_MESSAGE = ("the request timed out while it was running in the Editor; it may have run "
+                                   "- check before re-running")
 
 BridgeError = PeerError  # both wire peers fail the same way; the bridge's callers know it by this name
 
@@ -75,6 +82,8 @@ class BridgeClient(PeerClient):
             if failure.kind != "unreachable" or self._recover is None:
                 raise
             return self._after_a_dropped_connection(envelope, failure)
+        if _timed_out_while_running(reply):
+            raise UcliError(TIMED_OUT_WHILE_RUNNING_MESSAGE, EXIT_UNREACHABLE)
         reload_answer = _reload_answer(reply)
         if reload_answer is None or self._recover is None:
             return reply
@@ -105,10 +114,10 @@ class BridgeClient(PeerClient):
         self.port, self.token = endpoint.port, endpoint.token or self.token
 
     def _framed(self, envelope: dict) -> bytes:
-        """The envelope with this client's current token (it can change when the Editor restarts) and timeout."""
-        stamped = {**envelope, "timeout_ms": int(self.timeout * 1000)}
-        if self.token:
-            stamped["token"] = self.token
+        """The envelope with this client's current token (it can change when the Editor restarts) and timeout. The
+        token goes first: before it is accepted the bridge reads only the first 64 KB of a frame."""
+        stamped = {"token": self.token} if self.token else {}
+        stamped.update({**envelope, "timeout_ms": int(self.timeout * 1000)})
         return json.dumps(stamped).encode("utf-8")
 
     def _reply_wait(self) -> float:
@@ -117,6 +126,12 @@ class BridgeClient(PeerClient):
 
 def _may_have_run(failure: BridgeError) -> bool:
     return failure.sent and not failure.reused
+
+
+def _timed_out_while_running(reply: dict) -> bool:
+    result = reply.get("result")
+    error = result.get("error") if isinstance(result, dict) and result.get("success") is False else None
+    return isinstance(error, str) and TIMED_OUT_WHILE_RUNNING_REPLY.fullmatch(error) is not None
 
 
 def _reload_answer(reply: dict) -> str | None:

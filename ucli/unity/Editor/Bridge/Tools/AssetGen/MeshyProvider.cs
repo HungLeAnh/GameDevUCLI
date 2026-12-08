@@ -53,7 +53,7 @@ namespace Ucli.Editor.Bridge.Tools
                 Host, "Bearer", key, Label + " submit", cancellation);
             var json = GenProviderHttp.ParseOk(response, key, Label, "submit", DetailOf);
             var id = GenProviderHttp.SafeId(json["id"]?.ToString() ?? json["result"]?.ToString());
-            if (id == null) throw GenProviderHttp.Fail("Meshy submit returned no task id: " + GenProviderHttp.Truncate(response.Text), key);
+            if (id == null) throw GenProviderHttp.Fail("Meshy submit returned no task id: " + GenProviderHttp.Detail(response.Text, key), key);
             return new GenRemoteTask { Id = id, StatusUrl = TasksEndpoint + id, Metadata = new JObject { ["format"] = FormatOf(request) } };
         }
 
@@ -81,7 +81,7 @@ namespace Ucli.Editor.Bridge.Tools
                 case "FAILED":
                 case "EXPIRED":
                     var error = (json["task_error"] as JObject)?["message"]?.ToString() ?? json["message"]?.ToString() ?? "Meshy task failed.";
-                    return GenPollResult.Failed(SecretScrubber.Scrub("Meshy task failed: " + GenProviderHttp.Truncate(error), new[] { key }));
+                    return GenPollResult.Failed(SecretScrubber.Scrub("Meshy task failed: " + GenProviderHttp.Detail(error, key), new[] { key }));
                 case "CANCELED":
                 case "CANCELLED":
                     return GenPollResult.Failed("Meshy task was canceled on the provider side.");

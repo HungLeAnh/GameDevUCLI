@@ -24,6 +24,10 @@ RESET = object()  # sentinel a responder returns to make the server drop the con
 BRIDGE_TOKEN_REJECTED = "bad or missing bridge token"
 BRIDGE_RELOADING = "the bridge is reloading"  # a request still queued when a domain reload began: it never ran
 BRIDGE_RELOADED_WHILE_RUNNING = "the bridge began a domain reload while the request was running; it may have run"
+# BridgeRequest.TimedOutWhileRunningFormat (C#) with 3000 ms; the "waiting for the main thread" timeout never ran.
+BRIDGE_TIMED_OUT_WHILE_RUNNING = ("timed out after 3000 ms while the request was running on the Editor's main thread; "
+                                  "it may have run")
+BRIDGE_TIMED_OUT_QUEUED = "timed out after 3000 ms waiting for the Editor's main thread (is a modal dialog open?)"
 AGENT_TOKEN_REJECTED = "bad or missing agent token"
 
 

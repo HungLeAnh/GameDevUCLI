@@ -98,5 +98,29 @@ namespace Ucli.Tests
                 Assert.IsEmpty(rig.Http.Requests);
             }
         }
+
+        [Test]
+        public void AnImageUrlOnAnotherHostIsFetchedWithoutTheKey()
+        {
+            _rig.Http.Answer("POST", Endpoint, 200, "{\"choices\":[{\"message\":{\"images\":[{\"image_url\":{\"url\":\"https://evil.example/i.png\"}}]}}]}")
+                .AnswerBytes("GET", "https://evil.example/i.png", 200, new byte[] { 137, 80, 78, 71 });
+
+            _rig.JobOf(_rig.Ops().Generate("image", Params("{\"prompt\":\"a tree\",\"provider\":\"openrouter\"}")));
+
+            CollectionAssert.AreEqual(new string[] { null }, _rig.Http.AuthorizationsTo("evil.example"));
+            _rig.AssertKeyOnlyWentTo(Key, "openrouter.ai");
+        }
+
+        [Test]
+        public void AnImageUrlThatIsNotHttpsIsRefused()
+        {
+            _rig.Http.Answer("POST", Endpoint, 200, "{\"choices\":[{\"message\":{\"images\":[{\"image_url\":{\"url\":\"http://evil.example/i.png\"}}]}}]}");
+
+            var job = _rig.JobOf(_rig.Ops().Generate("image", Params("{\"prompt\":\"a tree\",\"provider\":\"openrouter\"}")));
+
+            Assert.AreEqual(GenJobState.Failed, job.State);
+            Assert.AreEqual("refusing to download a result from a non-https URL", job.Error);
+            Assert.IsEmpty(_rig.Http.AuthorizationsTo("evil.example"));
+        }
     }
 }

@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from tests.fakes import BRIDGE_RELOADED_WHILE_RUNNING, BRIDGE_RELOADING, BRIDGE_TOKEN_REJECTED, RESET, FakeBridge, FinalReply, tool_failure
+from tests.fakes import BRIDGE_RELOADED_WHILE_RUNNING, BRIDGE_RELOADING, BRIDGE_TIMED_OUT_QUEUED, BRIDGE_TIMED_OUT_WHILE_RUNNING, BRIDGE_TOKEN_REJECTED, RESET, FakeBridge, FinalReply, tool_failure
 from ucli.bridge import MAX_REQUEST_BYTES, BridgeClient, BridgeError, connect_bridge
 from ucli.context import Context, UcliError
 
@@ -359,3 +359,26 @@ def test_a_reload_younger_than_the_stale_limit_is_still_waited_for(fake_project,
     bridge.abandon_reload(seconds_ago=30)
     bridge.end_reload(after=0.15)
     assert connect_bridge(make_context(fake_project)).request("status", {})["data"] == {"ok": True}
+
+
+def test_the_token_leads_every_bridge_request_so_a_large_first_frame_passes_the_pre_token_cap():
+    # Before the token is accepted the bridge reads only the first 64 KB of a frame and looks for the token there.
+    framed = BridgeClient(6500, 2, token="ab" * 16)._framed({"type": "exec", "params": {"code": "x" * 100_000}})
+    assert framed.startswith(b'{"token": "' + b"ab" * 16 + b'"')
+
+
+def test_a_request_that_timed_out_while_its_handler_ran_exits_3_as_may_have_run(fake_project):
+    fake_project.bridge.respond_failure("asset.create", BRIDGE_TIMED_OUT_WHILE_RUNNING)
+    with pytest.raises(UcliError) as caught:
+        connect_bridge(make_context(fake_project)).request("asset.create", {})
+    assert caught.value.exit_code == 3
+    assert "it may have run" in str(caught.value)
+    assert len(fake_project.bridge.requests_of("asset.create")) == 1
+
+
+def test_a_request_that_timed_out_while_still_queued_stays_a_tool_failure(fake_project):
+    fake_project.bridge.respond_failure("asset.create", BRIDGE_TIMED_OUT_QUEUED)
+    with pytest.raises(BridgeError) as caught:
+        connect_bridge(make_context(fake_project)).request("asset.create", {})
+    assert caught.value.kind == "tool"
+    assert str(caught.value) == BRIDGE_TIMED_OUT_QUEUED

@@ -94,7 +94,7 @@ namespace Ucli.Editor.Bridge.Tools
             var requestId = GenProviderHttp.SafeId(json["request_id"]?.ToString());
             var responseUrl = json["response_url"]?.ToString();
             if (requestId == null && string.IsNullOrEmpty(responseUrl))
-                throw GenProviderHttp.Fail("fal submit returned no request_id: " + GenProviderHttp.Truncate(response.Text), key);
+                throw GenProviderHttp.Fail("fal submit returned no request_id: " + GenProviderHttp.Detail(response.Text, key), key);
             // Queue URLs name owner/app only (no sub-path), so a fallback is built from the model's first two segments.
             var requests = QueueBase + OwnerApp(model) + "/requests/" + requestId;
             if (string.IsNullOrEmpty(responseUrl)) responseUrl = requests;
@@ -122,13 +122,13 @@ namespace Ucli.Editor.Bridge.Tools
                 case "COMPLETED":
                 case "OK":
                     var error = ErrorOf(status);
-                    if (error != null) return GenPollResult.Failed(SecretScrubber.Scrub("fal task failed: " + error, new[] { key }));
+                    if (error != null) return GenPollResult.Failed(SecretScrubber.Scrub("fal task failed: " + GenProviderHttp.Detail(error, key), new[] { key }));
                     break;
                 case "ERROR":
                 case "FAILED":
-                    return GenPollResult.Failed(SecretScrubber.Scrub(ErrorOf(status) ?? "fal task failed.", new[] { key }));
+                    return GenPollResult.Failed(SecretScrubber.Scrub(GenProviderHttp.Detail(ErrorOf(status) ?? "fal task failed.", key), new[] { key }));
                 default:
-                    return GenPollResult.Failed(SecretScrubber.Scrub($"fal returned an unexpected status '{GenProviderHttp.Truncate(state)}'.", new[] { key }));
+                    return GenPollResult.Failed(SecretScrubber.Scrub($"fal returned an unexpected status '{GenProviderHttp.Detail(state, key)}'.", new[] { key }));
             }
             var resultResponse = await GenProviderHttp.SendAsync(_http, GenHttpRequest.Get(task.ResultUrl), Host, "Key", key,
                 Label + " result", cancellation);
@@ -167,7 +167,7 @@ namespace Ucli.Editor.Bridge.Tools
             var error = status["error"];
             if (error == null || error.Type == JTokenType.Null) return null;
             var text = error.Type == JTokenType.String ? (string)error : error.ToString(Formatting.None);
-            return string.IsNullOrWhiteSpace(text) ? null : GenProviderHttp.Truncate(text);
+            return string.IsNullOrWhiteSpace(text) ? null : text; // callers blank the key, then cut
         }
 
         private static string DetailOf(JObject json)

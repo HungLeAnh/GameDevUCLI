@@ -35,6 +35,17 @@ namespace Ucli.Tests
             return this;
         }
 
+        /// <summary>A redirect answer: <paramref name="status"/> (3xx) with a `Location` header.</summary>
+        public FakeHttpTransport AnswerRedirect(string method, string url, int status, string location)
+        {
+            var key = method + " " + url;
+            if (!_answers.TryGetValue(key, out var queue)) _answers[key] = queue = new Queue<GenHttpResponse>();
+            var response = new GenHttpResponse { Status = status };
+            response.Headers["Location"] = location;
+            queue.Enqueue(response);
+            return this;
+        }
+
         public Task<GenHttpResponse> SendAsync(GenHttpRequest request, CancellationToken cancellation)
         {
             Requests.Add(request);

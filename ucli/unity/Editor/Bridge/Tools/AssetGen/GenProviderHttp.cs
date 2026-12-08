@@ -10,7 +10,9 @@ namespace Ucli.Editor.Bridge.Tools
     /// The HTTP rules every provider adapter shares: a key is attached only after the URL passes
     /// <see cref="GenUrlPolicy.CheckCredentialedUrl"/> for the provider's host; a failed answer becomes a
     /// <see cref="GenProviderException"/> naming the provider, the step and the HTTP status (with a hint for 401 / 402 /
-    /// 403 / 429), the provider's own detail cut to <see cref="MaxDetail"/> characters, and the key blanked out.
+    /// 403 / 429), the provider's own detail with the key blanked out and then cut to <see cref="MaxDetail"/> characters
+    /// (in that order, so a key straddling the cut cannot leave its start visible). A request carrying the key never
+    /// follows a redirect.
     /// </summary>
     internal static class GenProviderHttp
     {
@@ -23,6 +25,7 @@ namespace Ucli.Editor.Bridge.Tools
             var refusal = GenUrlPolicy.CheckCredentialedUrl(request.Url, host);
             if (refusal != null) throw new GenProviderException($"{label}: {refusal}");
             request.Headers["Authorization"] = scheme + " " + key;
+            request.FollowRedirects = false;
             return http.SendAsync(request, cancellation);
         }
 
@@ -47,8 +50,8 @@ namespace Ucli.Editor.Bridge.Tools
                 {
                     // an unexpected error shape: fall back to the raw body
                 }
-                if (string.IsNullOrWhiteSpace(detail)) detail = Truncate(text);
-                throw Fail($"{label} {phase} failed (HTTP {response.Status}): {Truncate(detail)}{Hint(response.Status)}", key);
+                if (string.IsNullOrWhiteSpace(detail)) detail = text;
+                throw Fail($"{label} {phase} failed (HTTP {response.Status}): {Detail(detail, key)}{Hint(response.Status)}", key);
             }
             return json ?? new JObject();
         }
@@ -75,6 +78,9 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static GenProviderException Fail(string message, string key) =>
             new GenProviderException(SecretScrubber.Scrub(message, new[] { key }));
+
+        /// <summary>Provider text for a message: the key blanked out first, then cut to <see cref="MaxDetail"/>.</summary>
+        public static string Detail(string text, string key) => Truncate(SecretScrubber.Scrub(text, new[] { key }));
 
         public static string Truncate(string text)
         {

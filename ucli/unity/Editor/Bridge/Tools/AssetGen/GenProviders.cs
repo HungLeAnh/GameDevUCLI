@@ -60,12 +60,14 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>
-        /// What a command needing a key says when none is found: the places ucli reads, never a value.
+        /// What a command needing a key says when none is found: the places ucli reads, never a value. The variables are
+        /// read by the Editor process, so one set only in the shell that runs ucli is not seen.
         /// </summary>
         public static string MissingKeyMessage(string providerId)
         {
             var upper = (providerId ?? string.Empty).ToUpperInvariant();
-            return $"gen {providerId} needs an API key (set UCLI_{upper}_API_KEY or MCPFORUNITY_{upper}_API_KEY, "
+            return $"gen {providerId} needs an API key (set UCLI_{upper}_API_KEY or MCPFORUNITY_{upper}_API_KEY in the Unity "
+                   + "Editor's environment, not ucli's shell, and restart the Editor; "
                    + $"or store it in the OS credential store as {KeyStore.ServiceName}:{providerId})";
         }
     }

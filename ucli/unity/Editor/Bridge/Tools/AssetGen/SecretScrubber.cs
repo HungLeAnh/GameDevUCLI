@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace Ucli.Editor.Bridge.Tools
 {
     /// <summary>
-    /// Blanks secrets out of text before it leaves the bridge: every known key value (each key read this session), an
+    /// Blanks secrets out of text before it leaves the bridge: every known key value (each key read this session, also
+    /// in its JSON-escaped form, `/` as `\/` included, and its URL-encoded form, either hex case), an
     /// auth header value (`Bearer|Key|Token <value>` where the value looks like a credential: 16+ characters with a
     /// digit) and a credential in a URL query (`?key=…`, `&token=…`). Every `gen` reply and error goes through it.
     /// </summary>
@@ -19,6 +21,8 @@ namespace Ucli.Editor.Bridge.Tools
 
         private static readonly Regex AuthValue = new Regex(
             @"\b(Bearer|Key|Token)(\s+)(?=[^\s""',;]*\d)[^\s""',;]{16,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        private static readonly Regex PercentHex = new Regex("%[0-9A-F]{2}", RegexOptions.CultureInvariant);
 
         private static readonly Regex QueryCredential = new Regex(
             @"([?&](?:api[_-]?key|key|token|access_token|secret)=)[^&\s""']+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -33,11 +37,32 @@ namespace Ucli.Editor.Bridge.Tools
                 {
                     if (!string.IsNullOrEmpty(secret) && secret.Length >= MinSecretLength) ordered.Add(secret);
                 }
+                foreach (var secret in ordered.ToArray()) AddEncodedForms(secret, ordered);
                 ordered.Sort((a, b) => b.Length.CompareTo(a.Length)); // a key containing another goes first
                 foreach (var secret in ordered) text = text.Replace(secret, Mask);
             }
             text = AuthValue.Replace(text, match => match.Groups[1].Value + match.Groups[2].Value + Mask);
             return QueryCredential.Replace(text, match => match.Groups[1].Value + Mask);
+        }
+
+        /// <summary>How a provider may echo <paramref name="secret"/>: JSON-escaped (with or without `\/`) and URL-encoded.</summary>
+        private static void AddEncodedForms(string secret, List<string> forms)
+        {
+            var json = JsonConvert.ToString(secret);
+            json = json.Substring(1, json.Length - 2);
+            var url = Uri.EscapeDataString(secret);
+            var candidates = new[]
+            {
+                json,
+                json.Replace("/", "\\/"),
+                url,
+                PercentHex.Replace(url, match => match.Value.ToLowerInvariant()),
+                url.Replace("%20", "+"),
+            };
+            foreach (var form in candidates)
+            {
+                if (form.Length >= MinSecretLength && !forms.Contains(form)) forms.Add(form);
+            }
         }
 
         /// <summary>A copy of the token with every string value (and property name) scrubbed; null stays null.</summary>

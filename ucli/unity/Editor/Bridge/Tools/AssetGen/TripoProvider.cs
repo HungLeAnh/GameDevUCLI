@@ -54,7 +54,7 @@ namespace Ucli.Editor.Bridge.Tools
                 Host, "Bearer", key, Label + " submit", cancellation);
             var json = ParseOk(response, key, "submit");
             var taskId = GenProviderHttp.SafeId((json["data"] as JObject)?["task_id"]?.ToString());
-            if (taskId == null) throw GenProviderHttp.Fail("Tripo submit returned no task_id: " + GenProviderHttp.Truncate(response.Text), key);
+            if (taskId == null) throw GenProviderHttp.Fail("Tripo submit returned no task_id: " + GenProviderHttp.Detail(response.Text, key), key);
             return new GenRemoteTask { Id = taskId, StatusUrl = Base + "/tasks/" + taskId };
         }
 
@@ -86,7 +86,7 @@ namespace Ucli.Editor.Bridge.Tools
                     // failed, and any status v3 does not document: fail rather than poll to the timeout
                     var error = data["error_message"]?.ToString() ?? data["error"]?.ToString() ?? "Tripo task failed.";
                     var code = data["error_code"]?.ToString();
-                    var text = "Tripo task failed: " + GenProviderHttp.Truncate(error) + (string.IsNullOrEmpty(code) ? string.Empty : $" (code {code})");
+                    var text = "Tripo task failed: " + GenProviderHttp.Detail(error, key) + (string.IsNullOrEmpty(code) ? string.Empty : $" (code {code})");
                     return GenPollResult.Failed(SecretScrubber.Scrub(text, new[] { key }));
             }
         }
@@ -106,7 +106,7 @@ namespace Ucli.Editor.Bridge.Tools
             };
             var response = await GenProviderHttp.SendAsync(_http, request, Host, "Bearer", key, Label + " upload", cancellation);
             var token = (ParseOk(response, key, "upload")["data"] as JObject)?["file_token"]?.ToString();
-            if (string.IsNullOrEmpty(token)) throw GenProviderHttp.Fail("Tripo upload returned no file_token: " + GenProviderHttp.Truncate(response.Text), key);
+            if (string.IsNullOrEmpty(token)) throw GenProviderHttp.Fail("Tripo upload returned no file_token: " + GenProviderHttp.Detail(response.Text, key), key);
             return token;
         }
 
@@ -131,7 +131,7 @@ namespace Ucli.Editor.Bridge.Tools
             var json = GenProviderHttp.ParseOk(response, key, Label, phase, DetailOf);
             var code = json["code"];
             if (code != null && code.Type != JTokenType.Null && code.ToString() != "0")
-                throw GenProviderHttp.Fail($"Tripo {phase} failed (code {GenProviderHttp.Truncate(code.ToString())}): {DetailOf(json)}", key);
+                throw GenProviderHttp.Fail($"Tripo {phase} failed (code {GenProviderHttp.Detail(code.ToString(), key)}): {GenProviderHttp.Detail(DetailOf(json), key)}", key);
             return json;
         }
 

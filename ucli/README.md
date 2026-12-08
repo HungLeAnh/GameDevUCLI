@@ -58,7 +58,8 @@ Edit-mode commands travel over a bridge that the package starts inside the Edito
   is answered without it.
 - **Discovery file.** `~/.ucli/bridge-<project hash>.json` holds `{port, pid, token, reloading, unity_version,
   project_path, started_at}`. It is written atomically, deleted when the Editor quits, and a file whose Editor pid is
-  dead is ignored and removed by the client. `UCLI_HOME` moves the `~/.ucli` folder. Whoever can read your home folder
+  dead is ignored and removed by the client. On macOS / Linux the Editor makes `~/.ucli` 0700 and the file 0600
+  before the token goes in (the agent's port file too), and ucli warns if it finds the file readable by others. `UCLI_HOME` moves the `~/.ucli` folder. Whoever can read your home folder
   can read the token: it protects against other programs on the machine that cannot, and against web pages.
 - **Editor only.** The bridge code is in Editor assemblies: a player build, Development or not, contains none of it.
   It does not start in Asset Import worker processes. (The in-game agent, below, is a separate thing.)
@@ -66,11 +67,13 @@ Edit-mode commands travel over a bridge that the package starts inside the Edito
   default on). Turning it off stops the listener and removes the discovery file at once; the Editor then writes
   `bridge-<hash>.disabled`, and ucli says the bridge is turned off instead of "Editor not running".
 - **Code execution.** `ucli exec` compiles C# in the Editor. It refuses a list of dangerous patterns (file deletion,
-  process start, registry, sockets, endless loops, quitting the Editor) unless you pass `--unsafe`. Treat the token
-  like a password to your Editor.
+  process start or kill, registry, sockets, endless loops, quitting the Editor) unless you pass `--unsafe`. That check
+  is textual: a seatbelt against accidents, not a security boundary (reflection or an alias still reaches any API).
+  The token is the boundary: treat it like a password to your Editor.
 
 `ucli doctor` reports each part: `bridge-enabled`, `discovery`, `pid`, `status`, `ping` and `token`. A request the bridge
-may already have run is never sent twice: if the connection drops after the request was sent, ucli exits 3 and says so.
+may already have run is never sent twice: if the connection drops after the request was sent, or the request times out
+after its handler started on the Editor's main thread, ucli exits 3 and says so.
 
 ## Device builds: the `UCLI_AGENT` define
 
@@ -117,6 +120,19 @@ Where the client finds the token:
   shows the token line.
 
 Install agent builds only on test devices, and never ship one.
+
+## `gen` API keys
+
+`gen` talks to the providers from the Editor, so the Editor reads the keys, never ucli: a key never crosses the
+bridge. For provider `<p>` (fal, openrouter, tripo, meshy, sketchfab) it looks, in order, at:
+
+- the environment variable `UCLI_<P>_API_KEY` or `MCPFORUNITY_<P>_API_KEY` **of the Unity Editor process**. Setting it
+  in the shell that runs ucli does nothing; set it where the Editor (or Unity Hub) is started, then restart the Editor;
+- the OS credential store, entry `MCPForUnity.AssetGen:<p>`: Windows Credential Manager, macOS Keychain, or the Linux
+  secret service (`secret-tool`).
+
+A key is only ever sent over https to its provider's own host, never along a redirect, and is blanked out of every
+reply and error.
 
 ## Project config (optional)
 

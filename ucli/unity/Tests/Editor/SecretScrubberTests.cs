@@ -98,5 +98,26 @@ namespace Ucli.Tests
             Assert.IsFalse(result.IsSuccess);
             StringAssert.DoesNotContain(Secret, result.Error);
         }
+
+        [Test]
+        public void AKeyIsBlankedInItsJsonEscapedForm()
+        {
+            const string key = "abc/def+ghi/123456";
+
+            var scrubbed = SecretScrubber.Scrub("{\"echo\":\"abc\\/def+ghi\\/123456\"}", new[] { key });
+
+            Assert.AreEqual("{\"echo\":\"[redacted]\"}", scrubbed);
+        }
+
+        [TestCase("https://x.example/?k=abc%2Fdef%2Bghi%2F123456&y=1")]
+        [TestCase("https://x.example/?k=abc%2fdef%2bghi%2f123456&y=1")]
+        public void AKeyIsBlankedInItsUrlEncodedForm(string text)
+        {
+            const string key = "abc/def+ghi/123456";
+
+            var scrubbed = SecretScrubber.Scrub(text, new[] { key });
+
+            Assert.AreEqual("https://x.example/?k=[redacted]&y=1", scrubbed);
+        }
     }
 }

@@ -234,6 +234,187 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void ALengthOfAllOnesClosesTheConnection()
+        {
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                SendRaw(stream, 0xFFFF_FFFF_FFFF_FFFFUL, new byte[0]);
+
+                Assert.That(() => ReadFrame(stream), Throws.InstanceOf<IOException>());
+            }
+        }
+
+        [Test]
+        public void AZeroLengthFrameClosesTheConnection()
+        {
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                SendRaw(stream, 0, new byte[0]);
+
+                Assert.That(() => ReadFrame(stream), Throws.InstanceOf<IOException>());
+            }
+        }
+
+        [Test]
+        public void AStrangersFrameOverThePreTokenCapWithoutATokenUpFrontIsRefused()
+        {
+            var reached = 0;
+            _server.RequestReceived += request => { reached++; request.Complete(null); };
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                var junk = new string('x', 4 * FramedConversation.MaxUnauthenticatedFrameBytes);
+                SendRaw(stream, (ulong)junk.Length, Encoding.ASCII.GetBytes(junk));
+
+                var reply = JObject.Parse(ReadFrame(stream));
+
+                Assert.AreEqual(BridgeServer.TokenRejected, (string)reply["error"]);
+                Assert.IsTrue(IsClosedByServer(stream));
+            }
+            Assert.AreEqual(0, reached);
+        }
+
+        [Test]
+        public void ALargeFirstFrameWhoseTokenComesLastIsRefused()
+        {
+            var reached = 0;
+            _server.RequestReceived += request => { reached++; request.Complete(null); };
+            var port = StartServer();
+
+            var padded = new JObject
+            {
+                ["type"] = "exec",
+                ["params"] = new JObject { ["code"] = new string('x', FramedConversation.MaxUnauthenticatedFrameBytes) },
+                ["token"] = Token,
+            };
+            var reply = Exchange(port, padded.ToString(Newtonsoft.Json.Formatting.None));
+
+            Assert.AreEqual(BridgeServer.TokenRejected, (string)reply["error"]);
+            Assert.AreEqual(0, reached);
+        }
+
+        [Test]
+        public void ALargeFirstFrameWithTheTokenUpFrontIsServedWhole()
+        {
+            string code = null;
+            _server.RequestReceived += request => { code = (string)request.Params["code"]; request.Complete(null); };
+            var port = StartServer();
+
+            var big = new string('x', 3 * FramedConversation.MaxUnauthenticatedFrameBytes);
+            var envelope = new JObject { ["token"] = Token, ["type"] = "exec", ["params"] = new JObject { ["code"] = big } };
+            var reply = Exchange(port, envelope.ToString(Newtonsoft.Json.Formatting.None));
+
+            Assert.AreEqual("success", (string)reply["status"]);
+            Assert.AreEqual(big, code);
+        }
+
+        [Test]
+        public void AFrameOfExactlyThePreTokenCapIsReadWholeBeforeTheTokenCheck()
+        {
+            var port = StartServer();
+            var cap = FramedConversation.MaxUnauthenticatedFrameBytes;
+            var skeleton = new JObject { ["type"] = "status", ["pad"] = "" }.ToString(Newtonsoft.Json.Formatting.None);
+            var frame = new JObject { ["type"] = "status", ["pad"] = new string('x', cap - skeleton.Length) }
+                .ToString(Newtonsoft.Json.Formatting.None);
+            Assert.AreEqual(cap, frame.Length);
+
+            var reply = Exchange(port, frame);
+
+            Assert.AreEqual(BridgeServer.TokenRejected, (string)reply["error"]);
+        }
+
+        [Test]
+        public void AFrameOfExactlyTheRequestCapIsServed()
+        {
+            var reached = 0;
+            _server.RequestReceived += request => { reached++; request.Complete(null); };
+            var port = StartServer();
+            var skeleton = new JObject { ["token"] = Token, ["type"] = "status", ["pad"] = "" }.ToString(Newtonsoft.Json.Formatting.None);
+            var frame = new JObject { ["token"] = Token, ["type"] = "status", ["pad"] = new string('x', BridgeServer.MaxRequestBytes - skeleton.Length) }
+                .ToString(Newtonsoft.Json.Formatting.None);
+            Assert.AreEqual(BridgeServer.MaxRequestBytes, frame.Length);
+
+            var reply = Exchange(port, frame);
+
+            Assert.AreEqual("success", (string)reply["status"]);
+            Assert.AreEqual(1, reached);
+        }
+
+        [Test]
+        public void AStrangersStalledPartialFrameIsClosedAtTheDeadline()
+        {
+            _server = new BridgeServer(unauthenticatedDeadlineMs: QuietMs);
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                SendRaw(stream, 100, new byte[10]);
+
+                Assert.IsTrue(IsClosedByServer(stream));
+            }
+        }
+
+        [Test]
+        public void AStrangerThatDeclaresAHugeFrameAndStallsIsClosedAtTheDeadline()
+        {
+            _server = new BridgeServer(unauthenticatedDeadlineMs: QuietMs);
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                SendRaw(stream, (ulong)BridgeServer.MaxRequestBytes, Encoding.ASCII.GetBytes(new string('x', 2 * FramedConversation.MaxUnauthenticatedFrameBytes)));
+
+                Assert.IsTrue(IsClosedByServer(stream));
+            }
+        }
+
+        [Test]
+        public void AJsonPingWithoutATokenIsRefusedLikeAnyOtherRequest()
+        {
+            var reached = 0;
+            _server.RequestReceived += request => { reached++; request.Complete(null); };
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                var reply = Ask(stream, "{\"type\":\"ping\"}");
+
+                Assert.AreEqual(BridgeServer.TokenRejected, (string)reply["error"]);
+                Assert.IsTrue(IsClosedByServer(stream));
+            }
+            Assert.AreEqual(0, reached);
+        }
+
+        [Test]
+        public void AClientThatDisconnectsMidFrameLeavesTheBridgeServing()
+        {
+            var reached = 0;
+            _server.RequestReceived += request => { reached++; request.Complete(null); };
+            var port = StartServer();
+
+            using (var client = Connect(port))
+            {
+                var stream = Greeted(client);
+                Assert.AreEqual("success", (string)Ask(stream, Json("status"))["status"]);
+                SendRaw(stream, 100, new byte[10]);
+            }
+
+            Assert.AreEqual("success", (string)Exchange(port, Json("status"))["status"]);
+            Assert.AreEqual(2, reached);
+        }
+
+        [Test]
         public void MalformedJsonFromAStrangerGetsAFixedErrorAndTheConnectionClosed()
         {
             var port = StartServer();
