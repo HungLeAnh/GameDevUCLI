@@ -96,7 +96,7 @@ namespace Ucli.Editor.Bridge.Tools
             }
             if (!AssetPaths.TryNormalize(raw, out path))
             {
-                failure = UcliToolResult.Fail("Invalid path: contains traversal sequences.");
+                failure = UcliToolResult.Fail(AssetPaths.Refusal(raw, "Invalid path: contains traversal sequences."));
                 return false;
             }
             if (!path.EndsWith(AssetExtension, StringComparison.OrdinalIgnoreCase)) path += AssetExtension;

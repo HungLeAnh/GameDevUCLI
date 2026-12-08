@@ -112,7 +112,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (string.IsNullOrWhiteSpace(folder) || folder.Replace('\\', '/').Trim('/').Length == 0) folder = DefaultFolderPath;
             if (!AssetPaths.TryNormalize(folder, out var normalised))
             {
-                failure = UcliToolResult.Fail($"Invalid path '{folder}': contains traversal sequences.");
+                failure = UcliToolResult.Fail(AssetPaths.Refusal(folder, $"Invalid path '{folder}': contains traversal sequences."));
                 return false;
             }
             location = new ShaderLocation(name, normalised.Equals("Assets", StringComparison.OrdinalIgnoreCase) ? DefaultFolderPath : normalised.TrimEnd('/'));

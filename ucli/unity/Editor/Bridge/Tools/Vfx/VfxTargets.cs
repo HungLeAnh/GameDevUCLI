@@ -1,6 +1,5 @@
 using System;
 using Newtonsoft.Json.Linq;
-using UnityEditor;
 using UnityEngine;
 
 namespace Ucli.Editor.Bridge.Tools
@@ -60,8 +59,5 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>The names in <paramref name="changes"/> as the "Updated: a, b" message the setters answer.</summary>
         public static UcliToolResult Updated(System.Collections.Generic.List<string> changes, string prefix = "Updated") =>
             UcliToolResult.Ok(null, $"{prefix}: {string.Join(", ", changes)}");
-
-        /// <summary>Marks the object changed for the Editor (undo has already recorded it).</summary>
-        public static void Touch(UnityEngine.Object target) => EditorUtility.SetDirty(target);
     }
 }

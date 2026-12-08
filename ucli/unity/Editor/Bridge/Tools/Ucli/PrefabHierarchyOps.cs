@@ -16,7 +16,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var raw = parameters?["prefabPath"]?.ToString();
             if (string.IsNullOrWhiteSpace(raw)) return UcliToolResult.Fail("'prefabPath' parameter is required for get_hierarchy.");
-            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail($"Invalid prefab path '{raw}'. Path traversal sequences are not allowed.");
+            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid prefab path '{raw}'. Path traversal sequences are not allowed."));
             if (string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(path))) return UcliToolResult.Fail($"Failed to load prefab contents from '{path}'.");
 
             var contents = PrefabUtility.LoadPrefabContents(path);

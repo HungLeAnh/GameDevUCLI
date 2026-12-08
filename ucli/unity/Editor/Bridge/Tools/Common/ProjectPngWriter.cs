@@ -35,7 +35,7 @@ namespace Ucli.Editor.Bridge.Tools
             }
             AssetPaths.EnsureFolder(target);
             assetPath = candidate;
-            fullPath = Path.Combine(ProjectRoot(), candidate).Replace('\\', '/');
+            fullPath = ProjectFiles.DiskPath(candidate).Replace('\\', '/');
             File.WriteAllBytes(fullPath, png);
             AssetDatabase.ImportAsset(candidate, ImportAssetOptions.ForceSynchronousImport);
             return null;
@@ -43,7 +43,7 @@ namespace Ucli.Editor.Bridge.Tools
 
         /// <summary>The absolute path of a folder <see cref="TryWrite"/> would write to (the default when none is given).</summary>
         public static string FullFolder(string folder = null) =>
-            Path.GetFullPath(Path.Combine(ProjectRoot(), string.IsNullOrWhiteSpace(folder) ? DefaultFolder : folder)).Replace('\\', '/');
+            Path.GetFullPath(Path.Combine(ProjectFiles.Root, string.IsNullOrWhiteSpace(folder) ? DefaultFolder : folder)).Replace('\\', '/');
 
         private static bool TryAssetsFolder(string requested, out string folder)
         {
@@ -56,7 +56,5 @@ namespace Ucli.Editor.Bridge.Tools
             folder = AssetsRoot + normalized.Substring(AssetsRoot.Length);
             return true;
         }
-
-        private static string ProjectRoot() => Path.GetDirectoryName(Application.dataPath);
     }
 }

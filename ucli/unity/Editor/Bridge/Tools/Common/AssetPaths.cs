@@ -19,7 +19,7 @@ namespace Ucli.Editor.Bridge.Tools
             path = null;
             if (string.IsNullOrWhiteSpace(raw)) return false;
             var candidate = raw.Trim().Replace('\\', '/');
-            if (Array.IndexOf(candidate.Split('/'), "..") >= 0 || candidate.IndexOf(':') >= 0) return false;
+            if (HasParentSegment(candidate) || candidate.IndexOf(':') >= 0) return false;
             var bare = candidate.TrimEnd('/');
             if (bare.Equals("Assets", StringComparison.OrdinalIgnoreCase) || bare.Equals("Packages", StringComparison.OrdinalIgnoreCase))
             {
@@ -31,6 +31,20 @@ namespace Ucli.Editor.Bridge.Tools
             path = isProjectPath ? candidate : AssetsRoot + candidate.TrimStart('/');
             return true;
         }
+
+        /// <summary>
+        /// What to answer for a path <see cref="TryNormalize"/> refused: a path whose only fault is a `:` (a drive letter or
+        /// URI) gets its own reason; anything else gets the caller's own traversal text, which MCP answers with.
+        /// </summary>
+        public static string Refusal(string raw, string traversalMessage)
+        {
+            var candidate = (raw ?? "").Trim().Replace('\\', '/');
+            return candidate.IndexOf(':') >= 0 && !HasParentSegment(candidate)
+                ? $"Invalid path '{raw}': a ':' (drive letter or URI) points outside the project; use a path under Assets/ or Packages/."
+                : traversalMessage;
+        }
+
+        private static bool HasParentSegment(string path) => Array.IndexOf(path.Split('/'), "..") >= 0;
 
         /// <summary>
         /// Makes every missing folder of an Assets/ path through the AssetDatabase (each gets its .meta). A folder made with

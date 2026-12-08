@@ -227,7 +227,7 @@ namespace Ucli.Editor.Bridge.Tools
         // ---- helpers ----
 
         private static UcliToolResult InvalidPath(string raw) =>
-            UcliToolResult.Fail($"Invalid asset path '{raw}'. Path traversal sequences are not allowed.");
+            UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid asset path '{raw}'. Path traversal sequences are not allowed."));
 
         private static bool IsRoot(string path) =>
             path.Equals("Assets", StringComparison.OrdinalIgnoreCase) || path.Equals("Packages", StringComparison.OrdinalIgnoreCase);

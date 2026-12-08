@@ -127,15 +127,15 @@ namespace Ucli.Editor.Bridge.Tools
 
         private sealed class BuildOutcome
         {
+            public List<CompilerError> Errors { get; }
+
+            public Assembly Assembly { get; }
+
             public BuildOutcome(List<CompilerError> errors, Assembly assembly)
             {
                 Errors = errors;
                 Assembly = assembly;
             }
-
-            public List<CompilerError> Errors { get; }
-
-            public Assembly Assembly { get; }
         }
 
         /// <summary>

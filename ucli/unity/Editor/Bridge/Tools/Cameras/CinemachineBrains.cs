@@ -126,9 +126,21 @@ namespace Ucli.Editor.Bridge.Tools
             if (_overrideId < 0) return UcliToolResult.Ok(null, "No active camera override to release.");
             var method = brain.GetType().GetMethod("ReleaseCameraOverride", BindingFlags.Public | BindingFlags.Instance);
             var released = _overrideId;
+            if (method == null)
+            {
+                _overrideId = -1;
+                return UcliToolResult.Ok(null, "Override state cleared.");
+            }
+            try
+            {
+                method.Invoke(brain, new object[] { released });
+            }
+            catch (Exception ex) when (ex is TargetInvocationException || ex is ArgumentException)
+            {
+                var reason = ex is TargetInvocationException inner && inner.InnerException != null ? inner.InnerException.Message : ex.Message;
+                return UcliToolResult.Fail($"Could not release camera override {released}: {reason}");
+            }
             _overrideId = -1;
-            if (method == null) return UcliToolResult.Ok(null, "Override state cleared.");
-            method.Invoke(brain, new object[] { released });
             return UcliToolResult.Ok(new JObject { ["releasedOverrideId"] = released }, "Camera override released.");
         }
 

@@ -97,14 +97,14 @@ namespace Ucli.Editor.Bridge.Tools
             private readonly Regex _regex;
             private readonly bool _onlyWithoutBreak;
 
+            public string Name { get; }
+
             public BlockedPattern(string name, string regex, bool onlyWithoutBreak = false)
             {
                 Name = name;
                 _regex = new Regex(regex, RegexOptions.CultureInvariant);
                 _onlyWithoutBreak = onlyWithoutBreak;
             }
-
-            public string Name { get; }
 
             public bool IsIn(string code) =>
                 _regex.IsMatch(code) && !(_onlyWithoutBreak && Break.IsMatch(code));

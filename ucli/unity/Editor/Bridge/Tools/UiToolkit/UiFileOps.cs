@@ -25,7 +25,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (!TryPath(p, out var path, out var failure)) return failure;
             if (!TryContents(p, out var contents, out failure)) return failure;
             if (contents == null) return UcliToolResult.Fail("'contents' parameter is required for create.");
-            var disk = AssetData.DiskPath(path);
+            var disk = ProjectFiles.DiskPath(path);
             if (File.Exists(disk)) return UcliToolResult.Fail($"File already exists at {path}. Use 'update' action to overwrite.");
             return Write(path, disk, contents, "Created");
         }
@@ -34,7 +34,7 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult Read(JObject p)
         {
             if (!TryPath(p, out var path, out var failure)) return failure;
-            var disk = AssetData.DiskPath(path);
+            var disk = ProjectFiles.DiskPath(path);
             if (!File.Exists(disk)) return UcliToolResult.Fail($"File not found: {path}");
             var contents = File.ReadAllText(disk, Encoding.UTF8);
             var bytes = Encoding.UTF8.GetBytes(contents);
@@ -54,7 +54,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (!TryPath(p, out var path, out var failure)) return failure;
             if (!TryContents(p, out var contents, out failure)) return failure;
             if (contents == null) return UcliToolResult.Fail("'contents' parameter is required for update.");
-            var disk = AssetData.DiskPath(path);
+            var disk = ProjectFiles.DiskPath(path);
             if (!File.Exists(disk)) return UcliToolResult.Fail($"File not found: {path}. Use 'create' action for new files.");
             return Write(path, disk, contents, "Updated");
         }
@@ -63,7 +63,7 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult Delete(JObject p)
         {
             if (!TryPath(p, out var path, out var failure)) return failure;
-            if (!File.Exists(AssetData.DiskPath(path))) return UcliToolResult.Fail($"File not found: {path}");
+            if (!File.Exists(ProjectFiles.DiskPath(path))) return UcliToolResult.Fail($"File not found: {path}");
             try
             {
                 if (!AssetDatabase.DeleteAsset(path)) return UcliToolResult.Fail($"Failed to delete file through AssetDatabase: '{path}'");
@@ -79,7 +79,8 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult List(JObject p)
         {
             var scope = ParamReader.TextOf(p, "path") ?? "Assets";
-            if (!AssetPaths.TryNormalize(scope, out scope)) return UcliToolResult.Fail("Invalid path: contains traversal sequences.");
+            if (!AssetPaths.TryNormalize(scope, out var normalised)) return UcliToolResult.Fail(AssetPaths.Refusal(scope, "Invalid path: contains traversal sequences."));
+            scope = normalised;
             var filter = ParamReader.TextOf(p, "filter_type");
             var size = ParamReader.IntOf(p, "page_size") ?? DefaultPageSize;
             var number = ParamReader.IntOf(p, "page_number") ?? 1;
@@ -109,7 +110,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (string.IsNullOrEmpty(stylesheet)) return UcliToolResult.Fail("'stylesheet' parameter is required.");
             if (!AssetPaths.TryNormalize(stylesheet, out stylesheet)) return UcliToolResult.Fail("Invalid stylesheet path: contains traversal sequences.");
             if (!stylesheet.EndsWith(Uss, StringComparison.OrdinalIgnoreCase)) return UcliToolResult.Fail("'stylesheet' must point to a .uss file.");
-            var disk = AssetData.DiskPath(path);
+            var disk = ProjectFiles.DiskPath(path);
             if (!File.Exists(disk)) return UcliToolResult.Fail($"UXML file not found: {path}");
 
             var contents = File.ReadAllText(disk, Encoding.UTF8);

@@ -58,7 +58,7 @@ namespace Ucli.Editor.Bridge.Tools
             var raw = ParamReader.TextOf(p, "prefabPath");
             if (string.IsNullOrEmpty(target)) return UcliToolResult.Fail("'target' parameter is required for create_from_gameobject.");
             if (string.IsNullOrWhiteSpace(raw)) return UcliToolResult.Fail("'prefabPath' parameter is required for create_from_gameobject.");
-            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail($"Invalid prefab path (path traversal detected): '{raw}'");
+            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid prefab path (path traversal detected): '{raw}'"));
             if (!path.EndsWith(PrefabExtension, StringComparison.OrdinalIgnoreCase)) path += PrefabExtension;
             if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) return UcliToolResult.Fail($"Prefab path must be within the Assets folder. Got: '{path}'");
 
@@ -155,7 +155,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var raw = ParamReader.TextOf(p, "prefabPath");
             if (string.IsNullOrWhiteSpace(raw)) return UcliToolResult.Fail("'prefabPath' parameter is required for open_prefab_stage.");
-            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail($"Invalid prefab path (path traversal detected): '{raw}'.");
+            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid prefab path (path traversal detected): '{raw}'."));
             if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) return UcliToolResult.Fail($"Prefab path must be within the Assets folder. Got: '{path}'.");
             if (!path.EndsWith(PrefabExtension, StringComparison.OrdinalIgnoreCase)) return UcliToolResult.Fail($"Prefab path must end with '.prefab'. Got: '{path}'.");
             if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return UcliToolResult.Fail($"Prefab asset not found at '{path}'.");
