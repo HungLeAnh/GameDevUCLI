@@ -60,6 +60,30 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void A2DStepRunsInScriptModeAndLeavesThe2DSettingsAsTheyWere()
+        {
+            var settings = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset")[0];
+            if (UnityEditor.EditorUtility.IsDirty(settings)) Assert.Ignore("Physics2DSettings.asset has unsaved changes in this Editor");
+            var before = Physics2D.simulationMode;
+            var go = new GameObject("Faller2D");
+            go.transform.position = new Vector3(0, 5, 0);
+            go.AddComponent<Rigidbody2D>();
+            try
+            {
+                var result = SimulateOps.Step(P("{\"dimension\":\"2d\",\"steps\":2,\"target\":\"Faller2D\"}"));
+
+                AssertOk(result);
+                Assert.Less((float)result.Data["rigidbodies"][0]["position"][1], 5f);
+                Assert.AreEqual(before, Physics2D.simulationMode);
+                Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(settings), "a later save would re-serialise Physics2DSettings.asset");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void SimulateStepKeepsTheStepCountBetweenOneAndAHundred()
         {
             Assert.AreEqual(100, (int)SimulateOps.Step(P("{\"steps\":5000}")).Data["steps_executed"]);

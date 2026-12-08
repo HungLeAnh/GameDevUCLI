@@ -25,27 +25,12 @@ namespace Ucli.Editor.Bridge.Tools
 
             if (is2D)
             {
-                Physics2D.SyncTransforms();
-                for (var i = 0; i < steps; i++) Physics2D.Simulate(stepSize);
+                var failure = Step2D(steps, stepSize);
+                if (failure != null) return UcliToolResult.Fail(failure);
             }
             else
             {
-                Physics.SyncTransforms();
-                var previous = Physics.simulationMode;
-                var settings = DynamicsSettings();
-                var settingsWereDirty = settings != null && EditorUtility.IsDirty(settings);
-                Physics.simulationMode = SimulationMode.Script;
-                try
-                {
-                    for (var i = 0; i < steps; i++) Physics.Simulate(stepSize);
-                }
-                finally
-                {
-                    Physics.simulationMode = previous;
-                    // Switching the mode marks DynamicsManager.asset dirty although it ends as it was: without this,
-                    // the next save re-serialises the project's settings file.
-                    if (settings != null && !settingsWereDirty) EditorUtility.ClearDirty(settings);
-                }
+                Step3D(steps, stepSize);
             }
 
             var target = ParamReader.TextOf(p, "target");
@@ -55,10 +40,49 @@ namespace Ucli.Editor.Bridge.Tools
                 $"Executed {steps} physics step(s) ({dimension.ToUpperInvariant()}, step_size={stepSize.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}s).");
         }
 
-        private static UnityEngine.Object DynamicsSettings()
+        /// <summary>
+        /// The steps run in Script mode, then the mode goes back. Switching it marks the settings asset dirty although it
+        /// ends as it was; the guard clears that, so the next save does not re-serialise the project's settings file.
+        /// </summary>
+        private static void Step3D(int steps, float stepSize)
         {
-            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/DynamicsManager.asset");
-            return assets != null && assets.Length > 0 ? assets[0] : null;
+            Physics.SyncTransforms();
+            using (new SettingsAssetGuard(SettingsAssetGuard.DynamicsManager))
+            {
+                var previous = Physics.simulationMode;
+                Physics.simulationMode = SimulationMode.Script;
+                try
+                {
+                    for (var i = 0; i < steps; i++) Physics.Simulate(stepSize);
+                }
+                finally
+                {
+                    Physics.simulationMode = previous;
+                }
+            }
+        }
+
+        /// <summary>Like <see cref="Step3D"/> for 2D; null when every step ran, else why one did not.</summary>
+        private static string Step2D(int steps, float stepSize)
+        {
+            Physics2D.SyncTransforms();
+            using (new SettingsAssetGuard(SettingsAssetGuard.Physics2DSettings))
+            {
+                var previous = Physics2D.simulationMode;
+                Physics2D.simulationMode = SimulationMode2D.Script;
+                try
+                {
+                    for (var i = 0; i < steps; i++)
+                    {
+                        if (!Physics2D.Simulate(stepSize)) return $"Physics2D.Simulate did not run step {i + 1} of {steps}.";
+                    }
+                    return null;
+                }
+                finally
+                {
+                    Physics2D.simulationMode = previous;
+                }
+            }
         }
 
         private static JArray TargetBody(JObject p, bool is2D)
