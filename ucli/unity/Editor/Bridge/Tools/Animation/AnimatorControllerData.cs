@@ -41,7 +41,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["name"] = state.name,
                 ["speed"] = state.speed,
                 ["hasMotion"] = state.motion != null,
-                ["motionName"] = AnimationParams.TextOrNull(state.motion != null ? state.motion.name : null),
+                ["motionName"] = ParamReader.TextOrNull(state.motion != null ? state.motion.name : null),
                 ["isDefault"] = isDefault,
                 ["transitionCount"] = state.transitions.Length,
                 ["transitions"] = transitions,
@@ -62,7 +62,7 @@ namespace Ucli.Editor.Bridge.Tools
             }
             return new JObject
             {
-                ["destinationState"] = AnimationParams.TextOrNull(transition.destinationState != null ? transition.destinationState.name : null),
+                ["destinationState"] = ParamReader.TextOrNull(transition.destinationState != null ? transition.destinationState.name : null),
                 ["hasExitTime"] = transition.hasExitTime,
                 ["exitTime"] = transition.exitTime,
                 ["duration"] = transition.duration,

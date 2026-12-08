@@ -37,11 +37,6 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>An int from a param that may be a number or a numeric string; null when it is neither.</summary>
-        public static int? IntOf(JToken token)
-        {
-            if (token == null || token.Type == JTokenType.Null) return null;
-            if (token.Type == JTokenType.Integer) return (int)token;
-            return int.TryParse(token.ToString(), out var value) ? value : (int?)null;
-        }
+        public static int? IntOf(JToken token) => ParamReader.IntValue(token);
     }
 }

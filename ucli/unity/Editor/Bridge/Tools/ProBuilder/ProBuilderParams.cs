@@ -47,17 +47,16 @@ namespace Ucli.Editor.Bridge.Tools
 
         public string Text(params string[] keys) => Get(keys)?.ToString();
 
-        public float Float(float fallback, params string[] keys) => Number(keys, fallback, token => token.Value<float>());
+        public float Float(float fallback, params string[] keys) => Number(keys, fallback, ParamReader.FloatValue);
 
-        public int Int(int fallback, params string[] keys) => Number(keys, fallback, token => token.Value<int>());
+        /// <summary>A fraction rounds half to even (Convert.ToInt32's rule, which these reads have always had).</summary>
+        public int Int(int fallback, params string[] keys) => Number(keys, fallback, token => ParamReader.IntValue(token, IntFraction.RoundToEven));
 
         public bool Bool(bool fallback, params string[] keys)
         {
             var token = Get(keys);
             if (token == null) return fallback;
-            if (token.Type == JTokenType.Boolean) return (bool)token;
-            if (bool.TryParse(token.ToString(), out var value)) return value;
-            throw new ProBuilderError($"{keys[0]} must be true or false, not {Show(token)}.");
+            return ParamReader.BoolValue(token) ?? throw new ProBuilderError($"{keys[0]} must be true or false, not {Show(token)}.");
         }
 
         /// <summary>A list of integers (a JSON array, or one sent as text); null when absent.</summary>
@@ -104,22 +103,11 @@ namespace Ucli.Editor.Bridge.Tools
             throw new ProBuilderError($"{key} must be an edge as [a, b] or {{\"a\": a, \"b\": b}}, not {Show(token)}.");
         }
 
-        private T Number<T>(string[] keys, T fallback, System.Func<JToken, T> read)
+        private T Number<T>(string[] keys, T fallback, System.Func<JToken, T?> read) where T : struct
         {
             var token = Get(keys);
             if (token == null) return fallback;
-            if (IsNumber(token) || (token.Type == JTokenType.String && double.TryParse(token.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out _)))
-            {
-                try
-                {
-                    return read(token);
-                }
-                catch (System.Exception)
-                {
-                    // falls through to the error below (e.g. 1.5 for an integer)
-                }
-            }
-            throw new ProBuilderError($"{keys[0]} must be a number, not {Show(token)}.");
+            return read(token) ?? throw new ProBuilderError($"{keys[0]} must be a number, not {Show(token)}.");
         }
 
         private static bool IsInteger(JToken token) => token != null && token.Type == JTokenType.Integer;

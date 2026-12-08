@@ -22,14 +22,9 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static bool TryFloat(JToken token, out float value)
         {
-            value = 0f;
-            if (token == null || token.Type == JTokenType.Null) return false;
-            if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer)
-            {
-                value = (float)Convert.ToDouble(((JValue)token).Value, CultureInfo.InvariantCulture);
-                return true;
-            }
-            return float.TryParse(token.ToString().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+            var number = ParamReader.FloatValue(token);
+            value = number ?? 0f;
+            return number.HasValue;
         }
 
         /// <summary>
@@ -86,7 +81,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var text = ParamReader.TextOf(p, "layer_mask");
             if (string.IsNullOrEmpty(text)) return ~0;
-            if (int.TryParse(text, out var mask)) return mask;
+            if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var mask)) return mask;
             var layer = UnityEngine.LayerMask.NameToLayer(text);
             if (layer >= 0) return 1 << layer;
             throw new ArgumentException($"Unknown layer name: '{text}'. Use a valid layer name or integer mask.");

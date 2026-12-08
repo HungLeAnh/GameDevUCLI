@@ -66,10 +66,10 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 ["gameObject"] = brain.gameObject.name,
                 ["instanceID"] = ObjectIds.Of(brain.gameObject),
-                ["activeCameraName"] = AnimationParams.TextOrNull(hasActive ? name : null),
+                ["activeCameraName"] = ParamReader.TextOrNull(hasActive ? name : null),
                 ["activeCameraID"] = id.HasValue ? new JValue(id.Value) : JValue.CreateNull(),
                 ["isBlending"] = CinemachineApi.Get(brain, "IsBlending") is bool blending && blending,
-                ["blendDescription"] = AnimationParams.TextOrNull(blend == null ? null : CinemachineApi.Get(blend, "Description") as string),
+                ["blendDescription"] = ParamReader.TextOrNull(blend == null ? null : CinemachineApi.Get(blend, "Description") as string),
             });
         }
 

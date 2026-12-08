@@ -169,28 +169,21 @@ namespace Ucli.Editor.Bridge.Tools
         public static float Float(JToken token, float fallback = 0f)
         {
             if (token == null || token.Type == JTokenType.Null) return fallback;
-            if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer) return (float)token;
-            if (float.TryParse(token.ToString().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) return value;
-            throw new FormatException($"Could not convert '{token}' to a number.");
+            return ParamReader.FloatValue(token) ?? throw new FormatException($"Could not convert '{token}' to a number.");
         }
 
         /// <summary>An int from a number or numeric text; <paramref name="fallback"/> when the token is missing. Throws on text that is no integer.</summary>
         public static int Int(JToken token, int fallback = 0)
         {
             if (token == null || token.Type == JTokenType.Null) return fallback;
-            if (token.Type == JTokenType.Integer) return (int)token;
-            if (token.Type == JTokenType.Float) return (int)Math.Round((double)token);
-            if (int.TryParse(token.ToString().Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)) return value;
-            throw new FormatException($"Could not convert '{token}' to an integer.");
+            return ParamReader.IntValue(token, IntFraction.RoundToEven) ?? throw new FormatException($"Could not convert '{token}' to an integer.");
         }
 
         /// <summary>A bool from a bool or the text true/false in any case; <paramref name="fallback"/> when the token is missing. Throws on anything else.</summary>
         public static bool Bool(JToken token, bool fallback = false)
         {
             if (token == null || token.Type == JTokenType.Null) return fallback;
-            if (token.Type == JTokenType.Boolean) return (bool)token;
-            if (bool.TryParse(token.ToString().Trim(), out var value)) return value;
-            throw new FormatException($"Could not convert '{token}' to a bool.");
+            return ParamReader.BoolValue(token) ?? throw new FormatException($"Could not convert '{token}' to a bool.");
         }
 
         /// <summary>A float with the invariant culture, the way the replies print numbers (`0`, `1.5`).</summary>

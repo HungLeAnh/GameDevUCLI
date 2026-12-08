@@ -68,8 +68,8 @@ namespace Ucli.Editor.Bridge.Tools
                 ["cinemachine"] = true,
                 ["preset"] = preset,
                 ["priority"] = priority,
-                ["body"] = AnimationParams.TextOrNull(body),
-                ["aim"] = AnimationParams.TextOrNull(aim),
+                ["body"] = ParamReader.TextOrNull(body),
+                ["aim"] = ParamReader.TextOrNull(aim),
             }, $"Created CinemachineCamera '{name}' with preset '{preset}'.");
         }
 

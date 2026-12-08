@@ -25,19 +25,19 @@ namespace Ucli.Editor.Bridge.Tools
         public static float? Float(JObject parameters, string key)
         {
             var token = Token(parameters, key);
-            return token == null ? (float?)null : AnimationParams.ToFloat(token, key);
+            return token == null ? (float?)null : ParamReader.RequireFloat(token, key);
         }
 
         public static int? Int(JObject parameters, string key)
         {
             var token = Token(parameters, key);
-            return token == null ? (int?)null : AnimationParams.ToInt(token, key);
+            return token == null ? (int?)null : ParamReader.RequireInt(token, key);
         }
 
         public static bool? Flag(JObject parameters, string key)
         {
             var token = Token(parameters, key);
-            return token == null ? (bool?)null : AnimationParams.ToBool(token, key);
+            return token == null ? (bool?)null : ParamReader.RequireBool(token, key);
         }
     }
 }

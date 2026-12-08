@@ -68,12 +68,7 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>A float from a JSON number or numeric text; null when absent or neither.</summary>
-        public static float? FloatOf(JToken token)
-        {
-            if (token == null || token.Type == JTokenType.Null) return null;
-            if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer) return token.Value<float>();
-            return float.TryParse(token.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : (float?)null;
-        }
+        public static float? FloatOf(JToken token) => ParamReader.FloatValue(token);
 
         /// <summary>The key's float under any of its spellings (see <see cref="ParamReader.Token"/>).</summary>
         public static float? FloatOf(JObject parameters, string key) => FloatOf(ParamReader.Token(parameters, key));
@@ -92,29 +87,11 @@ namespace Ucli.Editor.Bridge.Tools
             }
         }
 
-        /// <summary>An int from a JSON number or numeric text; null when absent or neither.</summary>
-        public static int? IntOf(JToken token)
-        {
-            if (token == null || token.Type == JTokenType.Null) return null;
-            if (token.Type == JTokenType.Integer) return token.Value<int>();
-            if (token.Type == JTokenType.Float) return (int)token.Value<double>();
-            return int.TryParse(token.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : (int?)null;
-        }
+        /// <summary>An int from a JSON number (a fraction is dropped) or numeric text; null when absent or neither.</summary>
+        public static int? IntOf(JToken token) => ParamReader.IntValue(token, IntFraction.Truncate);
 
         /// <summary>An enum value by name (any case) or by number; false when it is neither.</summary>
-        public static bool TryEnum<T>(JToken token, out T value) where T : struct
-        {
-            value = default(T);
-            if (token == null || token.Type == JTokenType.Null) return false;
-            var text = token.ToString().Trim();
-            if (Enum.TryParse(text, true, out value) && Enum.IsDefined(typeof(T), value)) return true;
-            if (int.TryParse(text, out var number))
-            {
-                value = (T)Enum.ToObject(typeof(T), number);
-                return true;
-            }
-            return false;
-        }
+        public static bool TryEnum<T>(JToken token, out T value) where T : struct => ParamReader.TryEnumValue(token, out value);
 
         /// <summary>A color from `[r,g,b]` / `[r,g,b,a]`; null when the token is anything else.</summary>
         public static Color? ColorOf(JToken token)
