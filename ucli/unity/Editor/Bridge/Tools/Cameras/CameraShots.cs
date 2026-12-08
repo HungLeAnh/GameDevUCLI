@@ -14,7 +14,6 @@ namespace Ucli.Editor.Bridge.Tools
     /// </summary>
     internal static class CameraShots
     {
-        public const string DefaultFolder = "Assets/Screenshots";
         public const int FallbackWidth = 1920;
         public const int FallbackHeight = 1080;
         public const int MaxSide = 8192;
@@ -36,7 +35,9 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 image = Render(camera, width, height);
                 var png = image.EncodeToPNG();
-                var path = Save(png, ParamReader.TextOf(p, "fileName"), ParamReader.TextOf(p, "outputFolder"), out var full);
+                var failure = ProjectPngWriter.TryWrite(png, ParamReader.TextOf(p, "outputFolder"), ParamReader.TextOf(p, "fileName"),
+                    $"screenshot-{DateTime.Now:yyyyMMdd-HHmmss}.png", out var path, out var full);
+                if (failure != null) return UcliToolResult.Fail(failure);
                 var data = new JObject
                 {
                     ["path"] = path,
@@ -119,7 +120,7 @@ namespace Ucli.Editor.Bridge.Tools
                 {
                     ["sceneCenter"] = new JArray(center.x, center.y, center.z),
                     ["sceneRadius"] = radius,
-                    ["outputFolder"] = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Application.dataPath), DefaultFolder)).Replace('\\', '/'),
+                    ["outputFolder"] = ProjectPngWriter.FullFolder(),
                     ["imageBase64"] = Convert.ToBase64String(sheet.EncodeToPNG()),
                     ["imageWidth"] = sheet.width,
                     ["imageHeight"] = sheet.height,
@@ -184,23 +185,6 @@ namespace Ucli.Editor.Bridge.Tools
             var main = Camera.main;
             if (main != null) return main;
             return TargetResolver.AllObjects(false).Select(go => go.GetComponent<Camera>()).FirstOrDefault(camera => camera != null);
-        }
-
-        /// <summary>Writes the PNG under the project (default Assets/Screenshots) and imports it when it is inside Assets/.</summary>
-        private static string Save(byte[] png, string fileName, string folder, out string full)
-        {
-            fileName = string.IsNullOrWhiteSpace(fileName) ? $"screenshot-{DateTime.Now:yyyyMMdd-HHmmss}.png" : Path.GetFileName(fileName.Trim());
-            if (!fileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) fileName += ".png";
-            var projectRoot = Path.GetDirectoryName(Application.dataPath);
-            var directory = Path.GetFullPath(Path.Combine(projectRoot, string.IsNullOrEmpty(folder) ? DefaultFolder : folder));
-            Directory.CreateDirectory(directory);
-            full = Path.Combine(directory, fileName).Replace('\\', '/');
-            File.WriteAllBytes(full, png);
-
-            var root = projectRoot.Replace('\\', '/').TrimEnd('/') + "/";
-            var relative = full.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? full.Substring(root.Length) : full;
-            if (relative.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) AssetDatabase.ImportAsset(relative, ImportAssetOptions.ForceSynchronousImport);
-            return relative;
         }
     }
 }
