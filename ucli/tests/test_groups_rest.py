@@ -13,15 +13,14 @@ from ucli import cli, registry
 from ucli.groups import load_group
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tool_actions.json"
-GROUPS = ("anim", "cam", "gfx", "phys", "vfx", "pb", "prof", "gen")
+GROUPS = ("gfx", "phys", "vfx", "pb", "prof", "gen")
 
 # Tools whose groups moved to ucli's own bridge (test_wire_contract.py covers them): the MCP fixture still lists them.
 MIGRATED_TOOLS = {"manage_scriptable_object", "manage_material", "manage_shader", "manage_texture", "manage_ui",
-                  "manage_packages", "manage_build"}
+                  "manage_packages", "manage_build", "manage_animation", "manage_camera"}
 
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
-    ("manage_camera", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_graphics", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_physics", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
     ("manage_probuilder", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
@@ -33,10 +32,6 @@ EXCLUDED = {
 
 # One representative command per group and the parameters it must send.
 MAPPING_CASES = {
-    "anim": (["anim", "animator-play", "Player", "Idle", "--layer", "1"],
-             {"action": "animator_play", "target": "Player", "stateName": "Idle", "layer": 1}),
-    "cam": (["cam", "set-lens", "Main Camera", "--fov", "40"],
-            {"action": "set_lens", "target": "Main Camera", "fieldOfView": 40}),
     "gfx": (["gfx", "volume-create", "--name", "Post", "--global", "--priority", "2"],
             {"action": "volume_create", "name": "Post", "is_global": True, "priority": 2}),
     "phys": (["phys", "raycast", "--dimension", "2d", "origin=[0,1]"],
@@ -100,12 +95,6 @@ def test_every_spec_names_an_action_the_tool_really_has(spec):
 def test_every_exclusion_still_names_a_real_wire_action():
     for tool, action in EXCLUDED:
         assert action in fixture_actions()[tool]
-
-
-def test_shot_alias_points_at_the_screenshot_action():
-    load_all_groups()
-    shot, _ = registry.resolve(["cam", "shot"])
-    assert (shot.tool, shot.action) == ("manage_camera", "screenshot")
 
 
 @pytest.mark.parametrize("group", GROUPS)
