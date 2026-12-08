@@ -58,7 +58,8 @@ Edit-mode commands travel over a bridge that the package starts inside the Edito
   is answered without it.
 - **Discovery file.** `~/.ucli/bridge-<project hash>.json` holds `{port, pid, token, reloading, unity_version,
   project_path, started_at}`. It is written atomically, deleted when the Editor quits, and a file whose Editor pid is
-  dead is ignored and removed by the client. `UCLI_HOME` moves the `~/.ucli` folder. Whoever can read your home folder
+  dead is ignored and removed by the client. On macOS / Linux the Editor makes `~/.ucli` 0700 and the file 0600
+  before the token goes in (the agent's port file too), and ucli warns if it finds the file readable by others. `UCLI_HOME` moves the `~/.ucli` folder. Whoever can read your home folder
   can read the token: it protects against other programs on the machine that cannot, and against web pages.
 - **Editor only.** The bridge code is in Editor assemblies: a player build, Development or not, contains none of it.
   It does not start in Asset Import worker processes. (The in-game agent, below, is a separate thing.)

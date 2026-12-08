@@ -4,11 +4,14 @@
 longer alive is left over from a crash: it is deleted and ignored. The Editor rewrites the file when a domain reload
 begins, so a reloading file's modification time tells when that reload began. While the user has the bridge turned off, the
 Editor writes only `bridge-<hash>.disabled` (`{"pid"}`) so the client can say so instead of "not running".
+On macOS / Linux the Editor writes the file 0600 (its folder 0700); one that others can read gets a warning on stderr.
 """
 from __future__ import annotations
 
 import json
 import os
+import stat
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -47,6 +50,7 @@ def read_discovery(hash_: str) -> BridgeDiscovery | None:
     if not pid_alive(pid):
         _remove(path)
         return None
+    _warn_if_others_can_read(path)
     reloading = bool(payload.get("reloading", False))
     return BridgeDiscovery(port=port, pid=pid, token=token, reloading=reloading,
                            unity_version=str(payload.get("unity_version") or ""),
@@ -120,6 +124,32 @@ def _posix_pid_alive(pid: int) -> bool:
     except PermissionError:
         return True
     return True
+
+
+_warned: set[str] = set()  # paths already warned about in this process
+
+
+def _warn_if_others_can_read(path: Path) -> None:
+    """POSIX only: one stderr warning per path when the token file is group- or world-readable."""
+    if not _is_posix() or str(path) in _warned:
+        return
+    mode = _mode_of(path)
+    if mode is None or not mode & (stat.S_IRGRP | stat.S_IROTH):
+        return
+    _warned.add(str(path))
+    print(f"warning: {path} is readable by other users (mode {mode & 0o777:o}); whoever reads its token can drive "
+          f"this Editor. Fix it with: chmod 600 {path}", file=sys.stderr)
+
+
+def _is_posix() -> bool:
+    return os.name == "posix"
+
+
+def _mode_of(path: Path) -> int | None:
+    try:
+        return path.stat().st_mode
+    except OSError:
+        return None
 
 
 def _read_object(path: Path) -> dict[str, Any] | None:

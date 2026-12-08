@@ -89,3 +89,34 @@ def test_pid_alive_never_calls_os_kill_on_windows(monkeypatch):
         raise AssertionError("os.kill on Windows terminates the process")
     monkeypatch.setattr(os, "kill", forbidden)
     assert discovery.pid_alive(os.getpid()) is True
+
+
+def test_on_posix_a_discovery_file_others_can_read_gets_one_warning(state_home, monkeypatch, capsys):
+    write_discovery(state_home)
+    monkeypatch.setattr(discovery, "_is_posix", lambda: True)
+    monkeypatch.setattr(discovery, "_mode_of", lambda path: 0o644)
+    monkeypatch.setattr(discovery, "_warned", set())
+    assert discovery.read_discovery("abcd1234") is not None
+    discovery.read_discovery("abcd1234")
+    err = capsys.readouterr().err
+    assert err.count("warning:") == 1
+    assert "readable by other users (mode 644)" in err
+    assert f"chmod 600 {discovery.discovery_path('abcd1234')}" in err
+
+
+def test_on_posix_an_owner_only_discovery_file_gets_no_warning(state_home, monkeypatch, capsys):
+    write_discovery(state_home)
+    monkeypatch.setattr(discovery, "_is_posix", lambda: True)
+    monkeypatch.setattr(discovery, "_mode_of", lambda path: 0o600)
+    monkeypatch.setattr(discovery, "_warned", set())
+    discovery.read_discovery("abcd1234")
+    assert capsys.readouterr().err == ""
+
+
+def test_on_windows_the_mode_is_not_checked(state_home, monkeypatch, capsys):
+    write_discovery(state_home)
+    monkeypatch.setattr(discovery, "_is_posix", lambda: False)
+    monkeypatch.setattr(discovery, "_mode_of", lambda path: 0o666)
+    monkeypatch.setattr(discovery, "_warned", set())
+    discovery.read_discovery("abcd1234")
+    assert capsys.readouterr().err == ""

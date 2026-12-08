@@ -14,6 +14,8 @@ namespace Ucli
     ///   internal files dir), read by the client through `adb shell run-as`.
     /// Write and Delete may race (listener thread vs quitting main thread); once deleted, the file is never rewritten.
     /// The path is resolved once, on first use (the listener's write, off the main thread): on Android that is JNI.
+    /// In the Editor on macOS / Linux the folder is 0700 and the file 0600 before the token goes in
+    /// (<see cref="PrivateFiles"/>); the device file lives in the app's private storage and is left as it is.
     /// </summary>
     internal sealed class AgentPortFile
     {
@@ -21,20 +23,23 @@ namespace Ucli
 
         private readonly object _gate = new object();
         private readonly Func<string> _pathOf;
+        private readonly PrivateFiles _files;
         private string _path;
         private string _writtenPath;
         private bool _closed;
 
-        internal AgentPortFile(Func<string> pathOf)
+        /// <param name="files">How the token file is protected; default: this platform's way.</param>
+        internal AgentPortFile(Func<string> pathOf, PrivateFiles files = null)
         {
             _pathOf = pathOf;
+            _files = files ?? PrivateFiles.Platform;
         }
 
         public static AgentPortFile ForProject(string dataPath) => new AgentPortFile(() => PathFor(dataPath));
 
         /// <param name="filesFolder">Names the folder; called once, by the first <see cref="Write"/> or <see cref="Path"/>.</param>
         public static AgentPortFile ForDevice(Func<string> filesFolder) =>
-            new AgentPortFile(() => System.IO.Path.Combine(filesFolder(), DeviceFileName));
+            new AgentPortFile(() => System.IO.Path.Combine(filesFolder(), DeviceFileName), PrivateFiles.None);
 
         /// <summary>Resolves the path on first use; a resolver that throws is tried again next time.</summary>
         public string Path
@@ -73,8 +78,8 @@ namespace Ucli
             {
                 if (_closed) return;
                 var path = Path;
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-                File.WriteAllText(path, $"{{\"port\":{port},\"pid\":{Process.GetCurrentProcess().Id},\"token\":\"{token}\"}}");
+                _files.EnsureFolder(System.IO.Path.GetDirectoryName(path));
+                _files.WriteOwnerOnly(path, $"{{\"port\":{port},\"pid\":{Process.GetCurrentProcess().Id},\"token\":\"{token}\"}}");
                 _writtenPath = path;
             }
         }

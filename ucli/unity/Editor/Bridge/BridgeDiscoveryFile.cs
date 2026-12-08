@@ -5,18 +5,22 @@ namespace Ucli.Editor.Bridge
 {
     /// <summary>
     /// `~/.ucli/bridge-&lt;project hash&gt;.json` (`UCLI_HOME` moves the folder, as for the agent's port file): how the
-    /// client finds this Editor's bridge. Written atomically (temp file + replace) so a reader never sees half a file.
+    /// client finds this Editor's bridge. Written atomically (temp file + replace) so a reader never sees half a file;
+    /// on macOS / Linux the folder is 0700 and the temp file 0600 before the token goes in (<see cref="PrivateFiles"/>).
     /// While the per-user setting has the bridge off, only a `bridge-&lt;hash&gt;.disabled` marker holding the Editor's
     /// pid is written instead, so the client can say "disabled" rather than "not running"; no port, no token.
     /// </summary>
     internal sealed class BridgeDiscoveryFile
     {
         private readonly object _gate = new object();
+        private readonly PrivateFiles _files;
         private BridgeDiscovery _written;
 
-        public BridgeDiscoveryFile(string path)
+        /// <param name="files">How token files are protected; default: this platform's way.</param>
+        public BridgeDiscoveryFile(string path, PrivateFiles files = null)
         {
             Path = path;
+            _files = files ?? PrivateFiles.Platform;
         }
 
         public static BridgeDiscoveryFile ForProject(string dataPath) => new BridgeDiscoveryFile(PathFor(dataPath));
@@ -68,11 +72,11 @@ namespace Ucli.Editor.Bridge
             }
         }
 
-        private static void WriteAtomically(string path, string text)
+        private void WriteAtomically(string path, string text)
         {
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+            _files.EnsureFolder(System.IO.Path.GetDirectoryName(path));
             var temp = path + ".tmp";
-            File.WriteAllText(temp, text);
+            _files.WriteOwnerOnly(temp, text);
             if (!File.Exists(path))
             {
                 File.Move(temp, path);
