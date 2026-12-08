@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -33,13 +35,19 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>A Sketchfab uid is letters and digits only; anything else could steer the request path.</summary>
         public static bool IsValidUid(string uid) => GenProviderHttp.SafeId(uid) != null && uid.IndexOf('-') < 0 && uid.IndexOf('_') < 0;
 
+        /// <summary>The search query string: models only, then the optional filters that were given.</summary>
         public static string SearchUrl(string query, string categories, bool downloadable, int? count, string cursor)
         {
-            var url = SearchEndpoint + "?type=models&downloadable=" + (downloadable ? "true" : "false") + "&q=" + Uri.EscapeDataString(query ?? string.Empty);
-            if (!string.IsNullOrEmpty(categories)) url += "&categories=" + Uri.EscapeDataString(categories);
-            if (count.HasValue) url += "&count=" + count.Value.ToString(CultureInfo.InvariantCulture);
-            if (!string.IsNullOrEmpty(cursor)) url += "&cursor=" + Uri.EscapeDataString(cursor);
-            return url;
+            var pairs = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>("type", "models"),
+                new KeyValuePair<string, string>("downloadable", downloadable ? "true" : "false"),
+                new KeyValuePair<string, string>("q", query ?? string.Empty),
+            };
+            if (!string.IsNullOrEmpty(categories)) pairs.Add(new KeyValuePair<string, string>("categories", categories));
+            if (count != null) pairs.Add(new KeyValuePair<string, string>("count", count.Value.ToString(CultureInfo.InvariantCulture)));
+            if (!string.IsNullOrEmpty(cursor)) pairs.Add(new KeyValuePair<string, string>("cursor", cursor));
+            return SearchEndpoint + "?" + string.Join("&", pairs.Select(pair => pair.Key + "=" + Uri.EscapeDataString(pair.Value)));
         }
 
         /// <summary>The raw search answer (results and cursors), as MCP returns it.</summary>

@@ -296,8 +296,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (job == null) return UcliToolResult.Fail($"No job found with ID: {jobId}");
             if (job.State == BuildJobState.Pending)
             {
-                job.State = BuildJobState.Cancelled;
-                job.CompletedAt = DateTime.UtcNow;
+                job.Drop(DateTime.UtcNow);
                 return UcliToolResult.Ok(new JObject { ["job_id"] = jobId, ["state"] = "cancelled" }, "Build cancelled before it started.");
             }
             if (job.State == BuildJobState.Building)

@@ -12,11 +12,16 @@ namespace Ucli.Editor.Bridge.Tools
     /// </summary>
     internal static class SafeZipExtractor
     {
-        public static readonly HashSet<string> AllowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ".gltf", ".glb", ".bin", ".fbx", ".obj", ".mtl",
-            ".png", ".jpg", ".jpeg", ".tga", ".bmp", ".tif", ".tiff", ".webp", ".exr", ".hdr", ".ktx", ".ktx2", ".basis", ".dds",
-        };
+        /// <summary>Model files and their side files, then image formats (8-bit, HDR, GPU-compressed).</summary>
+        public static readonly HashSet<string> AllowedExtensions = new HashSet<string>(
+            new[]
+            {
+                ".bin", ".fbx", ".glb", ".gltf", ".mtl", ".obj",
+                ".bmp", ".jpeg", ".jpg", ".png", ".tga", ".tif", ".tiff", ".webp",
+                ".exr", ".hdr",
+                ".basis", ".dds", ".ktx", ".ktx2",
+            },
+            StringComparer.OrdinalIgnoreCase);
 
         /// <summary>At most this many bytes are written in total (an archive bomb stops there).</summary>
         public const long MaxTotalBytes = 1L << 30;

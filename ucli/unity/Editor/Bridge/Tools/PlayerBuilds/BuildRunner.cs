@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -60,19 +59,8 @@ namespace Ucli.Editor.Bridge.Tools
 
         private static void Next(BatchJob batch, Func<BuildJob, BuildInvocation> invocationFor)
         {
-            batch.CurrentIndex++;
-            if (batch.State == BuildJobState.Cancelled)
-            {
-                for (var i = batch.CurrentIndex; i < batch.Children.Count; i++) batch.Children[i].State = BuildJobState.Skipped;
-                return;
-            }
-            if (batch.CurrentIndex >= batch.Children.Count)
-            {
-                batch.State = batch.Children.Any(child => child.State == BuildJobState.Failed) ? BuildJobState.Failed : BuildJobState.Succeeded;
-                return;
-            }
-            var current = batch.Children[batch.CurrentIndex];
-            Queue(current, invocationFor(current), () => Next(batch, invocationFor));
+            var child = batch.Advance();
+            if (child != null) Queue(child, invocationFor(child), () => Next(batch, invocationFor));
         }
 
         private static void Queue(BuildJob job, BuildInvocation invocation, Action done)
@@ -89,33 +77,23 @@ namespace Ucli.Editor.Bridge.Tools
         private static void Run(BuildJob job, BuildInvocation invocation)
         {
             if (job.State != BuildJobState.Pending) return;
-            job.State = BuildJobState.Building;
-            job.StartedAt = clock();
+            job.Begin(clock());
             try
             {
-                var outcome = executor.Build(invocation);
-                job.CompletedAt = clock();
-                job.TotalSizeMb = outcome.SizeMb;
-                job.TotalErrors = outcome.Errors;
-                job.TotalWarnings = outcome.Warnings;
-                job.State = outcome.Succeeded ? BuildJobState.Succeeded : BuildJobState.Failed;
-                job.ErrorMessage = outcome.Succeeded ? null : outcome.Error;
+                job.Finish(executor.Build(invocation), clock());
             }
             catch (Exception ex)
             {
-                job.State = BuildJobState.Failed;
-                job.CompletedAt = clock();
-                job.ErrorMessage = ex.Message;
+                job.Crash(ex.Message, clock());
             }
             BuildJobStore.SetLastCompleted(job);
-            if (job.State == BuildJobState.Succeeded)
+            if (job.State != BuildJobState.Succeeded)
             {
-                Debug.Log($"[ucli build] Build succeeded: {job.Target} -> {job.OutputPath} ({job.TotalSizeMb} MB, {(job.CompletedAt.Value - job.StartedAt).TotalSeconds:F1}s)");
+                Debug.LogError($"[ucli build] Build failed: {job.Target} - {job.Failure}");
+                return;
             }
-            else
-            {
-                Debug.LogError($"[ucli build] Build failed: {job.Target} - {job.ErrorMessage}");
-            }
+            var seconds = (job.Ended.Value - job.Began.Value).TotalSeconds;
+            Debug.Log($"[ucli build] Build succeeded: {job.Target} -> {job.OutputPath} ({job.Outcome.SizeMb} MB, {seconds:F1}s)");
         }
     }
 }
