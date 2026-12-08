@@ -152,8 +152,10 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 - [x] The README install steps no longer mention MCP for Unity
 - [ ] With `com.coplaydev.unity-mcp` removed from the consumer project: pytest, the live suite (`UCLI_LIVE=1`) and the package's EditMode tests all pass, on Unity 2022.3 and on 6.x
   - Unticked (2026-12-08, final integration): 2022.3 (atlantis, MCP removed): pytest green, live 48 pass / 4 skip / 1 xpass / 0 fail, goldens subset matched; the full EditMode suite ran with MCP installed only (1355 / 0 fail / 46 inconclusive). 6.x (DailyCooking, suite (c)) not run: developer skipped DailyCooking.
+  - (2026-12-08, after review fixes, 990bbe0): EditMode again with MCP installed only: Ucli.Tests.Editor 1507 pass / 0 fail / 100 inconclusive (all package-absent Assumes: ProBuilder 45, Cinemachine 16, URP 27, VFX Graph 12). The MCP-removed live run and 6.x are still not run.
 - [x] With `com.coplaydev.unity-mcp` still installed alongside, every ucli command works the same and neither bridge disturbs the other
   - (2026-12-08, final integration): live (b) 50 pass / 2 skip (opt-ins) / 1 xpass, incl. a client held on MCP's bridge; goldens 250/254 with the 4 explained (asset.delete: MCP-setup ghost GUID; pkg.list-packages/test.list/test.run: `file:` install, 3/3 with `git+file:`); MCP's port answered throughout.
+  - (2026-12-08, after review fixes, 990bbe0): live (b) 50 pass / 2 skip (opt-ins) / 1 xpass; atlantis goldens 254/254 (asset.delete with our checkout building its setup; pkg.list-packages/test.list/test.run on the `git+file:` install); `ucli doctor` all ok; MCP's port 6400 answered before and after.
 
 ## Out of Scope
 
