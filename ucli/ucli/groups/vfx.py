@@ -1,11 +1,15 @@
-"""vfx: ParticleSystem, VFX Graph, LineRenderer and TrailRenderer (manage_vfx). The wire actions carry a
-family prefix (particle_, vfx_, line_, trail_); the spec words keep it (`particle-play`, `vfx-set-float`)."""
+"""vfx: ParticleSystem, VFX Graph, LineRenderer and TrailRenderer, served by ucli's own bridge. The commands carry a
+family prefix (particle-, vfx-, line-, trail-): `particle-play`, `vfx-set-float`; the wire type is `vfx.<command>`."""
 from __future__ import annotations
 
-from .dsl import flag, opt, pos, search_method_opt, target_arg, tool_group
+from .dsl import flag, native_spec, opt, pos, search_method_opt, spec_name, target_arg
 
-TOOL = "manage_vfx"
-action = tool_group("vfx", TOOL)
+
+def action(command: str, args: list | None = None, *, help: str = ""):
+    """One vfx command; `particle_play` is the command `particle-play` and the wire type `vfx.particle-play`."""
+    return native_spec("vfx", spec_name(command), args, help=help)
+
+
 _TARGET = target_arg()
 _OPT_TARGET = opt("target", help="GameObject name, path or instance id")
 _BY = search_method_opt()

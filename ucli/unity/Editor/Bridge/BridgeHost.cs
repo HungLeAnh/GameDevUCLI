@@ -90,6 +90,7 @@ namespace Ucli.Editor.Bridge
             AnimationCameraTools.Register(table);
             GraphicsTools.Register(table);
             ProfilerTools.Register(table);
+            VfxTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);
