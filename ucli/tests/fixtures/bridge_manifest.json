@@ -1309,6 +1309,7 @@
       "cursor",
       "id",
       "includeProperties",
+      "instanceID",
       "pageSize"
     ],
     "pending": false
@@ -1359,7 +1360,8 @@
   {
     "type": "go.get",
     "params": [
-      "id"
+      "id",
+      "instanceID"
     ],
     "pending": false
   },
@@ -1369,6 +1371,7 @@
       "componentProperties",
       "layer",
       "name",
+      "new_name",
       "parent",
       "position",
       "rotation",
