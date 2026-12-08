@@ -39,7 +39,7 @@ namespace Ucli.Editor.Bridge.Tools
                 return $"A registry with name '{name}' or URL '{url}' already exists.";
             }
             registries.Add(new JObject { ["name"] = name, ["url"] = url, ["scopes"] = new JArray(scopes) });
-            File.WriteAllText(manifestPath, manifest.ToString(Formatting.Indented));
+            Write(manifestPath, manifest);
             return null;
         }
 
@@ -65,8 +65,30 @@ namespace Ucli.Editor.Bridge.Tools
             var removed = match["name"]?.ToString();
             registries.Remove(match);
             if (registries.Count == 0) manifest.Remove("scopedRegistries");
-            File.WriteAllText(manifestPath, manifest.ToString(Formatting.Indented));
+            Write(manifestPath, manifest);
             return removed;
+        }
+
+        /// <summary>
+        /// Writes the manifest back with the line endings it had (CRLF or LF, and its final line break, if any): written to
+        /// a temp file beside it first, then moved over it, so a failed write never leaves half a manifest.
+        /// </summary>
+        private static void Write(string manifestPath, JObject manifest)
+        {
+            var original = File.ReadAllText(manifestPath);
+            var eol = original.Contains("\r\n") ? "\r\n" : "\n";
+            var text = manifest.ToString(Formatting.Indented).Replace("\r\n", "\n").Replace("\n", eol);
+            if (original.EndsWith("\n")) text += eol;
+            var temp = manifestPath + ".ucli-tmp";
+            File.WriteAllText(temp, text);
+            try
+            {
+                File.Replace(temp, manifestPath, null);
+            }
+            finally
+            {
+                if (File.Exists(temp)) File.Delete(temp);
+            }
         }
     }
 }
