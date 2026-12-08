@@ -105,7 +105,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["aoMaxDistance"] = new JValue(settings.aoMaxDistance),
             };
             var bounces = BounceProperty();
-            if (bounces != null) data[bounces.Name] = GraphicsJson.Value(bounces.GetValue(settings));
+            if (bounces != null) data[bounces.Name] = JsonValues.Value(bounces.GetValue(settings));
             return UcliToolResult.Ok(data, $"Lighting settings: {settings.lightmapper}, resolution {settings.lightmapResolution}.");
         }
 
@@ -137,7 +137,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (changed.Count == 0) return UcliToolResult.Fail($"Failed to set any settings. Invalid properties: {string.Join(", ", failed)}");
             EditorUtility.SetDirty(lighting);
             var message = $"Updated {changed.Count} lighting setting(s)" + (failed.Count > 0 ? $". Failed: {string.Join(", ", failed)}" : "");
-            return UcliToolResult.Ok(new JObject { ["changed"] = GraphicsJson.Strings(changed), ["failed"] = GraphicsJson.Strings(failed) }, message);
+            return UcliToolResult.Ok(new JObject { ["changed"] = JsonValues.Strings(changed), ["failed"] = JsonValues.Strings(failed) }, message);
         }
 
         /// <summary>`name` (Light Probes), `position` ([0,0,0]), `grid_size` ([3,2,3]), `spacing` (2).</summary>
@@ -161,9 +161,9 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 ["instanceID"] = ObjectIds.Of(go),
                 ["probeCount"] = count,
-                ["gridSize"] = GraphicsJson.Ints(size),
+                ["gridSize"] = JsonValues.Ints(size),
                 ["spacing"] = new JValue(spacing),
-                ["position"] = GraphicsJson.Of(position),
+                ["position"] = JsonValues.Of(position),
             };
             return UcliToolResult.Ok(data, $"Created Light Probe Group '{name}' with {count} probes ({size[0]}x{size[1]}x{size[2]} grid, spacing {spacing}).");
         }
@@ -201,8 +201,8 @@ namespace Ucli.Editor.Bridge.Tools
                 ["resolution"] = resolution,
                 ["hdr"] = hdr,
                 ["boxProjection"] = boxProjection,
-                ["size"] = GraphicsJson.Of(size),
-                ["position"] = GraphicsJson.Of(position),
+                ["size"] = JsonValues.Of(size),
+                ["position"] = JsonValues.Of(position),
             };
             return UcliToolResult.Ok(data, $"Created Reflection Probe '{name}' (mode: {mode}, resolution: {resolution}, HDR: {hdr}).");
         }

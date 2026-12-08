@@ -4,6 +4,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Ucli.Editor;
 using Ucli.Editor.Bridge;
+using Ucli.Editor.Bridge.Tools;
 using UnityEditor.PackageManager;
 
 namespace Ucli.Tests
@@ -66,7 +67,7 @@ namespace Ucli.Tests
             var fixture = Path.GetFullPath(Path.Combine(package.resolvedPath, "..", "tests", "fixtures", "bridge_manifest.json"));
             if (!File.Exists(fixture)) Assert.Ignore($"no {fixture}: the package is not a checkout of the ucli repository");
 
-            var served = ManifestOf(BridgeHost.BuildToolTable(), registerManifest: false);
+            var served = ManifestOf(ToolCatalog.Build(), registerManifest: false);
 
             Assert.IsTrue(JToken.DeepEquals(JArray.Parse(File.ReadAllText(fixture)), served),
                 "tests/fixtures/bridge_manifest.json differs from the tool table: run tools/write_manifest.py");

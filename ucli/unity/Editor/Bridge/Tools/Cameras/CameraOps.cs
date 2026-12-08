@@ -48,7 +48,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (follow != null) go.transform.position = follow.transform.position + new Vector3(0, 5, -10);
             var lookAt = FindReference(CameraParams.Text(p, "lookAt") ?? CameraParams.Text(p, "look_at"));
             if (lookAt != null) go.transform.LookAt(lookAt.transform);
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
 
             return UcliToolResult.Ok(new JObject
             {
@@ -83,7 +83,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (target == null) return UcliToolResult.Fail($"Target '{reference}' not found.");
             Undo.RecordObject(go.transform, "Set Camera Target");
             go.transform.LookAt(target.transform);
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             return UcliToolResult.Ok(InstanceReply(go), $"Camera '{go.name}' now looking at '{target.name}'.");
         }
 
@@ -95,7 +95,7 @@ namespace Ucli.Editor.Bridge.Tools
             camera.nearClipPlane = CameraParams.Float(p, "nearClipPlane") ?? camera.nearClipPlane;
             camera.farClipPlane = CameraParams.Float(p, "farClipPlane") ?? camera.farClipPlane;
             camera.orthographicSize = CameraParams.Float(p, "orthographicSize") ?? camera.orthographicSize;
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             return UcliToolResult.Ok(InstanceReply(go), $"Lens properties set on Camera '{go.name}'.");
         }
 
@@ -105,7 +105,7 @@ namespace Ucli.Editor.Bridge.Tools
             var depth = CameraParams.Float(p, "priority") ?? camera.depth;
             Undo.RecordObject(camera, "Set Camera Depth");
             camera.depth = depth;
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             var data = InstanceReply(go);
             data["depth"] = depth;
             return UcliToolResult.Ok(data, $"Camera '{go.name}' depth set to {AnimationParams.Num(depth)}.");

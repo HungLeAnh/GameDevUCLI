@@ -162,7 +162,7 @@ namespace Ucli.Editor.Bridge.Tools
                 Undo.CollapseUndoOperations(group);
                 return UcliToolResult.Ok(GameObjectData.Created(go), $"No modifications applied to GameObject '{go.name}'.");
             }
-            MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             Undo.CollapseUndoOperations(group);
             return UcliToolResult.Ok(GameObjectData.Created(go), $"GameObject '{go.name}' modified successfully.");
         }
@@ -220,7 +220,7 @@ namespace Ucli.Editor.Bridge.Tools
             var newName = ParamReader.TextOf(p, "new_name");
             copy.name = string.IsNullOrEmpty(newName) ? source.name.Replace("(Clone)", "").Trim() + "_Copy" : newName;
             copy.transform.SetParent(newParent, true);
-            MarkDirty(copy);
+            SceneChanges.MarkDirty(copy);
             Selection.activeGameObject = copy;
             Undo.CollapseUndoOperations(group);
             return UcliToolResult.Ok(new JObject
@@ -232,14 +232,6 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         // ---- shared with ComponentOps ----
-
-        /// <summary>Marks the scene the object lives in (or the open prefab stage) as having unsaved changes.</summary>
-        public static void MarkDirty(GameObject go)
-        {
-            EditorUtility.SetDirty(go);
-            var stage = PrefabStageUtility.GetCurrentPrefabStage();
-            EditorSceneManager.MarkSceneDirty(stage != null ? stage.scene : go.scene);
-        }
 
         /// <summary>
         /// Applies `{ "Component": { "field": value } }` to the object's components; null when everything was set, else the
@@ -291,7 +283,7 @@ namespace Ucli.Editor.Bridge.Tools
             }
             var propertiesFailure = ApplyComponentProperties(go, ParamReader.Token(p, "componentProperties") as JObject, out _);
             if (propertiesFailure != null) return propertiesFailure;
-            MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             return null;
         }
 

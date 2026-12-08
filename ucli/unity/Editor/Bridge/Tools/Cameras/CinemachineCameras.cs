@@ -60,7 +60,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (follow != null) CinemachineApi.Set(camera, "Follow", CameraOps.FindReference(follow)?.transform);
             var lookAt = CameraParams.Text(p, "lookAt") ?? CameraParams.Text(p, "look_at");
             if (lookAt != null) CinemachineApi.Set(camera, "LookAt", CameraOps.FindReference(lookAt)?.transform);
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
 
             return UcliToolResult.Ok(new JObject
             {
@@ -80,7 +80,7 @@ namespace Ucli.Editor.Bridge.Tools
             Undo.RecordObject(camera, "Set Cinemachine Target");
             ApplyTarget(camera, p, "follow", "Follow");
             ApplyTarget(camera, p, "lookAt", "LookAt");
-            GameObjectOps.MarkDirty(camera.gameObject);
+            SceneChanges.MarkDirty(camera.gameObject);
             return UcliToolResult.Ok(CameraOps.InstanceReply(camera.gameObject), $"Targets set on CinemachineCamera '{camera.gameObject.name}'.");
         }
 
@@ -100,7 +100,7 @@ namespace Ucli.Editor.Bridge.Tools
                 SetFloat(lens, "Dutch", CameraParams.Float(p, "dutch"));
                 serialized.ApplyModifiedProperties();
             }
-            GameObjectOps.MarkDirty(camera.gameObject);
+            SceneChanges.MarkDirty(camera.gameObject);
             return UcliToolResult.Ok(CameraOps.InstanceReply(camera.gameObject), $"Lens properties set on CinemachineCamera '{camera.gameObject.name}'.");
         }
 
@@ -110,7 +110,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (!TryCamera(p, out var camera, out var failure)) return failure;
             var priority = CameraParams.Int(p, "priority") ?? 10;
             CinemachineApi.WritePriority(camera, priority);
-            GameObjectOps.MarkDirty(camera.gameObject);
+            SceneChanges.MarkDirty(camera.gameObject);
             var data = CameraOps.InstanceReply(camera.gameObject);
             data["priority"] = priority;
             return UcliToolResult.Ok(data, $"Priority set to {priority} on CinemachineCamera '{camera.gameObject.name}'.");
@@ -134,7 +134,7 @@ namespace Ucli.Editor.Bridge.Tools
             var noise = existing ?? CinemachineApi.AddPipelineComponent(camera, noiseType);
             if (noise == null) return UcliToolResult.Fail($"Could not add component '{noiseType.Name}' to CinemachineCamera '{go.name}'.");
             ApplyProperties(noise, p, new string[0]);
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             var data = CameraOps.InstanceReply(go);
             data["added"] = added;
             return UcliToolResult.Ok(data, added ? $"Added noise to CinemachineCamera '{go.name}'." : $"Noise configured on CinemachineCamera '{go.name}'.");
@@ -149,7 +149,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (go.GetComponent(type) != null) return UcliToolResult.Ok(null, $"Extension '{typeName}' already exists on '{go.name}'.");
             var extension = Undo.AddComponent(go, type);
             ApplyProperties(extension, p, new[] { "extensionType", "extension_type" });
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             var data = CameraOps.InstanceReply(go);
             data["extensionType"] = typeName;
             return UcliToolResult.Ok(data, $"Extension '{typeName}' added to CinemachineCamera '{go.name}'.");
@@ -164,7 +164,7 @@ namespace Ucli.Editor.Bridge.Tools
             var extension = go.GetComponent(type);
             if (extension == null) return UcliToolResult.Fail($"Extension '{typeName}' not found on '{go.name}'.");
             Undo.DestroyObjectImmediate(extension);
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             return UcliToolResult.Ok(CameraOps.InstanceReply(go), $"Extension '{typeName}' removed from CinemachineCamera '{go.name}'.");
         }
 
@@ -202,7 +202,7 @@ namespace Ucli.Editor.Bridge.Tools
                 if (component == null) return UcliToolResult.Fail($"No {stage} component found on this CinemachineCamera. {hint}");
             }
             ApplyProperties(component, p, new[] { typeKey, ToSnake(typeKey) });
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             var data = CameraOps.InstanceReply(go);
             data[replyKey] = component.GetType().Name;
             return UcliToolResult.Ok(data, $"{stage} configured on CinemachineCamera '{go.name}'.");

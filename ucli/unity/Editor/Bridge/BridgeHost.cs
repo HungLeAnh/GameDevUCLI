@@ -59,7 +59,7 @@ namespace Ucli.Editor.Bridge
         internal static BridgeHost CreateForEditor(bool isAssetImportWorker, BridgeDiscoveryFile discoveryFile)
         {
             if (isAssetImportWorker) return null;
-            var table = BuildToolTable();
+            var table = ToolCatalog.Build();
             var mainThread = new BridgeMainThread(SynchronizationContext.Current);
             mainThread.Init();
             var host = new BridgeHost(table, new BridgeSessionState(), discoveryFile, () => BridgeSettings.IsEnabled,
@@ -68,39 +68,6 @@ namespace Ucli.Editor.Bridge
             EditorApplication.quitting += host.Shutdown;
             host.Start();
             return host;
-        }
-
-        /// <summary>Every wire type the Editor's bridge serves.</summary>
-        internal static BridgeToolTable BuildToolTable()
-        {
-            var table = new BridgeToolTable();
-            EditorTools.Register(table);
-            SceneTools.Register(table);
-            GameObjectTools.Register(table);
-            AssetTools.Register(table);
-            ScriptTools.Register(table);
-            PrefabTools.Register(table);
-            MaterialTools.Register(table);
-            ShaderTools.Register(table);
-            TextureTools.Register(table);
-            ScriptableObjectTools.Register(table);
-            UiToolkitTools.Register(table);
-            PackageTools.Register(table);
-            BuildTools.Register(table);
-            AnimationCameraTools.Register(table);
-            GraphicsTools.Register(table);
-            ProfilerTools.Register(table);
-            VfxTools.Register(table);
-            ProBuilderTools.Register(table);
-            PhysicsTools.Register(table);
-            GenTools.Register(table);
-            UcliOwnTools.Register(table);
-            ExecTools.Register(table);
-            RefreshTools.Register(table);
-            TestTools.Register(table);
-            BatchTool.Register(table);
-            BridgeManifest.Register(table);
-            return table;
         }
 
         internal BridgeHost(BridgeToolTable table, BridgeSessionState session, BridgeDiscoveryFile discoveryFile,

@@ -35,11 +35,11 @@ namespace Ucli.Editor.Bridge.Tools
                         ? JValue.CreateNull()
                         : new JObject { ["name"] = target.name, ["path"] = AssetDatabase.GetAssetPath(target) };
                 case SerializedPropertyType.Color:
-                    return GraphicsJson.Of(property.colorValue);
+                    return JsonValues.Of(property.colorValue);
                 case SerializedPropertyType.Vector2:
-                    return GraphicsJson.Floats(property.vector2Value.x, property.vector2Value.y);
+                    return JsonValues.Floats(property.vector2Value.x, property.vector2Value.y);
                 case SerializedPropertyType.Vector3:
-                    return GraphicsJson.Of(property.vector3Value);
+                    return JsonValues.Of(property.vector3Value);
                 case SerializedPropertyType.LayerMask:
                     return property.intValue;
                 default:

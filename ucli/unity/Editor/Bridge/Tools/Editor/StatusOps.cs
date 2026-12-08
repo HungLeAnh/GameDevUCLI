@@ -13,7 +13,6 @@ namespace Ucli.Editor.Bridge.Tools
     internal static class StatusOps
     {
         public const string SchemaVersion = "unity-mcp/editor_state@2"; // a value ucli's users already read
-        public const int BatchMaxCommands = 25; // bridge.batch's per-request limit
         private const string RetrievedMessage = "Retrieved editor state.";
 
         private static long _sequence;
@@ -46,7 +45,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["assets"] = Assets(),
                 ["tests"] = Tests(),
                 ["transport"] = new JObject { ["unity_bridge_connected"] = null, ["last_message_unix_ms"] = null },
-                ["settings"] = new JObject { ["batch_execute_max_commands"] = BatchMaxCommands },
+                ["settings"] = new JObject { ["batch_execute_max_commands"] = BatchTool.MaxCommands },
             };
         }
 

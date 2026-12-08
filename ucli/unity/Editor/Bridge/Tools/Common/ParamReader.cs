@@ -74,6 +74,20 @@ namespace Ucli.Editor.Bridge.Tools
             return token.Type == JTokenType.String && bool.TryParse((string)token, out var value) ? value : (bool?)null;
         }
 
+        /// <summary>A bool from JSON true/false, "true"/"false", "1"/"0", "yes"/"no", "on"/"off" or a number; null when absent or none of these.</summary>
+        public static bool? LenientBoolValue(JToken token)
+        {
+            if (token == null || token.Type == JTokenType.Null) return null;
+            if (token.Type == JTokenType.Boolean) return (bool)token;
+            if (token.Type == JTokenType.Integer || token.Type == JTokenType.Float) return token.Value<double>() != 0;
+            switch (token.ToString().Trim().ToLowerInvariant())
+            {
+                case "true": case "1": case "yes": case "on": return true;
+                case "false": case "0": case "no": case "off": return false;
+                default: return null;
+            }
+        }
+
         /// <summary>An enum member by name (any case), or any value by number; false when the token is neither.</summary>
         public static bool TryEnumValue<T>(JToken token, out T value) where T : struct
         {

@@ -48,7 +48,7 @@ namespace Ucli.Editor.Bridge.Tools
             var style = CameraParams.Text(p, "defaultBlendStyle");
             var duration = CameraParams.Float(p, "defaultBlendDuration");
             if (style != null || (duration.HasValue && duration.Value >= 0)) WriteDefaultBlend(brain, style, duration);
-            GameObjectOps.MarkDirty(camera.gameObject);
+            SceneChanges.MarkDirty(camera.gameObject);
 
             var data = CameraOps.InstanceReply(camera.gameObject);
             data["alreadyExisted"] = false;
@@ -83,7 +83,7 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 return UcliToolResult.Fail("Could not find DefaultBlend property on CinemachineBrain.");
             }
-            GameObjectOps.MarkDirty(brain.gameObject);
+            SceneChanges.MarkDirty(brain.gameObject);
             return UcliToolResult.Ok(CameraOps.InstanceReply(brain.gameObject), "Default blend configured on CinemachineBrain.");
         }
 

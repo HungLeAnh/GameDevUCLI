@@ -123,7 +123,7 @@ namespace Ucli.Editor.Bridge.Tools
             var (changed, failed) = Apply(feature, properties);
             EditorUtility.SetDirty(feature);
             Save(renderer);
-            var data = new JObject { ["changed"] = GraphicsJson.Strings(changed), ["failed"] = GraphicsJson.Strings(failed) };
+            var data = new JObject { ["changed"] = JsonValues.Strings(changed), ["failed"] = JsonValues.Strings(failed) };
             return UcliToolResult.Ok(data, $"Configured '{feature.name}': {changed.Count} set, {failed.Count} failed.");
         }
 

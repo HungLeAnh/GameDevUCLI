@@ -37,7 +37,7 @@ namespace Ucli.Editor.Bridge.Tools
                     return UcliToolResult.Fail($"Component '{typeName}' was added to '{go.name}' but some properties failed to set.", new JObject { ["errors"] = new JArray(errors) });
                 }
             }
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             Undo.CollapseUndoOperations(group);
             return UcliToolResult.Ok(new JObject
             {
@@ -67,7 +67,7 @@ namespace Ucli.Editor.Bridge.Tools
             var group = Undo.GetCurrentGroup();
             Undo.IncrementCurrentGroup();
             Undo.DestroyObjectImmediate(matches[index ?? 0]);
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             Undo.CollapseUndoOperations(group);
             var data = new JObject { ["instanceID"] = ObjectIds.Of(go) };
             if (index.HasValue) data["componentIndex"] = index.Value;
@@ -99,7 +99,7 @@ namespace Ucli.Editor.Bridge.Tools
             Undo.RecordObject(component, $"Set property on {typeName}");
             List<string> errors = PropertyWriter.Apply(component, properties);
             EditorUtility.SetDirty(component);
-            GameObjectOps.MarkDirty(go);
+            SceneChanges.MarkDirty(go);
             Undo.CollapseUndoOperations(group);
             if (errors.Count > 0)
             {

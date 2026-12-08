@@ -9,6 +9,7 @@ namespace Ucli.Editor.Bridge.Tools
     /// </summary>
     internal static class CloseOps
     {
+        public const string WireType = "close";
         public const string Message = "Editor closing.";
 
         public static UcliToolResult Run(JObject p) => Run(EditorExit.AfterReplyDelay, EditorExit.Now);

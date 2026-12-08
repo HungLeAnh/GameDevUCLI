@@ -49,7 +49,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["pipelineName"] = RenderPipelines.DisplayName(kind),
                 ["qualityLevel"] = level,
                 ["qualityLevelName"] = levelName,
-                ["qualityLevels"] = GraphicsJson.Strings(names),
+                ["qualityLevels"] = JsonValues.Strings(names),
                 ["colorSpace"] = QualitySettings.activeColorSpace.ToString(),
                 ["hasVolumeSystem"] = VolumeApi.Available,
             };
@@ -76,7 +76,7 @@ namespace Ucli.Editor.Bridge.Tools
                 return UcliToolResult.Fail($"Invalid quality level '{token}'. Available: {string.Join(", ", names)} (0-{names.Length - 1})");
             }
             QualitySettings.SetQualityLevel(index, true);
-            var data = new JObject { ["level"] = index, ["name"] = names[index], ["allLevels"] = GraphicsJson.Strings(names) };
+            var data = new JObject { ["level"] = index, ["name"] = names[index], ["allLevels"] = JsonValues.Strings(names) };
             return UcliToolResult.Ok(data, $"Quality level set to '{names[index]}' (index {index}).");
         }
 
@@ -129,7 +129,7 @@ namespace Ucli.Editor.Bridge.Tools
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
             var message = $"Updated {changed.Count} pipeline setting(s)" + (failed.Count > 0 ? $". Failed: {string.Join(", ", failed)}" : "");
-            return UcliToolResult.Ok(new JObject { ["changed"] = GraphicsJson.Strings(changed), ["failed"] = GraphicsJson.Strings(failed) }, message);
+            return UcliToolResult.Ok(new JObject { ["changed"] = JsonValues.Strings(changed), ["failed"] = JsonValues.Strings(failed) }, message);
         }
 
         private static int IndexOfLevel(JToken token, string[] names)
@@ -150,7 +150,7 @@ namespace Ucli.Editor.Bridge.Tools
                 if (property == null || !property.CanRead) continue;
                 try
                 {
-                    values[name] = GraphicsJson.Value(property.GetValue(source));
+                    values[name] = JsonValues.Value(property.GetValue(source));
                 }
                 catch (Exception)
                 {

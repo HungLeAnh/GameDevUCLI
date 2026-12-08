@@ -62,9 +62,7 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>The answer while a run is going: retry later.</summary>
-        public static UcliToolResult TestsRunning() =>
-            UcliToolResult.Fail(RefreshOps.TestsRunning,
-                new JObject { ["reason"] = RefreshOps.TestsRunning, ["retry_after_ms"] = RefreshOps.RetryAfterMs });
+        public static UcliToolResult TestsRunning() => TestsBusy.Reply();
 
         /// <summary>A list of names (a JSON array, or one string); null when absent or empty, so it filters nothing.</summary>
         private static string[] Names(JObject parameters, string key)

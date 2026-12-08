@@ -178,7 +178,7 @@ namespace Ucli.Editor.Bridge.Tools
                 var field = type.GetField(member, Instance);
                 var property = field == null ? type.GetProperty(member, Instance) : null;
                 var value = field != null ? field.GetValue(source) : property?.GetValue(source);
-                if (value != null) entry[key] = GraphicsJson.Value(value);
+                if (value != null) entry[key] = JsonValues.Value(value);
             }
             catch (Exception)
             {
