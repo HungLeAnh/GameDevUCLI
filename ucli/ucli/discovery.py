@@ -54,6 +54,20 @@ def read_discovery(hash_: str) -> BridgeDiscovery | None:
                            reloading_since=_modified_at(path) if reloading else None)
 
 
+def disabled_by(hash_: str) -> int | None:
+    """The pid of the live Editor that has this project's bridge turned off, or None. Like `is_disabled`, a dead
+    Editor's marker is deleted."""
+    payload = _read_object(disabled_marker_path(hash_))
+    pid = payload.get("pid") if payload else None
+    return pid if _is_int(pid) and is_disabled(hash_) else None
+
+
+def recorded_pid(hash_: str) -> int | None:
+    """The pid a discovery file names, alive or not (`read_discovery` forgets a dead one); None without a usable file."""
+    pid = (_read_object(discovery_path(hash_)) or {}).get("pid")
+    return pid if _is_int(pid) else None
+
+
 def is_disabled(hash_: str) -> bool:
     """True when a live Editor of this project has its bridge turned off; a dead Editor's marker is deleted."""
     path = disabled_marker_path(hash_)

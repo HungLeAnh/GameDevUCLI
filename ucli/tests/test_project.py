@@ -1,7 +1,7 @@
 from ucli import project
 
 
-def test_project_hash_matches_the_value_mcp_for_unity_uses():
+def test_project_hash_matches_the_value_the_editor_side_computes():
     assert project.project_hash("D:/Projects/Example/Assets") == "ab72bf1e"
 
 

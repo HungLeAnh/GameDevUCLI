@@ -60,8 +60,8 @@ def test_recv_frame_fails_when_peer_closes_mid_frame(pair):
 
 def test_read_handshake_returns_the_welcome_line_without_newline(pair):
     a, b = pair
-    a.sendall(b"WELCOME UNITY-MCP 1 FRAMING=1\n")
-    assert framing.read_handshake(b) == "WELCOME UNITY-MCP 1 FRAMING=1"
+    a.sendall(b"WELCOME UCLI-BRIDGE 1\n")
+    assert framing.read_handshake(b) == "WELCOME UCLI-BRIDGE 1"
 
 
 def test_read_handshake_fails_when_peer_closes_before_newline(pair):

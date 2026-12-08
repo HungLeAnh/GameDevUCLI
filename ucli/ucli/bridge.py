@@ -211,6 +211,22 @@ def answers_ping(port: int) -> bool:
         probe.close()
 
 
+def token_accepted(port: int, token: str) -> bool:
+    """Whether the bridge on `port` takes `token`: `status` is a read-only wire type, so it is the probe."""
+    probe = BridgeClient(port, CONNECT_TIMEOUT, token)
+    try:
+        probe.request("status", {})
+    except PeerError as failure:
+        return not _rejects_the_token(failure)
+    finally:
+        probe.close()
+    return True
+
+
+def _rejects_the_token(failure: PeerError) -> bool:
+    return "bridge token" in str(failure)
+
+
 def _project_hash_of(ctx: Context) -> str | None:
     if ctx.project_root is None:
         return None

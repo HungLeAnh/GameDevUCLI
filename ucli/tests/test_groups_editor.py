@@ -325,6 +325,27 @@ def test_test_run_prints_the_summary_line_and_exits_0_when_everything_passes(fak
     assert (code, out.strip()) == (0, "StarPass: 118 pass / 0 fail / 0 skip (3.4s)")
 
 
+def run_with_leaves(bridge, passed, skipped, leaves):
+    job = fixture("test_job_passed.json")
+    job["result"]["summary"].update(passed=passed, skipped=skipped, total=passed + skipped + len(leaves))
+    job["result"]["results"] = leaves
+    script_test_run(bridge, job)
+
+
+def test_test_run_counts_inconclusive_tests_and_does_not_report_them_as_failures(fake_project, capsys):
+    leaves = [{"fullName": f"Pb.Test{i}", "state": "Inconclusive", "message": "package absent"} for i in range(3)]
+    leaves.append({"fullName": "A.Slow", "state": "Skipped:Ignored", "message": "later"})
+    run_with_leaves(fake_project.bridge, passed=10, skipped=1, leaves=leaves)
+    code, out = run(capsys, "test", "run", "--group", "Ucli")
+    assert code == 0
+    assert out.splitlines() == ["Ucli: 10 pass / 0 fail / 1 skip / 3 inconclusive (3.4s)"]
+
+
+def test_test_run_leaves_the_summary_line_alone_when_nothing_was_inconclusive(fake_project, capsys):
+    run_with_leaves(fake_project.bridge, passed=10, skipped=1, leaves=[])
+    assert run(capsys, "test", "run", "--group", "Ucli")[1].strip() == "Ucli: 10 pass / 0 fail / 1 skip (3.4s)"
+
+
 def test_test_run_lists_failing_tests_with_their_first_message_line_and_exits_5(fake_project, capsys):
     script_test_run(fake_project.bridge, failing_job([("Adds", "Expected 4 but was 5")]))
     code, out = run(capsys, "test", "run", "--group", "Suite")
@@ -669,3 +690,10 @@ def test_test_filter_with_only_bare_names_sends_no_test_names(fake_project, caps
     run(capsys, "test", "run", "--filter", "MathTests")
     sent = last_params(fake_project.bridge, "test.run")
     assert "testNames" not in sent and len(sent["groupNames"]) == 1
+
+
+def test_test_clear_asks_the_bridge_to_end_an_abandoned_job(fake_project, capsys):
+    fake_project.bridge.respond("test.clear", {"job_id": "abc", "status": "failed"}, "Cleared test job abc.")
+    code, out = run(capsys, "test", "clear")
+    assert code == 0 and "job_id: abc" in out
+    assert fake_project.bridge.requests_of("test.clear") == [{}]

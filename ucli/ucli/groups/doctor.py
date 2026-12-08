@@ -2,17 +2,12 @@
 a check that raises is reported as FAIL rather than aborting the report."""
 from __future__ import annotations
 
-import json
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from .. import adb, agent, bridge, discovery, editors, files, project
 from ..context import EXIT_FAILED, EXIT_OK, Context, Result
 from .dsl import local_spec
-
-MCP_PACKAGE = "com.coplaydev.unity-mcp"
-_PINNED = re.compile(r"#[0-9a-f]{7,40}$|^\d+\.\d+\.\d+")
 
 
 @dataclass(frozen=True)
@@ -45,8 +40,7 @@ def project_checks(ctx: Context) -> list[Check]:
     root = ctx.project_root
     return [Check("ok", "project", root.as_posix()),
             Check("ok", "hash", project_hash_of(root)),
-            guarded("editor", lambda: editor_version_check(root)),
-            guarded("mcp-package", lambda: mcp_package_check(root))]
+            guarded("editor", lambda: editor_version_check(root))]
 
 
 def project_hash_of(root: Path) -> str:
@@ -61,27 +55,47 @@ def editor_version_check(root: Path) -> Check:
     return Check("ok" if installed else "warn", "editor", f"project {version} {'installed' if installed else 'not installed'}")
 
 
-def mcp_package_check(root: Path) -> Check:
-    try:
-        dependencies = json.loads((root / "Packages" / "manifest.json").read_text(encoding="utf-8-sig")).get("dependencies", {})
-    except (OSError, ValueError) as exc:
-        return Check("FAIL", "mcp-package", f"Packages/manifest.json unreadable: {exc}")
-    value = dependencies.get(MCP_PACKAGE)
-    if value is None:
-        return Check("FAIL", "mcp-package", f"{MCP_PACKAGE} is not in Packages/manifest.json")
-    return Check("ok" if _PINNED.search(value) else "warn", "mcp-package", f"{value} ({'pinned' if _PINNED.search(value) else 'not pinned'})")
-
-
 def bridge_checks(ctx: Context) -> list[Check]:
+    """The Editor's ucli bridge, in the order a failure would be diagnosed: switch, discovery file, Editor pid,
+    status, ping, token."""
     if ctx.project_root is None:
         return []
-    found = discovery.read_discovery(project_hash_of(ctx.project_root))
+    hash_ = project_hash_of(ctx.project_root)
+    off_pid = discovery.disabled_by(hash_)
+    if off_pid is not None:
+        return [Check("warn", "bridge-enabled", f"off for this user (Editor pid {off_pid}); turn it on in "
+                                                 "Preferences > ucli > Editor bridge")]
+    dead_pid = _dead_editor_pid(hash_)
+    found = discovery.read_discovery(hash_)
+    if dead_pid is not None:
+        return [Check("warn", "pid", f"Editor pid {dead_pid} is gone (stale discovery file removed)")]
     if found is None:
         return [Check("warn", "bridge", "no discovery file (Editor closed?)")]
-    answers = bridge.answers_ping(found.port)
-    reloading = " reloading" if found.reloading else ""
-    return [Check("ok", "status", f"port={found.port} unity={found.unity_version}{reloading}"),
-            Check("ok" if answers else "warn", "ping", "answers" if answers else f"port {found.port} does not answer")]
+    return [Check("ok", "bridge-enabled", "on"),
+            Check("ok", "discovery", discovery.discovery_path(hash_).as_posix()),
+            Check("ok", "pid", f"{found.pid} alive"),
+            Check("ok", "status", f"port={found.port} unity={found.unity_version}"
+                                  f"{' reloading' if found.reloading else ''}"),
+            *answer_checks(found)]
+
+
+def _dead_editor_pid(hash_: str) -> int | None:
+    pid = discovery.recorded_pid(hash_)
+    return pid if pid is not None and not discovery.pid_alive(pid) else None
+
+
+def answer_checks(found: discovery.BridgeDiscovery) -> list[Check]:
+    if found.reloading:
+        return [Check("warn", "ping", "not checked while the Editor reloads"),
+                Check("warn", "token", "not checked while the Editor reloads")]
+    if not bridge.answers_ping(found.port):
+        return [Check("warn", "ping", f"port {found.port} does not answer"),
+                Check("warn", "token", "not checked (no ping)")]
+    accepted = bridge.token_accepted(found.port, found.token)
+    return [Check("ok", "ping", "answers"),
+            Check("ok" if accepted else "FAIL", "token",
+                  "accepted" if accepted else "the bridge rejected the token in the discovery file "
+                                              "(stale file? restart the Editor)")]
 
 
 def agent_checks(ctx: Context) -> list[Check]:
@@ -110,4 +124,4 @@ def adb_checks(ctx: Context) -> list[Check]:
     return [Check("ok", "adb", path.as_posix()), found]
 
 
-local_spec("doctor", None, run_doctor, help="one line per check: project, Editor, bridge, agent, adb, rg, MCP package")
+local_spec("doctor", None, run_doctor, help="one line per check: project, Editor, bridge (switch, discovery file, pid, ping, token), agent, adb, rg")

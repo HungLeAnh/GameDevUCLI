@@ -76,7 +76,7 @@ class FakeBridge:
     def __init__(self, discovery_dir: Path | None = None, project_hash: str | None = None,
                  handshake: str = HANDSHAKE, kick_older_connections: bool = False):
         self.discovery_dir = discovery_dir
-        self.kick_older_connections = kick_older_connections  # MCP for Unity's bridge closed every other client
+        self.kick_older_connections = kick_older_connections  # a bridge that closes every other client
         self.project_hash = project_hash
         self.handshake = handshake
         self.token = secrets.token_hex(16)
