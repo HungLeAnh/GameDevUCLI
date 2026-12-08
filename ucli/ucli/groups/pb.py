@@ -1,11 +1,15 @@
-"""pb: ProBuilder mesh creation and editing (manage_probuilder). Most actions edit one mesh (`target`) and
-take face, edge or vertex indices through key=value, e.g. faceIndices=[0,1]."""
+"""pb: ProBuilder mesh creation and editing (needs com.unity.probuilder in the project). Most commands edit one mesh
+(`target`) and take face, edge or vertex indices through key=value, e.g. faceIndices=[0,1]."""
 from __future__ import annotations
 
-from .dsl import opt, pos, tool_group
+from .dsl import native_spec, opt, pos, spec_name
 
-TOOL = "manage_probuilder"
-action = tool_group("pb", TOOL)
+
+def action(name: str, args, *, help: str = "") -> None:
+    """One pb command, named by its snake_case word: `create_shape` is `pb create-shape`."""
+    native_spec("pb", spec_name(name), args, help=help)
+
+
 _MESH = [opt("target", help="ProBuilder GameObject name, path or instance id"),
          opt("by", "searchMethod", help="by_name|by_path|by_id|by_tag")]
 _MESH_OR_LIST = [opt("targets", type="csv", help="comma-separated GameObject names")]

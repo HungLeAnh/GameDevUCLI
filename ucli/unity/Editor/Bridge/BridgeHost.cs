@@ -91,6 +91,7 @@ namespace Ucli.Editor.Bridge
             GraphicsTools.Register(table);
             ProfilerTools.Register(table);
             VfxTools.Register(table);
+            ProBuilderTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);
