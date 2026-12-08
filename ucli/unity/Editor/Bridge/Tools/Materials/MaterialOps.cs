@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -18,6 +20,7 @@ namespace Ucli.Editor.Bridge.Tools
         public const string ModeShared = "shared";
         public const string ModeInstance = "instance";
         public const string ModeCreateUnique = "create_unique";
+        private const string NoDefaultShader = "No shader for a new material: the render pipeline has no default material and 'Standard' is missing.";
 
         /// <summary>`materialPath`, `shader` (name or asset path, default Standard), `color`, `property` (the color's property), `properties` -> a new material asset.</summary>
         public static UcliToolResult Create(JObject p)
@@ -132,7 +135,14 @@ namespace Ucli.Editor.Bridge.Tools
             if (!ColorParsing.TryParse(colorToken, out var color, out var colorError)) return UcliToolResult.Fail($"Invalid color format: {colorError}");
             if (!TryRenderer(target, ParamReader.TextOf(p, "searchMethod"), out var go, out var renderer, out var failure)) return failure;
 
-            if (renderer.sharedMaterial == null) renderer.sharedMaterial = new Material(MaterialShaders.Resolve(null));
+            if (renderer.sharedMaterial == null)
+            {
+                var fallback = NewDefaultMaterial();
+                if (fallback == null) return UcliToolResult.Fail(NoDefaultShader);
+                Undo.RegisterCreatedObjectUndo(fallback, "Create default material");
+                Undo.RecordObject(renderer, "Assign default material");
+                renderer.sharedMaterial = fallback;
+            }
             switch (mode)
             {
                 case ModePropertyBlock: return ColorByPropertyBlock(renderer, color, slot);
@@ -248,6 +258,7 @@ namespace Ucli.Editor.Bridge.Tools
             var block = new MaterialPropertyBlock();
             renderer.GetPropertyBlock(block, slot);
             SetColorProperties(materials[slot], color, (name, value) => block.SetColor(name, value));
+            Undo.RecordObject(renderer, "Set Renderer Color");
             renderer.SetPropertyBlock(block, slot);
             EditorUtility.SetDirty(renderer);
             return UcliToolResult.Ok(null, $"Set renderer color (PropertyBlock) on slot {slot}");
@@ -264,11 +275,24 @@ namespace Ucli.Editor.Bridge.Tools
             return UcliToolResult.Ok(null, "Set shared material color");
         }
 
+        /// <summary>
+        /// The slot gets a material of its own. In Play mode that is Unity's per-renderer instance; in edit mode
+        /// `renderer.materials` would leak instances into the scene, so the copy is made here and assigned with undo.
+        /// </summary>
         private static UcliToolResult ColorInstanceMaterial(Renderer renderer, Color color, int slot)
         {
-            var materials = renderer.materials;
+            var materials = Application.isPlaying ? renderer.materials : renderer.sharedMaterials;
             if (slot < 0 || slot >= materials.Length) return UcliToolResult.Fail("Invalid slot");
             if (materials[slot] == null) return UcliToolResult.Fail($"No material in slot {slot}");
+            if (!Application.isPlaying)
+            {
+                var copy = new Material(materials[slot]) { name = materials[slot].name + " (Instance)" };
+                Undo.RegisterCreatedObjectUndo(copy, "Create material instance");
+                Undo.RecordObject(renderer, "Assign material instance");
+                materials[slot] = copy;
+                renderer.sharedMaterials = materials;
+                EditorUtility.SetDirty(renderer);
+            }
             SetColorProperties(materials[slot], color, (name, value) => materials[slot].SetColor(name, value));
             return UcliToolResult.Ok(new JObject { ["warning"] = "Material instance created; Undo cannot fully revert instantiation." }, "Set instance material color");
         }
@@ -279,7 +303,7 @@ namespace Ucli.Editor.Bridge.Tools
             var folder = scene.IsValid() && !string.IsNullOrEmpty(scene.path) && scene.path.StartsWith("Assets/")
                 ? Path.GetDirectoryName(scene.path).Replace('\\', '/') + "/Materials"
                 : "Assets/Materials";
-            var path = $"{folder}/{go.name.Replace(" ", "_")}_{ObjectIds.Of(go)}_mat.mat";
+            var path = $"{folder}/{go.name.Replace(" ", "_")}_{StableKey(go)}_mat.mat";
             if (!AssetPaths.TryNormalize(path, out path)) return UcliToolResult.Fail($"Invalid GameObject name '{go.name}' — cannot build a safe material path.");
             var shared = renderer.sharedMaterials;
             if (slot < 0 || slot >= shared.Length) return UcliToolResult.Fail($"Slot {slot} out of bounds (count: {shared.Length})");
@@ -288,7 +312,8 @@ namespace Ucli.Editor.Bridge.Tools
             var unique = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (unique == null)
             {
-                unique = new Material(MaterialShaders.Resolve(null));
+                unique = NewDefaultMaterial();
+                if (unique == null) return UcliToolResult.Fail(NoDefaultShader);
                 SetColorProperties(unique, color, (name, value) => unique.SetColor(name, value));
                 AssetDatabase.CreateAsset(unique, path);
             }
@@ -305,6 +330,29 @@ namespace Ucli.Editor.Bridge.Tools
             renderer.sharedMaterials = shared;
             EditorUtility.SetDirty(renderer);
             return UcliToolResult.Ok(new JObject { ["materialPath"] = path }, $"Created unique material at {path} and assigned to {go.name}");
+        }
+
+        /// <summary>A material with the pipeline's default shader (or Standard); null when there is no such shader.</summary>
+        private static Material NewDefaultMaterial()
+        {
+            var shader = MaterialShaders.Resolve(null);
+            return shader == null ? null : new Material(shader);
+        }
+
+        /// <summary>
+        /// The same eight hex digits for the same object in every Editor session: a hash of its scene's path and its
+        /// hierarchy path with sibling indices (two same-named siblings differ).
+        /// </summary>
+        internal static string StableKey(GameObject go)
+        {
+            var path = new StringBuilder();
+            for (var node = go.transform; node != null; node = node.parent) path.Insert(0, "/" + node.name + "[" + node.GetSiblingIndex() + "]");
+            path.Insert(0, go.scene.path);
+            using (var sha = SHA1.Create())
+            {
+                var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(path.ToString()));
+                return BitConverter.ToString(hash, 0, 4).Replace("-", string.Empty).ToLowerInvariant();
+            }
         }
 
         /// <summary>Writes the color to the material's `_BaseColor` and `_Color` (those it has; both when it has neither).</summary>
