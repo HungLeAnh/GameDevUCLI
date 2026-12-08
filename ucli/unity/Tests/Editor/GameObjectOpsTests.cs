@@ -336,6 +336,20 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void AModifyThatFailsPartWayLeavesTheObjectAsItWas()
+        {
+            var go = GameObject.Find("UcliTestRoot");
+            var before = go.transform.localPosition;
+
+            var result = GameObjectOps.Modify(P("{\"target\":\"UcliTestRoot\",\"name\":\"UcliHalfDone\",\"position\":[7,7,7],\"componentProperties\":{\"Rigidbody\":{\"mass\":2}}}"));
+
+            Assert.IsFalse(result.IsSuccess);
+            StringAssert.Contains("Rigidbody", result.Error);
+            Assert.AreEqual("UcliTestRoot", go.name);
+            Assert.AreEqual(before, go.transform.localPosition);
+        }
+
+        [Test]
         public void ModifyWithAnUnknownLayerFailsNamingIt()
         {
             var result = GameObjectOps.Modify(P("{\"target\":\"UcliTestRoot\",\"layer\":\"NoSuchLayer\"}"));

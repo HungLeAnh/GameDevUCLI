@@ -84,16 +84,27 @@ namespace Ucli.Editor.Bridge.Tools
             if (!overwrite && existed) path = AssetDatabase.GenerateUniqueAssetPath(path);
             AssetPaths.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
 
+            GameObject unpacked = null;
+            GameObject formerAsset = null;
             try
             {
                 if (wasInstance)
                 {
                     var root = PrefabUtility.GetOutermostPrefabInstanceRoot(source);
-                    if (root != null) PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    if (root != null)
+                    {
+                        formerAsset = PrefabUtility.GetCorrespondingObjectFromSource(root);
+                        PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                        unpacked = root;
+                    }
                 }
                 var persisted = PersistRuntimeMaterials(source, path);
                 var instance = PrefabUtility.SaveAsPrefabAssetAndConnect(source, path, InteractionMode.AutomatedAction);
-                if (instance == null) return UcliToolResult.Fail($"Failed to create prefab asset at '{path}'.");
+                if (instance == null)
+                {
+                    Relink(unpacked, formerAsset);
+                    return UcliToolResult.Fail($"Failed to create prefab asset at '{path}'.");
+                }
                 // As MCP: the new prefab asset ends up selected, and the open undo group keeps its name (no "Select ...").
                 var groupName = Undo.GetCurrentGroupName();
                 Selection.activeGameObject = instance;
@@ -112,7 +123,30 @@ namespace Ucli.Editor.Bridge.Tools
             }
             catch (Exception ex)
             {
+                Relink(unpacked, formerAsset);
                 return UcliToolResult.Fail($"Error saving prefab asset: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Puts back the prefab link an `--unlink` removed when the save then failed: the scene object is an instance of its
+        /// former prefab again, its differing values kept as overrides. Nothing to do when nothing was unpacked.
+        /// </summary>
+        private static void Relink(GameObject unpacked, GameObject formerAsset)
+        {
+            if (unpacked == null || formerAsset == null || PrefabUtility.IsPartOfPrefabInstance(unpacked)) return;
+            try
+            {
+                var settings = new ConvertToPrefabInstanceSettings
+                {
+                    objectMatchMode = ObjectMatchMode.ByHierarchy,
+                    recordPropertyOverridesOfMatches = true,
+                };
+                PrefabUtility.ConvertToPrefabInstance(unpacked, formerAsset, settings, InteractionMode.AutomatedAction);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[ucli prefab] Could not relink '{unpacked.name}' to its prefab after a failed save: {ex.Message}");
             }
         }
 

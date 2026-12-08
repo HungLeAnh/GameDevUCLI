@@ -132,6 +132,7 @@ namespace Ucli.Editor.Bridge.Tools
 
             var group = Undo.GetCurrentGroup();
             Undo.IncrementCurrentGroup();
+            var ownGroup = Undo.GetCurrentGroup();
             Undo.RecordObject(go.transform, "Modify GameObject Transform");
             Undo.RecordObject(go, "Modify GameObject Properties");
             var modified = false;
@@ -145,7 +146,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (tag != null)
             {
                 var failure = SetTag(go, string.IsNullOrEmpty(tag) ? "Untagged" : tag);
-                if (failure != null) return Abort(group, failure);
+                if (failure != null) return Abort(ownGroup, failure);
                 modified = true;
             }
             if (layer >= 0 && go.layer != layer) { go.layer = layer; modified = true; }
@@ -153,7 +154,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (rotation.HasValue && go.transform.localEulerAngles != rotation.Value) { go.transform.localEulerAngles = rotation.Value; modified = true; }
             if (scale.HasValue && go.transform.localScale != scale.Value) { go.transform.localScale = scale.Value; modified = true; }
             var propertiesFailure = ApplyComponentProperties(go, ParamReader.Token(p, "componentProperties") as JObject, out var propertiesModified);
-            if (propertiesFailure != null) return Abort(group, propertiesFailure);
+            if (propertiesFailure != null) return Abort(ownGroup, propertiesFailure);
             modified |= propertiesModified;
 
             if (!modified)
@@ -294,6 +295,7 @@ namespace Ucli.Editor.Bridge.Tools
             return null;
         }
 
+        /// <summary>An unknown tag is added to the project's tags first (TagManager.asset), as MCP's create and modify do.</summary>
         private static string SetTag(GameObject go, string tag)
         {
             try
@@ -308,9 +310,10 @@ namespace Ucli.Editor.Bridge.Tools
             }
         }
 
-        private static UcliToolResult Abort(int group, string error)
+        /// <summary>Undoes everything recorded in the handler's own undo group (opened by IncrementCurrentGroup), then fails.</summary>
+        private static UcliToolResult Abort(int ownGroup, string error)
         {
-            Undo.CollapseUndoOperations(group);
+            Undo.RevertAllDownToGroup(ownGroup);
             return UcliToolResult.Fail(error);
         }
 
