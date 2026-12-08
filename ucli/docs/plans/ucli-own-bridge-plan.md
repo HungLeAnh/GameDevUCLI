@@ -463,6 +463,7 @@ memory snapshots via `Unity.Profiling.Memory` when available, frame debugger ena
 `SimulateOps` (`Physics.Simulate` step), `ValidateOps`. Note the wire key `search_method` for this group.
 **Tests.** C# `PhysicsQueryOpsTests` (deterministic scene with colliders), `RigidbodyOpsTests`, `JointOpsTests`.
 **Tier:** excellent.
+**Status (phase 2, 2026-12-08):** integrated on `feat/own-bridge`; atlantis verified (manifest fixture 158 entries, pytest green, EditMode 954/954, 18/18 phys goldens). DailyCooking (10 phys goldens, Editor compile on 6000.6) pending: the developer skipped DailyCooking for now.
 
 ### 8d — VFX: particles, lines, trails, VFX Graph (vfx 62)
 **Structure.** `Vfx/ParticleOps` (create, modules main/emission/shape/color/size/velocity/noise/renderer, bursts,

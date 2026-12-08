@@ -1,5 +1,6 @@
 using System;
 using Newtonsoft.Json.Linq;
+using UnityEditor;
 using UnityEngine;
 
 namespace Ucli.Editor.Bridge.Tools
@@ -31,6 +32,8 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 Physics.SyncTransforms();
                 var previous = Physics.simulationMode;
+                var settings = DynamicsSettings();
+                var settingsWereDirty = settings != null && EditorUtility.IsDirty(settings);
                 Physics.simulationMode = SimulationMode.Script;
                 try
                 {
@@ -39,6 +42,9 @@ namespace Ucli.Editor.Bridge.Tools
                 finally
                 {
                     Physics.simulationMode = previous;
+                    // Switching the mode marks DynamicsManager.asset dirty although it ends as it was: without this,
+                    // the next save re-serialises the project's settings file.
+                    if (settings != null && !settingsWereDirty) EditorUtility.ClearDirty(settings);
                 }
             }
 
@@ -47,6 +53,12 @@ namespace Ucli.Editor.Bridge.Tools
             return UcliToolResult.Ok(
                 new JObject { ["steps_executed"] = steps, ["step_size"] = stepSize, ["dimension"] = dimension, ["rigidbodies"] = bodies },
                 $"Executed {steps} physics step(s) ({dimension.ToUpperInvariant()}, step_size={stepSize.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}s).");
+        }
+
+        private static UnityEngine.Object DynamicsSettings()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/DynamicsManager.asset");
+            return assets != null && assets.Length > 0 ? assets[0] : null;
         }
 
         private static JArray TargetBody(JObject p, bool is2D)

@@ -118,8 +118,11 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 ## Slice 8: Scene systems: animation, cameras, graphics, physics, VFX, ProBuilder, profiler
 
 - [ ] Every action of `anim`, `cam`, `gfx`, `phys`, `vfx`, `pb` and `prof` listed by `ucli help <group>` today works and prints the same output as today
+  - 8c `phys`: 18/18 atlantis goldens match on the own bridge (2026-12-08); `set-settings` / `set-collision-matrix` (no golden: they rewrite DynamicsManager.asset) by EditMode only; the 10 DailyCooking goldens not run yet (developer skipped DailyCooking). Unticked until 8a/8b/8d/8e and DailyCooking are verified.
 - [ ] A group whose Unity package is not installed in the project (for example ProBuilder for `pb`, Cinemachine for the camera-rig actions of `cam`, VFX Graph for `vfx-*` actions) fails with `<group> needs <package>` (exit 1), and the rest of ucli still compiles and works
+  - 8c `phys`: needs no optional package; the package (with phys) compiles on 2022.3, 6000.0 and 6000.6 offline and in the atlantis Editor. DailyCooking Editor compile not yet run.
 - [ ] Actions that depend on the render pipeline (`gfx` volume and renderer-feature actions) report `not supported on <pipeline>` instead of throwing when the project's pipeline lacks them
+  - 8c `phys`: not pipeline-dependent.
 
 ## Slice 9: `gen`: image, audio and 3D-model generation
 
