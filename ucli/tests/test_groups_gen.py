@@ -164,8 +164,9 @@ def test_a_failed_generation_exits_1_with_the_providers_reason(fake_project, cap
 
 
 def test_a_missing_key_is_reported_without_a_job(fake_project, capsys):
-    message = ("gen fal needs an API key (set UCLI_FAL_API_KEY or MCPFORUNITY_FAL_API_KEY, "
-               "or store it in the OS credential store as MCPForUnity.AssetGen:fal)")
+    message = ("gen fal needs an API key (set UCLI_FAL_API_KEY or MCPFORUNITY_FAL_API_KEY in the Unity Editor's "
+               "environment, not ucli's shell, and restart the Editor; or store it in the OS credential store as "
+               "MCPForUnity.AssetGen:fal)")
     fake_project.bridge.respond_failure("gen.audio", message)
     code, out = run(capsys, "gen", "audio", "explosion", "--duration", "2.5")
     assert code == 1

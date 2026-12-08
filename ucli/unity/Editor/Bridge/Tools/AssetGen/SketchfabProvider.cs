@@ -69,7 +69,7 @@ namespace Ucli.Editor.Bridge.Tools
             var json = GenProviderHttp.ParseOk(response, key, Label, "download", DetailOf);
             var url = GenProviderHttp.UrlOf(json["gltf"]);
             if (url == null)
-                throw GenProviderHttp.Fail($"Sketchfab download returned no gltf url for '{uid}': {GenProviderHttp.Truncate(response.Text)}", key);
+                throw GenProviderHttp.Fail($"Sketchfab download returned no gltf url for '{uid}': {GenProviderHttp.Detail(response.Text, key)}", key);
             return new GenRemoteTask { Id = uid, Ready = GenPollResult.Download(url, "zip"), Metadata = details };
         }
 

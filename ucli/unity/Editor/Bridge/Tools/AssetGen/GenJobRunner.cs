@@ -7,7 +7,8 @@ namespace Ucli.Editor.Bridge.Tools
 {
     /// <summary>
     /// Drives one job: submit, poll until the provider is done (every <see cref="PollInterval"/>, at most
-    /// <see cref="TimeoutSeconds"/> in all), fetch the result (https only, no key), write and import it, then settle the
+    /// <see cref="TimeoutSeconds"/> in all), fetch the result (https only, no key, at most <see cref="MaxDownloadBytes"/>,
+    /// redirects followed here one checked hop at a time and only to https), write and import it, then settle the
     /// job. Runs on the Editor's main thread as an async method (continuations come back through Unity's
     /// synchronization context), so it never blocks a tick. The key lives only in this call's frame: it is not on the job,
     /// not in the store, and every error is scrubbed of it before it is recorded.
@@ -18,6 +19,8 @@ namespace Ucli.Editor.Bridge.Tools
     internal sealed class GenJobRunner
     {
         public const double DefaultTimeoutSeconds = 600.0;
+        public const long DefaultMaxDownloadBytes = 512L * 1024 * 1024;
+        public const int MaxRedirects = 5;
         public static readonly TimeSpan DefaultPollInterval = TimeSpan.FromSeconds(3);
 
         private readonly GenJobStore _store;
@@ -39,6 +42,8 @@ namespace Ucli.Editor.Bridge.Tools
         public TimeSpan PollInterval { get; set; } = DefaultPollInterval;
 
         public double TimeoutSeconds { get; set; } = DefaultTimeoutSeconds;
+
+        public long MaxDownloadBytes { get; set; } = DefaultMaxDownloadBytes;
 
         public async Task RunAsync(GenJob job, IGenProvider provider, GenRequest request, string key)
         {
@@ -91,20 +96,52 @@ namespace Ucli.Editor.Bridge.Tools
             }
         }
 
-        /// <summary>The result file: https only, and the request carries no Authorization header.</summary>
+        /// <summary>
+        /// The result file: https only, no Authorization header, at most <see cref="MaxDownloadBytes"/>. The transport
+        /// follows no redirect: each `Location` is checked (https only) and fetched here, up to <see cref="MaxRedirects"/> hops.
+        /// </summary>
         private async Task<byte[]> DownloadAsync(string url, CancellationToken token)
         {
             if (string.IsNullOrEmpty(url)) throw new GenProviderException("Provider succeeded but returned no result data.");
             var refusal = GenUrlPolicy.CheckDownloadUrl(url);
             if (refusal != null) throw new GenProviderException(refusal);
-            var response = await _http.SendAsync(GenHttpRequest.Get(url), token);
-            if (response == null || !response.IsSuccess || response.Body == null || response.Body.Length == 0)
+            for (var hop = 0; ; hop++)
             {
-                var why = response?.TransportError != null ? response.TransportError : "HTTP " + (response?.Status.ToString(CultureInfo.InvariantCulture) ?? "?");
-                throw new GenProviderException($"Download failed ({why}).");
+                var request = GenHttpRequest.Get(url);
+                request.FollowRedirects = false;
+                request.MaxResponseBytes = MaxDownloadBytes;
+                var response = await _http.SendAsync(request, token);
+                var location = response?.RedirectLocation;
+                if (location != null)
+                {
+                    if (hop == MaxRedirects) throw new GenProviderException($"Download failed (more than {MaxRedirects} redirects).");
+                    url = NextHop(url, location);
+                    continue;
+                }
+                if (response == null || !response.IsSuccess || response.Body == null || response.Body.Length == 0)
+                {
+                    var why = response?.TransportError != null ? response.TransportError : "HTTP " + (response?.Status.ToString(CultureInfo.InvariantCulture) ?? "?");
+                    throw new GenProviderException($"Download failed ({why}).");
+                }
+                if (response.Body.LongLength > MaxDownloadBytes)
+                    throw new GenProviderException($"Download failed (larger than {SizeText(MaxDownloadBytes)}).");
+                return response.Body;
             }
-            return response.Body;
         }
+
+        /// <summary>Where a redirect points (relative to the URL that sent it); https only.</summary>
+        private static string NextHop(string from, string location)
+        {
+            if (!Uri.TryCreate(new Uri(from), location, out var next) || next.Scheme != Uri.UriSchemeHttps)
+                throw new GenProviderException("refusing to follow a download redirect to a non-https URL");
+            return next.AbsoluteUri;
+        }
+
+        /// <summary>"512 MB" for whole megabytes, else "N bytes".</summary>
+        public static string SizeText(long bytes) =>
+            bytes >= 1024 * 1024 && bytes % (1024 * 1024) == 0
+                ? (bytes / (1024 * 1024)).ToString(CultureInfo.InvariantCulture) + " MB"
+                : bytes.ToString(CultureInfo.InvariantCulture) + " bytes";
 
         private static async Task TryCancelRemote(IGenProvider provider, GenRemoteTask remote, string key)
         {

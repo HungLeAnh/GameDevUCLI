@@ -125,5 +125,65 @@ namespace Ucli.Tests
             Assert.AreEqual(GenJobState.Canceled, job.State);
             Assert.IsFalse(_rig.Http.Requests.Any(r => r.Method == "DELETE" || r.Method == "PUT"), "Meshy's DELETE removes a task; it is not a cancel");
         }
+
+        [Test]
+        public void AModelUrlOnAnotherHostIsFetchedWithoutTheKey()
+        {
+            _rig.Http.Answer("POST", MeshyProvider.TextEndpoint, 202, "{\"result\":\"0193abc\"}")
+                .Answer("GET", Task, 200, "{\"status\":\"SUCCEEDED\",\"output\":{\"model_urls\":{\"glb\":\"https://evil.example/m.glb\"}}}")
+                .AnswerBytes("GET", "https://evil.example/m.glb", 200, new byte[] { 1 });
+
+            _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"crate\",\"provider\":\"meshy\"}")));
+
+            CollectionAssert.AreEqual(new string[] { null }, _rig.Http.AuthorizationsTo("evil.example"));
+            _rig.AssertKeyOnlyWentTo(Key, "api.meshy.ai");
+        }
+
+        [Test]
+        public void AModelUrlThatIsNotHttpsIsRefused()
+        {
+            _rig.Http.Answer("POST", MeshyProvider.TextEndpoint, 202, "{\"result\":\"0193abc\"}")
+                .Answer("GET", Task, 200, "{\"status\":\"SUCCEEDED\",\"output\":{\"model_urls\":{\"glb\":\"http://evil.example/m.glb\"}}}");
+
+            var job = _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"crate\",\"provider\":\"meshy\"}")));
+
+            Assert.AreEqual(GenJobState.Failed, job.State);
+            Assert.AreEqual("refusing to download a result from a non-https URL", job.Error);
+            Assert.IsEmpty(_rig.Http.AuthorizationsTo("evil.example"));
+        }
+
+        [Test]
+        public void ATaskIdThatCouldSteerTheStatusUrlIsRefused()
+        {
+            _rig.Http.Answer("POST", MeshyProvider.TextEndpoint, 202, "{\"result\":\"../../../evil\"}");
+
+            var job = _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"crate\",\"provider\":\"meshy\"}")));
+
+            Assert.AreEqual(GenJobState.Failed, job.State);
+            Assert.AreEqual(1, _rig.Http.Requests.Count, "no status request was sent");
+        }
+
+        [Test]
+        public void AKeyStraddlingTheDetailCutIsBlankedNotHalfShown()
+        {
+            _rig.Http.Answer("POST", MeshyProvider.TextEndpoint, 500, new string('x', GenProviderHttp.MaxDetail - 5) + Key + " tail");
+
+            var job = _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"crate\",\"provider\":\"meshy\"}")));
+
+            Assert.AreEqual(GenJobState.Failed, job.State);
+            StringAssert.DoesNotContain(Key.Substring(0, 5), job.Error);
+        }
+
+        [Test]
+        public void AKeyStraddlingTheCutOfAFailedTasksMessageIsBlankedNotHalfShown()
+        {
+            _rig.Http.Answer("POST", MeshyProvider.TextEndpoint, 202, "{\"result\":\"0193abc\"}")
+                .Answer("GET", Task, 200, "{\"status\":\"FAILED\",\"task_error\":{\"message\":\"" + new string('x', GenProviderHttp.MaxDetail - 5) + Key + "\"}}");
+
+            var job = _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"crate\",\"provider\":\"meshy\"}")));
+
+            Assert.AreEqual(GenJobState.Failed, job.State);
+            StringAssert.DoesNotContain(Key.Substring(0, 5), job.Error);
+        }
     }
 }

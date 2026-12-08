@@ -105,6 +105,15 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void TheMissingKeyMessageSaysTheVariableIsReadFromTheEditorsEnvironment()
+        {
+            Assert.AreEqual(
+                "gen fal needs an API key (set UCLI_FAL_API_KEY or MCPFORUNITY_FAL_API_KEY in the Unity Editor's environment, "
+                + "not ucli's shell, and restart the Editor; or store it in the OS credential store as MCPForUnity.AssetGen:fal)",
+                GenProviders.MissingKeyMessage("fal"));
+        }
+
+        [Test]
         public void OnlyTheFiveKnownProvidersHaveKeys()
         {
             CollectionAssert.AreEqual(new[] { "tripo", "meshy", "sketchfab", "fal", "openrouter" }, GenProviders.Ids);

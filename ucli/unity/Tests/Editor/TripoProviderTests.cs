@@ -154,5 +154,42 @@ namespace Ucli.Tests
             Assert.AreEqual(GenJobState.Failed, job.State);
             Assert.AreEqual(2, _rig.Http.Requests.Count);
         }
+
+        [Test]
+        public void AModelUrlOnAnotherHostIsFetchedWithoutTheKey()
+        {
+            _rig.Http.Answer("POST", Text, 200, "{\"code\":0,\"data\":{\"task_id\":\"task_abc\"}}")
+                .Answer("GET", Task, 200, "{\"code\":0,\"data\":{\"status\":\"success\",\"output\":{\"model_url\":\"https://evil.example/m.glb\"}}}")
+                .AnswerBytes("GET", "https://evil.example/m.glb", 200, new byte[] { 1 });
+
+            _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"a robot\"}")));
+
+            CollectionAssert.AreEqual(new string[] { null }, _rig.Http.AuthorizationsTo("evil.example"));
+            _rig.AssertKeyOnlyWentTo(Key, TripoProvider.Host);
+        }
+
+        [Test]
+        public void AModelUrlThatIsNotHttpsIsRefused()
+        {
+            _rig.Http.Answer("POST", Text, 200, "{\"code\":0,\"data\":{\"task_id\":\"task_abc\"}}")
+                .Answer("GET", Task, 200, "{\"code\":0,\"data\":{\"status\":\"success\",\"output\":{\"model_url\":\"http://evil.example/m.glb\"}}}");
+
+            var job = _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"a robot\"}")));
+
+            Assert.AreEqual(GenJobState.Failed, job.State);
+            Assert.AreEqual("refusing to download a result from a non-https URL", job.Error);
+            Assert.IsEmpty(_rig.Http.AuthorizationsTo("evil.example"));
+        }
+
+        [Test]
+        public void ATaskIdThatCouldSteerTheStatusUrlIsRefused()
+        {
+            _rig.Http.Answer("POST", Text, 200, "{\"code\":0,\"data\":{\"task_id\":\"../../evil\"}}");
+
+            var job = _rig.JobOf(_rig.Ops().Generate("model", Params("{\"prompt\":\"a robot\"}")));
+
+            Assert.AreEqual(GenJobState.Failed, job.State);
+            Assert.AreEqual(1, _rig.Http.Requests.Count, "no status request was sent");
+        }
     }
 }

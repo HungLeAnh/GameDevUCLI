@@ -121,6 +121,19 @@ Where the client finds the token:
 
 Install agent builds only on test devices, and never ship one.
 
+## `gen` API keys
+
+`gen` talks to the providers from the Editor, so the Editor reads the keys, never ucli: a key never crosses the
+bridge. For provider `<p>` (fal, openrouter, tripo, meshy, sketchfab) it looks, in order, at:
+
+- the environment variable `UCLI_<P>_API_KEY` or `MCPFORUNITY_<P>_API_KEY` **of the Unity Editor process**. Setting it
+  in the shell that runs ucli does nothing; set it where the Editor (or Unity Hub) is started, then restart the Editor;
+- the OS credential store, entry `MCPForUnity.AssetGen:<p>`: Windows Credential Manager, macOS Keychain, or the Linux
+  secret service (`secret-tool`).
+
+A key is only ever sent over https to its provider's own host, never along a redirect, and is blanked out of every
+reply and error.
+
 ## Project config (optional)
 
 `ucli config init` writes a commented example to `<project root>/.ucli/config.toml`. It never overwrites an existing
