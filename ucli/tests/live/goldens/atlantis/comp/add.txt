@@ -1,0 +1,3 @@
+instanceID: 87450
+componentType: UnityEngine.BoxCollider
+componentInstanceID: -62574

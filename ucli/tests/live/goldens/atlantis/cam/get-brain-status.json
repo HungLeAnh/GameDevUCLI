@@ -1,0 +1,1 @@
+error: Action 'get_brain_status' requires the Cinemachine package (com.unity.cinemachine). No CinemachineBrain available. Cinemachine package not installed.

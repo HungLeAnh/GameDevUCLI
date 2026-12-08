@@ -1,0 +1,21 @@
+uri: mcpforunity://path/Assets/__ucli_golden/UcliGoldenScript.cs
+path: Assets/__ucli_golden/UcliGoldenScript.cs
+contents:
+  using UnityEngine;
+  using System.Collections;
+  
+  public class UcliGoldenScript
+  {
+  
+      // Use this for initialization
+      void Start() {
+  
+      }
+  
+      // Update is called once per frame
+      void Update() {
+  
+      }
+  
+  }
+contentsEncoded: false

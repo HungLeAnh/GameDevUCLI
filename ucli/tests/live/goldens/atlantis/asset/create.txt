@@ -1,0 +1,10 @@
+path: Assets/__ucli_golden/Created-text.mat
+guid: d6911ef1fb96c134fbfa965e3683ba04
+assetType: UnityEngine.Material
+name: Created-text
+fileName: Created-text.mat
+isFolder: false
+instanceID: -62940
+lastWriteTimeUtc: 2026-12-04T10:26:35.2450312Z
+previewWidth: 0
+previewHeight: 0

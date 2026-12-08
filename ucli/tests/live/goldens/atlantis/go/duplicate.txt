@@ -1,0 +1,26 @@
+originalName: GoldenCube
+originalId: 87500
+duplicatedObject:
+  name: GoldenCopy
+  instanceID: -62546
+  tag: Untagged
+  layer: 0
+  activeSelf: true
+  activeInHierarchy: true
+  isStatic: false
+  scenePath: Assets/__ucli_golden/GoldenScene.unity
+  transform:
+    position: (0,0,0)
+    localPosition: (0,0,0)
+    rotation: (0,0,0)
+    localRotation: (0,0,0)
+    scale: (1,1,1)
+    forward: (0,0,1)
+    up: (0,1,0)
+    right: (1,0,0)
+  parentInstanceID: 0
+  componentNames:
+    - UnityEngine.Transform
+    - UnityEngine.MeshFilter
+    - UnityEngine.BoxCollider
+    - UnityEngine.MeshRenderer

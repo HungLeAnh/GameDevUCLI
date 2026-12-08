@@ -1,0 +1,10 @@
+path: Assets/__ucli_golden/GoldenTex.png
+guid: 3ee9c08408c94b44eb08cdc510d35518
+assetType: UnityEngine.Texture2D
+name: GoldenTex
+fileName: GoldenTex.png
+isFolder: false
+instanceID: 79234
+lastWriteTimeUtc: 2026-12-04T10:25:50.2453386Z
+previewWidth: 0
+previewHeight: 0

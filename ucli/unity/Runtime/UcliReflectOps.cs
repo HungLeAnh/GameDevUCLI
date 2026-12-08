@@ -5,7 +5,7 @@ namespace Ucli
 {
     /// <summary>
     /// get | set | dump | find | invoke over UcliPath, returning the reply data both peers send:
-    /// the Editor bridge tool `ucli_reflect` and the in-game agent. Bad input throws UcliPathException.
+    /// the Editor bridge (wire types `get`, `set`, ...) and the in-game agent. Bad input throws UcliPathException.
     /// params: expr, value (set), depth (dump), limit (find).
     /// </summary>
     public static class UcliReflectOps

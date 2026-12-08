@@ -1,0 +1,11 @@
+0: Default
+1: TransparentFX
+2: Ignore Raycast
+4: Water
+5: UI
+6: Building
+7: BuildingGhost
+8: Bot
+9: ConstraintWall
+10: KitchenObjects
+11: CameraBlocker

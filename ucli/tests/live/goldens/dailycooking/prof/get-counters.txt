@@ -1,0 +1,140 @@
+category: Memory
+counters:
+  AnimationClip Count: 6
+  AnimationClip Count_valid: true
+  AnimationClip Count_unit: Count
+  AnimationClip Memory: 2216756
+  AnimationClip Memory_valid: true
+  AnimationClip Memory_unit: Bytes
+  App Committed Memory: 3220611072
+  App Committed Memory_valid: true
+  App Committed Memory_unit: Bytes
+  App Resident Memory: 2063093760
+  App Resident Memory_valid: true
+  App Resident Memory_unit: Bytes
+  Asset Count: 19997
+  Asset Count_valid: true
+  Asset Count_unit: Count
+  Audio Reserved Memory: 1618822
+  Audio Reserved Memory_valid: true
+  Audio Reserved Memory_unit: Bytes
+  Audio Used Memory: 1618822
+  Audio Used Memory_valid: true
+  Audio Used Memory_unit: Bytes
+  AudioClip Count: 0
+  AudioClip Count_valid: true
+  AudioClip Count_unit: Count
+  AudioClip Memory: 0
+  AudioClip Memory_valid: true
+  AudioClip Memory_unit: Bytes
+  Game Object Count: 21
+  Game Object Count_valid: true
+  Game Object Count_unit: Count
+  GC Allocated In Frame: 4545
+  GC Allocated In Frame_valid: true
+  GC Allocated In Frame_unit: Bytes
+  GC Allocation In Frame Count: 47
+  GC Allocation In Frame Count_valid: true
+  GC Allocation In Frame Count_unit: Count
+  GC Reserved Memory: 260030464
+  GC Reserved Memory_valid: true
+  GC Reserved Memory_unit: Bytes
+  GC Used Memory: 79245312
+  GC Used Memory_valid: true
+  GC Used Memory_unit: Bytes
+  GC.Alloc: 4300
+  GC.Alloc_valid: true
+  GC.Alloc_unit: TimeNanoseconds
+  Gfx Reserved Memory: 209451583
+  Gfx Reserved Memory_valid: true
+  Gfx Reserved Memory_unit: Bytes
+  Gfx Used Memory: 209451583
+  Gfx Used Memory_valid: true
+  Gfx Used Memory_unit: Bytes
+  LargeAllocation.Alloc: 0
+  LargeAllocation.Alloc_valid: true
+  LargeAllocation.Alloc_unit: TimeNanoseconds
+  LargeAllocation.Free: 0
+  LargeAllocation.Free_valid: true
+  LargeAllocation.Free_unit: TimeNanoseconds
+  Material Count: 164
+  Material Count_valid: true
+  Material Count_unit: Count
+  Material Memory: 430307
+  Material Memory_valid: true
+  Material Memory_unit: Bytes
+  MemoryManager.FallbackAllocation: 0
+  MemoryManager.FallbackAllocation_valid: true
+  MemoryManager.FallbackAllocation_unit: TimeNanoseconds
+  Mesh Count: 194
+  Mesh Count_valid: true
+  Mesh Count_unit: Count
+  Mesh Memory: 13977052
+  Mesh Memory_valid: true
+  Mesh Memory_unit: Bytes
+  Native.Alloc: 0
+  Native.Alloc_valid: true
+  Native.Alloc_unit: TimeNanoseconds
+  Native.Dealloc: 0
+  Native.Dealloc_valid: true
+  Native.Dealloc_unit: TimeNanoseconds
+  Native.DeallocSlow: 0
+  Native.DeallocSlow_valid: true
+  Native.DeallocSlow_unit: TimeNanoseconds
+  Native.Realloc: 0
+  Native.Realloc_valid: true
+  Native.Realloc_unit: TimeNanoseconds
+  Object Count: 20509
+  Object Count_valid: true
+  Object Count_unit: Count
+  Physics Used Memory: 978240
+  Physics Used Memory_valid: true
+  Physics Used Memory_unit: Bytes
+  Physics Used Memory (2D): 601296
+  Physics Used Memory (2D)_valid: true
+  Physics Used Memory (2D)_unit: Bytes
+  Profiler Reserved Memory: 4012013
+  Profiler Reserved Memory_valid: true
+  Profiler Reserved Memory_unit: Bytes
+  Profiler Used Memory: 4012013
+  Profiler Used Memory_valid: true
+  Profiler Used Memory_unit: Bytes
+  Scene Object Count: 512
+  Scene Object Count_valid: true
+  Scene Object Count_unit: Count
+  Sprite Count: 79
+  Sprite Count_valid: true
+  Sprite Count_unit: Count
+  SpriteAtlas Count: 0
+  SpriteAtlas Count_valid: true
+  SpriteAtlas Count_unit: Count
+  System Total Used Memory: 16173236224
+  System Total Used Memory_valid: true
+  System Total Used Memory_unit: Bytes
+  System Used Memory: 2063093760
+  System Used Memory_valid: true
+  System Used Memory_unit: Bytes
+  Texture Count: 998
+  Texture Count_valid: true
+  Texture Count_unit: Count
+  Texture Memory: 223454079
+  Texture Memory_valid: true
+  Texture Memory_unit: Bytes
+  Total Reserved Memory: 2939345471
+  Total Reserved Memory_valid: true
+  Total Reserved Memory_unit: Bytes
+  Total Used Memory: 1396174379
+  Total Used Memory_valid: true
+  Total Used Memory_unit: Bytes
+  UnsafeUtility.Free: 0
+  UnsafeUtility.Free_valid: true
+  UnsafeUtility.Free_unit: TimeNanoseconds
+  UnsafeUtility.Malloc: 0
+  UnsafeUtility.Malloc_valid: true
+  UnsafeUtility.Malloc_unit: TimeNanoseconds
+  Video Reserved Memory: 456
+  Video Reserved Memory_valid: true
+  Video Reserved Memory_unit: Bytes
+  Video Used Memory: 456
+  Video Used Memory_valid: true
+  Video Used Memory_unit: Bytes

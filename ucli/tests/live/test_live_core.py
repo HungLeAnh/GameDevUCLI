@@ -26,8 +26,8 @@ def test_status_prints_one_line_for_the_open_editor(capsys):
     assert STATUS_LINE.match(capsys.readouterr().out.strip())
 
 
-def test_call_get_editor_state_returns_unity_version(capsys):
-    assert cli.main(["call", "get_editor_state", "--json"]) == 0
+def test_call_editor_state_returns_unity_version(capsys):
+    assert cli.main(["call", "editor.state", "--json"]) == 0
     assert '"unity_version"' in capsys.readouterr().out
 
 

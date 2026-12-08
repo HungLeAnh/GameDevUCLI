@@ -1,6 +1,6 @@
 ---
 name: ucli
-description: Drive the Unity Editor, the running game and project files from the shell with the ucli CLI. Use it instead of Unity MCP tools for Editor edits, Play-mode UI and game state, Android device runs, and asset lookups, where its compact text output saves tokens.
+description: Drive the Unity Editor, the running game and project files from the shell with the ucli CLI. Use it for Editor edits, Play-mode UI and game state, Android device runs, and asset lookups, where its compact text output saves tokens.
 ---
 
 # ucli
@@ -11,7 +11,7 @@ Run `ucli help <group>` before using an unfamiliar group. `ucli help` lists ever
 
 ## Groups (one line per family)
 
-- `status` `call` `batch` `help`: Editor state, a raw bridge tool call, many lines in one run, help
+- `status` `call` `batch` `help`: Editor state, a raw bridge call by wire type, many lines in one run, help
 - `editor` `refresh` `menu` `build` `pkg`: play and stop, asset refresh, menu items, builds, packages
 - `scene` `go` `comp` `prefab` `tag` `layer`: scenes, GameObjects, components, prefabs, tags and layers
 - `asset` `script` `so` `mat` `shader` `tex` `refs` `missing` `loc`: assets, scripts, ScriptableObjects, materials, shaders, textures, references, localization
@@ -27,7 +27,7 @@ Run `ucli help <group>` before using an unfamiliar group. `ucli help` lists ever
 
 ## Routing
 
-- Edit mode: commands go to the Editor bridge. `ucli status` shows the mode.
+- Edit mode: commands go to ucli's own Editor bridge (loopback, per-session token, found through `~/.ucli/bridge-<hash>.json`). `ucli status` shows the mode; `ucli doctor` checks the bridge.
 - Play mode: `get`, `set`, `dump`, `find`, `here`, `ui` and `click` go to the in-game agent while it answers.
 - `-d [serial]`: the same agent-side commands go to an Android dev build through `adb forward`. Bridge commands ignore `-d`.
 - The agent needs its per-launch token. ucli reads it by itself: from the Editor port file, or on a device with `run-as <package> cat files/ucli-agent.json` (the app's private internal storage), then from the game's own `UCLI-AGENT` logcat line.
@@ -46,7 +46,8 @@ Run `ucli help <group>` before using an unfamiliar group. `ucli help` lists ever
 
 ## Caveats
 
-- Never run ucli calls in parallel. The bridge drops an older connection when a new one arrives.
+- The Editor runs bridge calls one at a time on its main thread; parallel calls only queue, so run them in order.
+- `error: ... turned off`: the user switched the bridge off in Preferences > ucli. A stuck test job after a killed run: `ucli test clear`.
 - Git Bash rewrites `/` arguments into Windows paths; prefix the call with `MSYS_NO_PATHCONV=1`.
 - With Run In Background off, the game pauses when the Editor loses focus, so Play-mode calls time out.
 - While `ucli status` shows `compiling=yes`, wait with `ucli refresh --wait` before editing.

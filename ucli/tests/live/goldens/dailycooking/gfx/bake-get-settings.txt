@@ -1,0 +1,14 @@
+name: LightingSettings
+bakedGI: true
+realtimeGI: false
+lightmapper: ProgressiveGPU
+lightmapResolution: 40
+lightmapMaxSize: 1024
+directSampleCount: 32
+indirectSampleCount: 512
+environmentSampleCount: 256
+mixedBakeMode: Shadowmask
+lightmapCompression: HighQuality
+ao: false
+aoMaxDistance: 1
+maxBounces: 2

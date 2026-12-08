@@ -1,0 +1,7 @@
+registries:
+  -
+    name: package.openupm.com
+    url: https://package.openupm.com
+    scopes:
+      - com.google.external-dependency-manager
+count: 1

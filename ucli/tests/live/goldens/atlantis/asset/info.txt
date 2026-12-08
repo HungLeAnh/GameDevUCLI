@@ -1,0 +1,10 @@
+path: Assets/__ucli_golden/GoldenMat.mat
+guid: bc4b8ab40415da5469cd9afca65ab627
+assetType: UnityEngine.Material
+name: GoldenMat
+fileName: GoldenMat.mat
+isFolder: false
+instanceID: -60622
+lastWriteTimeUtc: 2026-12-04T10:25:48.8196964Z
+previewWidth: 0
+previewHeight: 0

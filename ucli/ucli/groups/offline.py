@@ -6,8 +6,7 @@ import re
 import time
 from pathlib import Path
 
-from .. import bridge, editorlog, editors, files, i2, nunit
-from ..bridge import BridgeClient, BridgeError
+from .. import bridge, editorlog, editors, files, i2, nunit, runner
 from ..context import (EXIT_COMPILE_ERRORS, EXIT_FAILED, EXIT_OK, EXIT_TESTS_FAILED, EXIT_TIMEOUT, EXIT_UNREACHABLE,
                        Context, Result, UcliError, usage_error)
 from ..output import format_result, limit_lines
@@ -20,7 +19,7 @@ FOLLOW_POLL_SECONDS = 0.5
 CLOSE_POLL_SECONDS = 0.5
 I2_HEAD_BYTES = 16384  # `mTerms:` sits in the first lines of a language source; the fallback scan reads no more
 SEARCH_ROOTS = ("Assets", "Packages")
-EXIT_EDITOR_CODE = "EditorApplication.Exit(0); return null;"
+CLOSE_WIRE_TYPE = "close"
 _GUID = re.compile(r"^[0-9a-f]{32}$")
 _COMPILE_ERROR = re.compile(r"error CS\d+")
 _BUILD_SUMMARY = re.compile(r"Build completed with a result of|Build Finished|Total build time|Total size|"
@@ -172,22 +171,20 @@ def run_open(ctx: Context, params: dict) -> Result:
 def run_close(ctx: Context, params: dict) -> Result:
     """Asks the Editor to exit through the bridge (unsaved changes are lost), then waits for the port to go quiet."""
     port = bridge.connect_bridge(ctx).port
-    send_exit(port, ctx.timeout)
+    send_exit(ctx)
     if not wait_until_port_closes(port, ctx.timeout):
         raise UcliError(f"the Editor is still answering on port {port} after {ctx.timeout:g}s", EXIT_TIMEOUT)
     return Result(True, "editor closed")
 
 
-def send_exit(port: int, timeout: float) -> None:
-    """The request may never be answered (the Editor dies first): a lost connection is the expected outcome."""
-    client = BridgeClient(port, timeout)
+def send_exit(ctx: Context) -> None:
+    """The request may never be answered (the Editor dies first): a lost connection (exit 3/4) is the expected outcome.
+    An answer that says no (exit 1) is a refusal."""
     try:
-        client.request("execute_code", {"action": "execute", "code": EXIT_EDITOR_CODE, "safety_checks": False})
-    except BridgeError as exc:
-        if exc.kind == "tool":
+        runner.request(ctx, CLOSE_WIRE_TYPE, {})
+    except UcliError as exc:
+        if exc.exit_code == EXIT_FAILED:
             raise UcliError(f"the Editor refused to exit: {exc}", EXIT_FAILED) from exc
-    finally:
-        client.close()
 
 
 def wait_until_port_closes(port: int, timeout: float) -> bool:

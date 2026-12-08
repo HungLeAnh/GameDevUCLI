@@ -1,0 +1,4 @@
+intensity: 1
+bounces: 1
+mode: Skybox
+resolution: 128

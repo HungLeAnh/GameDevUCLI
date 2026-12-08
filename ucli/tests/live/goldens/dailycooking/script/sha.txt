@@ -1,0 +1,5 @@
+uri: mcpforunity://path/Assets/__ucli_golden/UcliGoldenScript.cs
+path: Assets/__ucli_golden/UcliGoldenScript.cs
+sha256: 0d4391d2d2fc514d8bbcb6fa8e15b963c2a4df82b52de7caa8e380a2df295ca0
+lengthBytes: 210
+lastModifiedUtc: 2026-12-07T02:09:25.5960000Z

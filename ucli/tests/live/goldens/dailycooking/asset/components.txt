@@ -1,0 +1,4 @@
+- typeName=UnityEngine.Transform instanceID=53378
+- typeName=UnityEngine.MeshFilter instanceID=53379
+- typeName=UnityEngine.SphereCollider instanceID=53380
+- typeName=UnityEngine.MeshRenderer instanceID=53381

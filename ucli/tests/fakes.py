@@ -1,11 +1,14 @@
-"""Test doubles shared by every slice: FakeBridge speaks the MCP for Unity wire protocol, FakeAgent the
-in-game agent's (same framing, its own handshake and port file)."""
+"""Test doubles shared by every slice: FakeBridge speaks ucli's Editor bridge wire protocol (greeting, token,
+discovery file), FakeAgent the in-game agent's (same framing and token rule, its own handshake and port file)."""
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import socket
 import struct
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -13,10 +16,26 @@ from typing import Any, Callable
 
 from ucli import framing
 
-HANDSHAKE = "WELCOME UNITY-MCP 1 FRAMING=1"
+HANDSHAKE = "WELCOME UCLI-BRIDGE 1"
 AGENT_HANDSHAKE = "WELCOME UCLI-AGENT 1"
+BATCH_TYPE = "bridge.batch"
+BATCH_LIMIT = 25  # BatchTool.MaxCommands
 RESET = object()  # sentinel a responder returns to make the server drop the connection with a TCP reset
+BRIDGE_TOKEN_REJECTED = "bad or missing bridge token"
+BRIDGE_RELOADING = "the bridge is reloading"  # a request still queued when a domain reload began: it never ran
+BRIDGE_RELOADED_WHILE_RUNNING = "the bridge began a domain reload while the request was running; it may have run"
+# BridgeRequest.TimedOutWhileRunningFormat (C#) with 3000 ms; the "waiting for the main thread" timeout never ran.
+BRIDGE_TIMED_OUT_WHILE_RUNNING = ("timed out after 3000 ms while the request was running on the Editor's main thread; "
+                                  "it may have run")
+BRIDGE_TIMED_OUT_QUEUED = "timed out after 3000 ms waiting for the Editor's main thread (is a modal dialog open?)"
 AGENT_TOKEN_REJECTED = "bad or missing agent token"
+
+
+def dead_pid() -> int:
+    """The pid of a process that has already exited (what a crashed Editor leaves in its discovery file)."""
+    finished = subprocess.Popen([sys.executable, "-c", "pass"])
+    finished.wait()
+    return finished.pid
 
 
 class FinalReply:
@@ -46,19 +65,26 @@ def protocol_error(error: str) -> dict:
 
 
 class FakeBridge:
-    """Threaded TCP server with scripted responses per request `type`.
+    """Threaded TCP server with scripted responses per request `type` (the wire type). Like the real bridge it
+    answers a literal `ping` to anyone, but every JSON request must carry its per-session `token`; a request
+    without it gets an error and the connection is closed. With `discovery_dir` + `project_hash` it announces
+    itself in `<discovery_dir>/bridge-<project hash>.json` (port, live pid, token, reloading).
 
     Usage:
-        with FakeBridge(status_dir=dir, project_hash="ab72bf1e") as fake:
-            fake.respond("get_editor_state", {...})
+        with FakeBridge(discovery_dir=dir, project_hash="ab72bf1e") as fake:
+            fake.respond("status", {...})
     """
 
-    def __init__(self, status_dir: Path | None = None, project_hash: str | None = None,
-                 handshake: str = HANDSHAKE, kick_older_connections: bool = True):
-        self.status_dir = status_dir
-        self.kick_older_connections = kick_older_connections  # the real bridge closes every other client on connect
+    token_rejected = BRIDGE_TOKEN_REJECTED
+
+    def __init__(self, discovery_dir: Path | None = None, project_hash: str | None = None,
+                 handshake: str = HANDSHAKE, kick_older_connections: bool = False):
+        self.discovery_dir = discovery_dir
+        self.kick_older_connections = kick_older_connections  # a bridge that closes every other client
         self.project_hash = project_hash
         self.handshake = handshake
+        self.token = secrets.token_hex(16)
+        self.rejected: list[dict] = []  # envelopes refused for their token
         self.requests: list[tuple[str, dict]] = []
         self.envelopes: list[dict] = []  # whole request objects, for fields outside params (timeout_ms)
         self.connection_count = 0
@@ -95,30 +121,63 @@ class FakeBridge:
     def requests_of(self, type_: str) -> list[dict]:
         return [params for t, params in self.requests if t == type_]
 
-    # ---- reload simulation ----------------------------------------
-    def write_status(self, reloading: bool = False, reason: str = "ready",
-                     unity_version: str = "2022.3.62f3") -> None:
-        assert self.status_dir is not None and self.project_hash, "status simulation needs status_dir + project_hash"
-        payload = {"unity_port": self.port, "reloading": reloading, "reason": reason,
-                   "unity_version": unity_version, "last_heartbeat": "2026-12-02T09:27:48Z"}
-        path = self.status_dir / f"unity-mcp-status-{self.project_hash}.json"
-        path.write_text(json.dumps(payload), encoding="utf-8")
+    # ---- discovery and reload simulation ---------------------------
+    @property
+    def discovery_file(self) -> Path:
+        assert self.discovery_dir is not None and self.project_hash, "needs discovery_dir + project_hash"
+        return self.discovery_dir / f"bridge-{self.project_hash}.json"
 
-    def begin_reload(self) -> None:
-        """Editor starts a domain reload: status says reloading and the port refuses connections."""
+    @property
+    def disabled_marker(self) -> Path:
+        return self.discovery_file.with_suffix(".disabled")
+
+    def write_discovery(self, reloading: bool = False, pid: int | None = None) -> None:
+        payload = {"port": self.port, "pid": os.getpid() if pid is None else pid, "token": self.token,
+                   "reloading": reloading, "unity_version": "2022.3.62f3", "project_path": "D:/Game",
+                   "started_at": "2026-12-04T09:00:00Z"}
+        self.discovery_file.parent.mkdir(parents=True, exist_ok=True)
+        self.discovery_file.write_text(json.dumps(payload), encoding="utf-8")
+
+    def begin_reload(self, drop_connections: bool = True) -> None:
+        """Editor starts a domain reload: the discovery file says reloading and the port refuses connections.
+        `drop_connections=False` from inside a responder: its reply still goes out before that connection closes
+        (what the real bridge does with a request in flight)."""
         self._close_listener()
-        self._drop_connections()
-        self.write_status(reloading=True, reason="reloading")
+        if drop_connections:
+            self._drop_connections()
+        self.write_discovery(reloading=True)
+
+    def abandon_reload(self, seconds_ago: float) -> None:
+        """A reload began `seconds_ago` and its bridge never came back (e.g. com.gamedev.ucli was removed or
+        downgraded): the Editor is alive, the port refuses connections, the file still says reloading."""
+        self.begin_reload()
+        marked_at = time.time() - seconds_ago
+        os.utime(self.discovery_file, (marked_at, marked_at))
 
     def close_editor(self) -> None:
-        """The Editor was closed: the port refuses connections but the status file still says reloading=false."""
+        """The Editor stopped answering: the port refuses connections, the discovery file still says not reloading."""
         self._close_listener()
         self._drop_connections()
+
+    def crash(self) -> None:
+        """The Editor died: the port refuses connections and the discovery file names a pid that is gone."""
+        self.close_editor()
+        self.write_discovery(pid=dead_pid())
+
+    def quit(self) -> None:
+        """The Editor quit cleanly: no listener, no discovery file."""
+        self.close_editor()
+        self.discovery_file.unlink(missing_ok=True)
+
+    def disable(self) -> None:
+        """The user turned the bridge off: no listener, no discovery file, a disabled marker naming the Editor."""
+        self.quit()
+        self.disabled_marker.write_text(json.dumps({"pid": os.getpid()}), encoding="utf-8")
 
     def end_reload(self, after: float = 0.0) -> None:
         def finish() -> None:
             self._open_listener(self.port)
-            self.write_status(reloading=False)
+            self.write_discovery(reloading=False)
         if after <= 0:
             finish()
         else:
@@ -127,8 +186,8 @@ class FakeBridge:
     # ---- lifecycle -------------------------------------------------
     def __enter__(self) -> "FakeBridge":
         self._open_listener(0)
-        if self.status_dir is not None and self.project_hash:
-            self.write_status()
+        if self.discovery_dir is not None and self.project_hash:
+            self.write_discovery()
         return self
 
     def __exit__(self, *exc) -> None:
@@ -195,6 +254,9 @@ class FakeBridge:
         if payload == b"ping":
             return {"status": "success", "result": {"message": "pong"}}
         request = json.loads(payload.decode("utf-8"))
+        if request.get("token") != self.token:
+            self.rejected.append(request)
+            return FinalReply(protocol_error(self.token_rejected))
         type_, params = request["type"], request.get("params", {})
         self.envelopes.append(request)
         self.requests.append((type_, params))
@@ -202,7 +264,7 @@ class FakeBridge:
             if self._pending_resets > 0:
                 self._pending_resets -= 1
                 return RESET
-        if type_ == "batch_execute" and type_ not in self._handlers:
+        if type_ == BATCH_TYPE and type_ not in self._handlers:
             return self._run_batch(params)
         handler = self._handlers.get(type_)
         if handler is None:
@@ -210,40 +272,41 @@ class FakeBridge:
         return handler(params)
 
     def _run_batch(self, params: dict) -> dict:
-        """Mimics BatchExecute.cs: per-command results; one failure marks the whole batch failed."""
-        results, failed = [], 0
-        for command in params.get("commands", []):
-            tool, tool_params = command["tool"], command.get("params", {})
-            self.requests.append((tool, tool_params))
-            handler = self._handlers.get(tool)
-            reply = handler(tool_params) if handler else protocol_error(f"Unknown command type: {tool}")
+        """Mimics BatchTool.cs: refuses more than the limit before running anything; otherwise one entry per command that
+        ran, `{ok: true, result}` or `{ok: false, error}`; stop_on_error ends it at the first failure."""
+        commands = params.get("commands", [])
+        if len(commands) > BATCH_LIMIT:
+            return tool_failure(f"Too many commands: {len(commands)} (at most {BATCH_LIMIT} in one batch).")
+        results = []
+        for command in commands:
+            type_, command_params = command["type"], command.get("params", {})
+            self.requests.append((type_, command_params))
+            handler = self._handlers.get(type_)
+            reply = handler(command_params) if handler else protocol_error(f"unknown tool {type_}")
             if reply.get("status") == "error":
-                results.append({"tool": tool, "callSucceeded": False, "error": reply["error"]})
-                failed += 1
+                results.append({"ok": False, "error": reply["error"]})
+            elif reply["result"].get("success", True):
+                results.append({"ok": True, "result": reply["result"]})
             else:
-                succeeded = reply["result"].get("success", True)
-                results.append({"tool": tool, "callSucceeded": succeeded, "result": reply["result"]})
-                failed += 0 if succeeded else 1
-            if failed and params.get("failFast"):
+                failed = {"ok": False, "error": reply["result"]["error"]}
+                if "data" in reply["result"]:
+                    failed["data"] = reply["result"]["data"]
+                results.append(failed)
+            if not results[-1]["ok"] and params.get("stop_on_error"):
                 break
-        data = {"results": results, "callSuccessCount": len(results) - failed, "callFailureCount": failed}
-        if failed:
-            return tool_failure("One or more commands failed.", data)
-        return success(data, "Batch execution completed.")
+        return success({"results": results}, f"Ran {len(results)} of {len(commands)} command(s).")
 
 
 class FakeAgent(FakeBridge):
-    """The in-game UcliAgent of a playing Editor: scripted like FakeBridge, announced through
-    `<state_dir>/agent-<project hash>.json` (what UcliAgent writes) instead of an MCP status file.
-    Like the real agent, it answers a literal `ping` to anyone but every JSON request must carry its
-    per-launch `token`; a request without it gets an error and the connection is closed."""
+    """The in-game UcliAgent of a playing Editor: scripted like FakeBridge (same token rule), announced through
+    `<state_dir>/agent-<project hash>.json` (what UcliAgent writes) instead of the bridge's discovery file."""
+
+    token_rejected = AGENT_TOKEN_REJECTED
 
     def __init__(self, state_dir: Path, project_hash: str):
-        super().__init__(handshake=AGENT_HANDSHAKE, kick_older_connections=False)
+        super().__init__(handshake=AGENT_HANDSHAKE)
         self.state_dir = state_dir
         self.agent_hash = project_hash
-        self.token = secrets.token_hex(16)
-        self.rejected: list[dict] = []  # envelopes refused for their token
 
     @property
     def port_file(self) -> Path:
@@ -254,14 +317,6 @@ class FakeAgent(FakeBridge):
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.port_file.write_text(json.dumps({"port": self.port, "pid": 4242, "token": self.token}), encoding="utf-8")
         return self
-
-    def _answer(self, payload: bytes) -> Any:
-        if payload != b"ping":
-            envelope = json.loads(payload.decode("utf-8"))
-            if envelope.get("token") != self.token:
-                self.rejected.append(envelope)
-                return FinalReply(protocol_error(AGENT_TOKEN_REJECTED))
-        return super()._answer(payload)
 
     def __exit__(self, *exc) -> None:
         self.port_file.unlink(missing_ok=True)

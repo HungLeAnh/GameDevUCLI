@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Ucli.Editor
 {
     /// <summary>
-    /// Logic of the bridge tool `ucli_prefab`: overrides | apply | revert, on a scene prefab instance named by `path` (a
+    /// Logic of the wire types `prefab.overrides|apply|revert` (UcliOwnTools adds the action): overrides | apply | revert, on a scene prefab instance named by `path` (a
     /// hierarchy path such as /Level/Door; any object inside the instance selects the whole instance).
     /// overrides returns `{total, items}`: property edits (`Comp.prop = value`), `+component`, `-component`,
     /// `+object`, `-object`. apply / revert act on the whole instance.

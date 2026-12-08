@@ -1,0 +1,4 @@
+path: Assets/__ucli_golden/GoldenSprite.png
+width: 4
+height: 4
+asSprite: true

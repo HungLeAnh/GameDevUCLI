@@ -1,0 +1,5 @@
+isOpen: true
+assetPath: Assets/__ucli_golden/GoldenPrefab.prefab
+prefabRootName: GoldenPrefab
+mode: InIsolation
+isDirty: false

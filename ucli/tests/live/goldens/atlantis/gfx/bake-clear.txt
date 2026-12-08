@@ -1,0 +1,1 @@
+Cleared all baked lighting data and lighting data asset.

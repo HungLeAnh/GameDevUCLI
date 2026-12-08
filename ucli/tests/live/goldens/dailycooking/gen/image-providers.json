@@ -1,0 +1,1 @@
+{"providers": [{"id": "fal", "kind": "image", "configured": false, "capabilities": ["text", "image"]}, {"id": "openrouter", "kind": "image", "configured": true, "capabilities": ["text", "image"]}]}

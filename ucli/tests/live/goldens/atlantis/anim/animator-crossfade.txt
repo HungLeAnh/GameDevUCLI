@@ -1,0 +1,1 @@
+Crossfading to 'Idle' over 0.1s on 'GoldenAnimated'

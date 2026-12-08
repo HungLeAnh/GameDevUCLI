@@ -1,0 +1,13 @@
+pipeline: BuiltIn
+pipelineName: Built-in
+qualityLevel: 0
+qualityLevelName: Fastest
+qualityLevels:
+  - Fastest
+  - Fast
+  - Simple
+  - Good
+  - Beautiful
+  - Fantastic
+colorSpace: Gamma
+hasVolumeSystem: false

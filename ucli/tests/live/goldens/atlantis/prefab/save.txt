@@ -1,0 +1,2 @@
+prefabPath: Assets/__ucli_golden/GoldenPrefab.prefab
+saved: true

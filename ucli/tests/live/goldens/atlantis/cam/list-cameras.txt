@@ -1,0 +1,3 @@
+unityCameras:
+  - instanceID=87454 name=GoldenCamera depth=0 fieldOfView=60 hasBrain=false
+cinemachineInstalled: false

@@ -5,7 +5,6 @@
         "Ucli.Runtime",
         "Ucli.Editor",
         "Ucli.Tests.Fixtures",
-        "MCPForUnity.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "UnityEngine.UI",

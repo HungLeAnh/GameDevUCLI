@@ -1,0 +1,3 @@
+cinemachineCameras:
+  - instanceID=41497 name=CM Camera isLive=false priority=10 body=CinemachineFollow aim=CinemachineRotationComposer
+cinemachineInstalled: true

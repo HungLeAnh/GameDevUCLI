@@ -1,0 +1,1 @@
+{"refresh_triggered": true, "compile_requested": false, "resulting_state": "idle", "hint": "If Unity enters compilation/domain reload, poll the mcpforunity://editor/state resource until data.advice.ready_for_tools is true."}

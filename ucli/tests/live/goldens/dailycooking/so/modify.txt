@@ -1,0 +1,5 @@
+targetGuid: 9d9d0a03627c54649a8277a632fec329
+targetPath: Assets/__ucli_golden/GoldenPanel2.asset
+targetTypeName: UnityEngine.UIElements.PanelSettings
+results:
+  - propertyPath=m_SortingOrder op=set ok=true resolvedPropertyType=Float message=Set float.

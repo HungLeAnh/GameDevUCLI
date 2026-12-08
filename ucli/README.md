@@ -1,7 +1,9 @@
 # ucli
 
-Token-lean CLI for three targets: the Unity Editor (through the MCP for Unity bridge), the running game (through the
-in-game `UcliAgent`, in Editor Play mode or on an Android dev build), and project files (no Editor needed).
+Token-lean CLI for three targets: the Unity Editor (through ucli's own Editor bridge, shipped in the
+`com.gamedev.ucli` package), the running game (through the in-game `UcliAgent`, in Editor Play mode or on an Android
+dev build), and project files (no Editor needed). It needs no other Unity package: no MCP server, no extra
+dependency in the project.
 Output is one fact per line; `--json` returns the raw data.
 
 ## Install
@@ -40,6 +42,38 @@ Add the package to the project's `Packages/manifest.json`. That one line is enou
 
 `testables` is optional. It lets Unity's Test Runner run the package's EditMode tests
 (`ucli test run --mode EditMode --group Ucli`).
+
+Open the project in the Editor and run `ucli doctor`: it checks the project, the Editor version and the bridge. The
+package works on Unity 2022.3 and on 6000.x. Optional Unity packages (ProBuilder, Cinemachine, VFX Graph, URP/HDRP) are
+used when the project has them; the groups that need one say `<group> needs <package>` when it is missing.
+
+## Editor bridge
+
+Edit-mode commands travel over a bridge that the package starts inside the Editor. The rules it keeps:
+
+- **Loopback only.** It listens on `127.0.0.1`, on the first free port in 6500-6599 (after a domain reload it takes
+  the port it had). At most 8 clients at once; requests larger than 16 MB are refused.
+- **Token.** Every request must carry a random per-session token (128 bits), compared in constant time. It lives in
+  the Editor's `SessionState`: a domain reload keeps it, an Editor restart makes a new one. Only a literal `ping`
+  is answered without it.
+- **Discovery file.** `~/.ucli/bridge-<project hash>.json` holds `{port, pid, token, reloading, unity_version,
+  project_path, started_at}`. It is written atomically, deleted when the Editor quits, and a file whose Editor pid is
+  dead is ignored and removed by the client. On macOS / Linux the Editor makes `~/.ucli` 0700 and the file 0600
+  before the token goes in (the agent's port file too), and ucli warns if it finds the file readable by others. `UCLI_HOME` moves the `~/.ucli` folder. Whoever can read your home folder
+  can read the token: it protects against other programs on the machine that cannot, and against web pages.
+- **Editor only.** The bridge code is in Editor assemblies: a player build, Development or not, contains none of it.
+  It does not start in Asset Import worker processes. (The in-game agent, below, is a separate thing.)
+- **Per-user off switch.** Unity > Preferences > ucli > Editor bridge (EditorPrefs `Ucli.Bridge.Enabled`, per user,
+  default on). Turning it off stops the listener and removes the discovery file at once; the Editor then writes
+  `bridge-<hash>.disabled`, and ucli says the bridge is turned off instead of "Editor not running".
+- **Code execution.** `ucli exec` compiles C# in the Editor. It refuses a list of dangerous patterns (file deletion,
+  process start or kill, registry, sockets, endless loops, quitting the Editor) unless you pass `--unsafe`. That check
+  is textual: a seatbelt against accidents, not a security boundary (reflection or an alias still reaches any API).
+  The token is the boundary: treat it like a password to your Editor.
+
+`ucli doctor` reports each part: `bridge-enabled`, `discovery`, `pid`, `status`, `ping` and `token`. A request the bridge
+may already have run is never sent twice: if the connection drops after the request was sent, or the request times out
+after its handler started on the Editor's main thread, ucli exits 3 and says so.
 
 ## Device builds: the `UCLI_AGENT` define
 
@@ -87,6 +121,19 @@ Where the client finds the token:
 
 Install agent builds only on test devices, and never ship one.
 
+## `gen` API keys
+
+`gen` talks to the providers from the Editor, so the Editor reads the keys, never ucli: a key never crosses the
+bridge. For provider `<p>` (fal, openrouter, tripo, meshy, sketchfab) it looks, in order, at:
+
+- the environment variable `UCLI_<P>_API_KEY` or `MCPFORUNITY_<P>_API_KEY` **of the Unity Editor process**. Setting it
+  in the shell that runs ucli does nothing; set it where the Editor (or Unity Hub) is started, then restart the Editor;
+- the OS credential store, entry `MCPForUnity.AssetGen:<p>`: Windows Credential Manager, macOS Keychain, or the Linux
+  secret service (`secret-tool`).
+
+A key is only ever sent over https to its provider's own host, never along a redirect, and is blanked out of every
+reply and error.
+
 ## Project config (optional)
 
 `ucli config init` writes a commented example to `<project root>/.ucli/config.toml`. It never overwrites an existing
@@ -106,8 +153,11 @@ menu = "click Button_Menu"
 
 - `python -m pytest` runs the unit suite (no Editor needed).
 - `UCLI_LIVE=1 python -m pytest tests/live` runs read-only checks against the Editor of the project you are in.
-- `python bench/compare.py --markdown` compares ucli's output with the raw bridge JSON for six scenarios. The results of
-  the last run are in `bench/RESULTS.md`.
+- `python bench/compare.py --markdown` times a set of commands and the bridge round trip against the Editor of the
+  project you are in; `python bench/compare.py --goldens atlantis --setup-ucli-path <checkout>/ucli` compares every
+  command's text and `--json` output with the committed goldens (`tests/live/goldens`). Results of the last run are in
+  `bench/RESULTS.md`.
+- After a killed `ucli test run`, `ucli test clear` ends the job the Editor still thinks is running.
 
 ## Command reference
 
@@ -200,9 +250,9 @@ Generated by `ucli help --markdown` from the command registry.
   - `path`: Assets/...
 - `asset create <path> <type> [--set X]` - create an asset
   - `path`: Assets/...
-  - `type`: Material|Folder|ScriptableObject|...
+  - `type`: Material|Folder|PhysicsMaterial|<ScriptableObject class>
   - `set`: property=value; repeatable
-- `asset delete <path>` - delete an asset
+- `asset delete <path>` - delete an asset (to the OS trash)
   - `path`: Assets/...
 - `asset deps <path> [--recursive]` - assets this asset depends on
   - `path`: Assets/...
@@ -230,7 +280,7 @@ Generated by `ucli help --markdown` from the command registry.
 
 ## `batch`
 
-- `batch [--file X] [--stop-on-error]` - Run ucli lines from stdin or a file; consecutive bridge lines go in one batch_execute
+- `batch [--file X] [--stop-on-error]` - Run ucli lines from stdin or a file; consecutive bridge lines go in one bridge.batch
   - `file`: script file (default: stdin)
 
 ## `bbuild`
@@ -248,7 +298,7 @@ Generated by `ucli help --markdown` from the command registry.
 
 - `build batch [--targets X] [--profiles X] [--output-dir X] [--development] [--options X]` - build several targets or profiles
   - `development`: development build
-- `build cancel <job>` - cancel a build job
+- `build cancel <job>` - cancel a build job (a batch, or a build not started yet)
 - `build platform [--target X] [--subtarget X]` - active build platform
 - `build profiles [--profile X] [--activate]` - build profiles
 - `build run [--target X] [--subtarget X] [--output-path X] [--scenes X] [--development] [--scripting-backend X] [--profile X] [--options X]` - start a build and follow the job
@@ -262,8 +312,8 @@ Generated by `ucli help --markdown` from the command registry.
 
 ## `call`
 
-- `call <tool>` - Call any bridge tool: call <tool> key=value ... (JSON values, dotted keys nest)
-  - `tool`: bridge tool name
+- `call <tool>` - Call any bridge wire type: call <type> key=value ... (e.g. scene.active; JSON values, dotted keys nest)
+  - `tool`: wire type, e.g. scene.active (see `call bridge.manifest`)
 
 ## `cam`
 
@@ -403,7 +453,7 @@ Generated by `ucli help --markdown` from the command registry.
 
 ## `doctor`
 
-- `doctor` - one line per check: project, Editor, bridge, agent, adb, rg, MCP package
+- `doctor` - one line per check: project, Editor, bridge (switch, discovery file, pid, ping, token), agent, adb, rg
 
 ## `dump`
 
@@ -467,7 +517,8 @@ Generated by `ucli help --markdown` from the command registry.
 - `gen image-remove-background <image>` - not implemented in this bridge version (tool answers with error)
 - `gen image-status <job>` - generation job state
   - `job`: job id from a pending request
-- `gen import <uid> [--target-size X] [--name X] [--output-folder X]` - import a library model; prints the result or a pending job id
+- `gen import <uid> [--target-size X] [--name X] [--output-folder X]` - import a library model (writes ATTRIBUTION.txt next to it); prints the result or a pending job id
+  - `output-folder`: folder under Assets/
 - `gen import-cancel <job>` - cancel an import job
   - `job`: job id from a pending request
 - `gen import-file <source> [--name X] [--output-folder X] [--target-size X] [--animation-type X]` - import a local model file
@@ -480,6 +531,7 @@ Generated by `ucli help --markdown` from the command registry.
   - `job`: job id from a pending request
 - `gen model <prompt> [--provider X] [--model X] [--mode X] [--image-path X] [--image-url X] [--format X] [--target-size X] [--texture X] [--tier X] [--name X] [--output-folder X]` - generate; prints the result or a pending job id
   - `mode`: text|image
+  - `format`: glb|fbx|obj
   - `output-folder`: folder under Assets/
 - `gen model-cancel <job>` - cancel a generation job
   - `job`: job id from a pending request
@@ -836,7 +888,7 @@ Generated by `ucli help --markdown` from the command registry.
 
 - `prefab apply <path>` - write the instance's overrides into the prefab asset
   - `path`: hierarchy path of an object inside a scene prefab instance, e.g. /Level/Door
-- `prefab close [--save]` - close the prefab stage
+- `prefab close [--save]` - close the prefab stage (without --save, unsaved changes are dropped)
 - `prefab create <target> <path> [--overwrite] [--unlink] [--inactive]` - save a scene GameObject as a prefab
   - `target`: scene GameObject name or path
   - `inactive`: search inactive objects for the target
@@ -1008,6 +1060,7 @@ Generated by `ucli help --markdown` from the command registry.
 
 ## `test`
 
+- `test clear` - end a test job that can no longer finish (its run was killed) so `test run` works again
 - `test job <id>` - resume following a test job
   - `id`: job id from a timed-out `test run`
 - `test list [--mode X] [--filter X] [--page-size X] [--cursor X]` - available tests

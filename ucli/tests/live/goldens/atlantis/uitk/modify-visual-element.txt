@@ -1,0 +1,8 @@
+gameObject: GoldenUiDoc
+elementName: title
+elementType: Label
+modifications:
+  - text='Changed'
+currentClasses:
+  - unity-text-element
+  - unity-label

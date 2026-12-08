@@ -1,0 +1,1 @@
+ready 6000.6.2f1 play=no compiling=no scene=GoldenScene

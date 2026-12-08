@@ -1,0 +1,1 @@
+{"providers": [{"id": "tripo", "kind": "model", "configured": false, "capabilities": ["text", "image"]}, {"id": "meshy", "kind": "model", "configured": false, "capabilities": ["text", "image"]}]}

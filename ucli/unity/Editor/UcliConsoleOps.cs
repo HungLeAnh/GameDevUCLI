@@ -7,7 +7,7 @@ using Newtonsoft.Json.Linq;
 namespace Ucli.Editor
 {
     /// <summary>
-    /// Logic of the bridge tool `ucli_console`: count | read. Lets a client keep a cursor into the console.
+    /// Logic of the wire type `console.read` (UcliOwnTools adds the action): count | read. Lets a client keep a cursor into the console.
     /// read params: from (first entry index), types (error|warning|log|all; array or csv), grep (regex, case-insensitive),
     /// limit (newest entries kept). Returns {count, entries:[{i, type, msg, file, line}]}; count is the whole
     /// console size, i.e. the next cursor.

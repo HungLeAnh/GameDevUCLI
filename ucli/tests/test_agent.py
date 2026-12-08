@@ -151,7 +151,7 @@ def test_here_sends_the_project_config_fields_as_extra(agent, fake_project, caps
 
 
 def test_here_falls_back_to_the_bridge_in_edit_mode(fake_project, capsys):
-    fake_project.bridge.respond("get_editor_state", EDIT_MODE_STATE)
+    fake_project.bridge.respond("status", EDIT_MODE_STATE)
     code, out = run(capsys, "here")
     assert (code, out) == (0, "edit scene=MainMenu compiling=no\n")
 
@@ -159,7 +159,7 @@ def test_here_falls_back_to_the_bridge_in_edit_mode(fake_project, capsys):
 def test_here_says_when_the_editor_plays_without_an_agent(fake_project, capsys):
     state = json.loads(json.dumps(EDIT_MODE_STATE))
     state["editor"]["play_mode"]["is_playing"] = True
-    fake_project.bridge.respond("get_editor_state", state)
+    fake_project.bridge.respond("status", state)
     code, out = run(capsys, "here")
     assert out == "play scene=MainMenu compiling=no agent=none\n"
 
@@ -223,7 +223,7 @@ def test_get_goes_to_the_agent_while_playing(agent, fake_project, capsys):
     code, out = run(capsys, "get", "S:Player.health")
     assert (code, out) == (0, "10\n")
     assert agent.requests_of("get") == [{"expr": "S:Player.health"}]
-    assert fake_project.bridge.requests_of("ucli_reflect") == []
+    assert fake_project.bridge.requests_of("get") == []
 
 
 def test_set_dump_and_invoke_go_to_the_agent_while_playing(agent, capsys):
@@ -245,7 +245,7 @@ def test_find_goes_to_the_agent_with_the_default_limit(agent, capsys):
 
 
 def test_asset_expressions_stay_on_the_bridge_while_playing(agent, fake_project, capsys):
-    fake_project.bridge.respond("ucli_reflect", {"value": "Hero (Sprite)"})
+    fake_project.bridge.respond("get", {"value": "Hero (Sprite)"})
     code, out = run(capsys, "get", "A:Assets/Hero.png")
     assert out == "Hero (Sprite)\n"
     assert agent.requests_of("get") == []
@@ -305,7 +305,16 @@ def test_a_malformed_agent_port_file_names_no_agent_and_routes_to_the_bridge(fak
 
 def test_a_port_file_naming_an_impostor_peer_routes_to_the_bridge(fake_project, state_home):
     state_home.mkdir(parents=True, exist_ok=True)
-    impostor = fake_project.bridge  # answers on its port, but greets as MCP for Unity
+    impostor = fake_project.bridge  # answers on its port, but greets as some other server
     (state_home / f"agent-{fake_project.hash}.json").write_text(
         json.dumps({"port": impostor.port, "pid": 1, "token": "t"}), encoding="utf-8")
     assert route.resolve_route(REFLECT, ctx_for(fake_project)) == "bridge"
+
+
+def test_the_token_leads_every_agent_request_so_a_large_first_frame_passes_the_pre_token_cap(monkeypatch):
+    sent = []
+    client = agent_module.AgentClient(50777, 2, token="cd" * 16)
+    monkeypatch.setattr(client, "_exchange_once", lambda payload, timeout=None: sent.append(payload) or
+                        {"status": "success", "result": {}})
+    client.request("ui", {"filter": "x" * 100_000})
+    assert sent[0].startswith(b'{"token": "' + b"cd" * 16 + b'"')

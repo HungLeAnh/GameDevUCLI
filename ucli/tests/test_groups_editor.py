@@ -35,36 +35,46 @@ def fast_job_polling(monkeypatch):
     monkeypatch.setattr(test_group, "JOB_POLL_SECONDS", 0.01)
 
 
-def hierarchy_by_parent(roots, children_by_parent):
-    """manage_scene get_hierarchy answers: roots without `parent`, one scripted page per parent id."""
-    def answer(params):
-        if params.get("parent") is None:
-            return success(roots)
-        return success(children_by_parent.get(params["parent"], {"items": [], "truncated": False, "total": 0}))
-    return answer
+def hierarchy_page(*nodes, total=None, truncated=False):
+    """A `scene.hierarchy` answer: nodes carry name, instanceID, activeSelf, componentTypes, childCount, children."""
+    return {"nodes": list(nodes), "total": len(nodes) if total is None else total, "truncated": truncated}
+
+
+def hnode(name, components=(), active=True, children=(), more=0):
+    node = {"name": name, "instanceID": abs(hash(name)) % 100000, "activeSelf": active,
+            "componentTypes": ["Transform", *components], "childCount": len(children), "children": list(children)}
+    if more:
+        node["moreChildren"] = more
+    return node
 
 
 # ---- scene tree -------------------------------------------------------------------------------
 
 def test_scene_tree_indents_children_and_lists_components_without_transforms(fake_project, capsys):
-    roots, children = fixture("hierarchy_roots.json"), fixture("hierarchy_children.json")
-    canvas_id = next(item["instanceID"] for item in roots["items"] if item["name"] == "Canvas")
-    fake_project.bridge.respond_with("manage_scene", hierarchy_by_parent(roots, {canvas_id: children}))
+    page = hierarchy_page(hnode("Main Camera", ["Camera"]),
+                          hnode("Canvas", ["Canvas", "CanvasScaler"], children=[hnode("PanelGameLoader", ["CanvasGroup"])]))
+    fake_project.bridge.respond("scene.hierarchy", page)
     code, out = run(capsys, "scene", "tree", "--depth", "2")
     lines = out.splitlines()
     assert code == 0
     assert "Main Camera [Camera]" in lines
-    assert "Canvas [Canvas,CanvasScaler,GraphicRaycaster,LoadScene1,CanvasIphoneXSupport]" in lines
+    assert "Canvas [Canvas,CanvasScaler]" in lines
     assert "  PanelGameLoader [CanvasGroup]" in lines
+    assert last_params(fake_project.bridge, "scene.hierarchy")["depth"] == 2
 
 
-def test_scene_tree_depth_one_shows_roots_only_and_sends_no_child_requests(fake_project, capsys):
-    roots = fixture("hierarchy_roots.json")
-    fake_project.bridge.respond_with("manage_scene", hierarchy_by_parent(roots, {}))
+def test_scene_tree_is_one_request_whatever_the_depth(fake_project, capsys):
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("A", children=[hnode("B")])))
+    run(capsys, "scene", "tree", "--depth", "5")
+    assert len(fake_project.bridge.requests_of("scene.hierarchy")) == 1
+
+
+def test_scene_tree_depth_one_shows_roots_only(fake_project, capsys):
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("A"), hnode("B")))
     code, out = run(capsys, "scene", "tree", "--depth", "1")
     assert code == 0
     assert not any(line.startswith(" ") for line in out.splitlines())
-    assert all("parent" not in params for params in fake_project.bridge.requests_of("manage_scene"))
+    assert last_params(fake_project.bridge, "scene.hierarchy")["depth"] == 1
 
 
 def test_scene_tree_marks_inactive_objects():
@@ -72,59 +82,62 @@ def test_scene_tree_marks_inactive_objects():
     assert formatters.tree(nodes, Context()) == "Hidden [Light] (inactive)"
 
 
-def test_scene_tree_root_option_starts_at_that_object(fake_project, capsys):
-    bridge = fake_project.bridge
-    bridge.respond("find_gameobjects", fixture("find_gameobjects.json"))
-    bridge.respond("get_gameobject", fixture("get_gameobject.json"))
-    bridge.respond_with("manage_scene", lambda params: success(fixture("hierarchy_children.json")))
+def test_scene_tree_root_option_is_sent_to_the_bridge(fake_project, capsys):
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("Canvas", ["Canvas"], children=[hnode("Panel")])))
     code, out = run(capsys, "scene", "tree", "--root", "Canvas", "--depth", "2")
     assert code == 0
-    assert out.splitlines()[0].startswith("Canvas [Canvas")
-    assert out.splitlines()[1] == "  PanelGameLoader [CanvasGroup]"
-    assert last_params(bridge, "find_gameobjects")["searchMethod"] == "by_path"
+    assert out.splitlines()[:2] == ["Canvas [Canvas]", "  Panel"]
+    assert last_params(fake_project.bridge, "scene.hierarchy")["root"] == "Canvas"
 
 
 def test_scene_tree_root_that_does_not_exist_is_a_failure(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", {"instanceIDs": [], "totalCount": 0})
+    fake_project.bridge.respond_failure("scene.hierarchy", "GameObject 'Nope' not found.")
     code, out = run(capsys, "scene", "tree", "--root", "Nope")
     assert code == 1
-    assert out.startswith("error: no GameObject at 'Nope'")
+    assert "Nope" in out and "not found" in out
 
 
 def test_scene_tree_notes_children_left_out_of_a_truncated_page(fake_project, capsys):
-    roots = copy.deepcopy(fixture("hierarchy_roots.json"))
-    roots["truncated"], roots["total"] = True, len(roots["items"]) + 7
-    fake_project.bridge.respond_with("manage_scene", hierarchy_by_parent(roots, {}))
+    fake_project.bridge.respond("scene.hierarchy", hierarchy_page(hnode("A"), total=8, truncated=True))
     code, out = run(capsys, "scene", "tree", "--depth", "1")
     assert out.splitlines()[-1] == "… +7 more"
 
 
 # ---- go find ----------------------------------------------------------------------------------
 
+def go_summary(path="Canvas", components=("Canvas",), active=True):
+    return {"instanceID": 7, "name": path.split("/")[-1], "path": path, "activeInHierarchy": active,
+            "componentTypes": ["Transform", *components]}
+
+
 def test_go_find_prints_path_components_and_active_state_per_object(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", fixture("find_gameobjects.json"))
-    fake_project.bridge.respond("get_gameobject", fixture("get_gameobject.json"))
+    fake_project.bridge.respond("go.find", {"objects": [go_summary()], "totalCount": 1})
     code, out = run(capsys, "go", "find", "Canvas")
     assert code == 0
-    assert out.strip() == "/Canvas [Canvas,CanvasScaler,GraphicRaycaster,LoadScene1,CanvasIphoneXSupport] active"
-    assert last_params(fake_project.bridge, "find_gameobjects")["searchMethod"] == "by_name"
+    assert out.strip() == "/Canvas [Canvas] active"
+    assert last_params(fake_project.bridge, "go.find")["searchMethod"] == "by_name"
 
 
 def test_go_list_marks_inactive_objects():
-    inactive = {**fixture("get_gameobject.json"), "activeInHierarchy": False}
-    assert formatters.go_list([inactive], Context()).endswith(" inactive")
+    assert formatters.go_list([go_summary(active=False)], Context()).endswith(" inactive")
 
 
 def test_go_find_without_matches_says_so(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", {"instanceIDs": [], "totalCount": 0})
+    fake_project.bridge.respond("go.find", {"objects": [], "totalCount": 0})
     code, out = run(capsys, "go", "find", "Nothing")
     assert (code, out.strip()) == (0, "no matches")
 
 
-def test_go_find_search_method_and_inactive_flag_reach_the_tool(fake_project, capsys):
-    fake_project.bridge.respond("find_gameobjects", {"instanceIDs": [], "totalCount": 0})
+def test_go_find_says_how_many_more_matches_the_page_left_out(fake_project, capsys):
+    fake_project.bridge.respond("go.find", {"objects": [go_summary()], "totalCount": 4})
+    code, out = run(capsys, "go", "find", "Canvas")
+    assert out.splitlines()[-1] == "… +3 more (--limit)"
+
+
+def test_go_find_search_method_and_inactive_flag_reach_the_bridge(fake_project, capsys):
+    fake_project.bridge.respond("go.find", {"objects": [], "totalCount": 0})
     run(capsys, "go", "find", "Button", "--by", "component", "--inactive")
-    sent = last_params(fake_project.bridge, "find_gameobjects")
+    sent = last_params(fake_project.bridge, "go.find")
     assert (sent["searchMethod"], sent["searchTerm"], sent["includeInactive"]) == ("by_component", "Button", True)
 
 
@@ -132,7 +145,7 @@ def test_go_find_search_method_and_inactive_flag_reach_the_tool(fake_project, ca
 
 def test_console_collapses_identical_messages_into_one_line_with_a_count(fake_project, capsys):
     entry = fixture("console_entries.json")[0]
-    fake_project.bridge.respond("read_console", [entry, entry, entry])
+    fake_project.bridge.respond("console.errors", [entry, entry, entry])
     code, out = run(capsys, "console", "errors")
     assert code == 0
     assert out.strip() == "E System.InvalidOperationException: Insecure connection not allowed ×3"
@@ -146,17 +159,17 @@ def test_console_line_ends_with_the_first_file_and_line():
 
 
 def test_console_errors_asks_for_errors_and_warnings_as_json_entries(fake_project, capsys):
-    fake_project.bridge.respond("read_console", [])
+    fake_project.bridge.respond("console.errors", [])
     run(capsys, "console", "errors", "--grep", "Firebase", "--count", "5")
-    sent = last_params(fake_project.bridge, "read_console")
-    assert sent == {"action": "get", "types": ["error", "warning"], "format": "json", "filterText": "Firebase", "count": 5}
+    sent = last_params(fake_project.bridge, "console.errors")
+    assert sent == {"types": ["error", "warning"], "format": "json", "filterText": "Firebase", "count": 5}
 
 
-def test_console_clear_sends_the_clear_action(fake_project, capsys):
-    fake_project.bridge.respond("read_console", None, message="Console cleared successfully.")
+def test_console_clear_sends_the_clear_wire_type(fake_project, capsys):
+    fake_project.bridge.respond("console.clear", None, message="Console cleared successfully.")
     code, out = run(capsys, "console", "clear")
     assert (code, out.strip()) == (0, "Console cleared successfully.")
-    assert last_params(fake_project.bridge, "read_console") == {"action": "clear"}
+    assert last_params(fake_project.bridge, "console.clear") == {}
 
 
 def test_console_listing_is_capped_by_limit():
@@ -196,37 +209,46 @@ def editor_state_with(is_compiling):
 
 def test_refresh_wait_prints_compiled_ok_once_the_editor_stays_idle(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("refresh_unity", {"refresh_triggered": True, "resulting_state": "compiling"})
-    bridge.respond_sequence("get_editor_state", [success(editor_state_with(True)), success(editor_state_with(False))])
-    bridge.respond("read_console", [])
+    bridge.respond("refresh", {"refresh_triggered": True, "resulting_state": "compiling"})
+    bridge.respond_sequence("status", [success(editor_state_with(True)), success(editor_state_with(False))])
+    bridge.respond("console", [])
     code, out = run(capsys, "refresh", "--wait")
     assert (code, out.strip()) == (0, "compiled ok")
-    assert len(bridge.requests_of("get_editor_state")) >= refresh_group.READY_POLLS_REQUIRED + 1
+    assert len(bridge.requests_of("status")) >= refresh_group.READY_POLLS_REQUIRED + 1
 
 
 def test_refresh_wait_prints_errors_and_exits_6_when_compilation_failed(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("refresh_unity", {"resulting_state": "idle"})
-    bridge.respond("get_editor_state", editor_state_with(False))
-    bridge.respond("read_console", fixture("console_compile_errors.json"))
+    bridge.respond("refresh", {"resulting_state": "idle"})
+    bridge.respond("status", editor_state_with(False))
+    bridge.respond("console", fixture("console_compile_errors.json"))
     code, out = run(capsys, "refresh", "--wait")
     assert code == 6
     assert out.splitlines()[0] == "2 errors"
-    assert last_params(bridge, "read_console")["filterText"] == "error CS"
+
+
+def test_refresh_wait_reads_compile_errors_through_the_own_console_wire_type(fake_project, capsys):
+    bridge = fake_project.bridge
+    bridge.respond("refresh", {"resulting_state": "idle"})
+    bridge.respond("status", editor_state_with(False))
+    bridge.respond("console", [])
+    run(capsys, "refresh", "--wait")
+    assert last_params(bridge, "console") == {"types": ["error"], "format": "json", "filterText": "error CS"}
+    assert bridge.requests_of("read_console") == [] and bridge.requests_of("get_editor_state") == []
 
 
 def test_refresh_without_wait_returns_right_after_requesting(fake_project, capsys):
-    fake_project.bridge.respond("refresh_unity", {"resulting_state": "compiling"})
+    fake_project.bridge.respond("refresh", {"resulting_state": "compiling"})
     code, out = run(capsys, "refresh", "--compile", "request")
     assert (code, out.strip()) == (0, "refresh requested (compiling)")
-    assert fake_project.bridge.requests_of("get_editor_state") == []
-    assert last_params(fake_project.bridge, "refresh_unity") == {"compile": "request"}
+    assert fake_project.bridge.requests_of("status") == []
+    assert last_params(fake_project.bridge, "refresh") == {"compile": "request"}
 
 
 def test_refresh_wait_times_out_with_exit_4_when_the_editor_never_goes_idle(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("refresh_unity", {"resulting_state": "compiling"})
-    bridge.respond("get_editor_state", editor_state_with(True))
+    bridge.respond("refresh", {"resulting_state": "compiling"})
+    bridge.respond("status", editor_state_with(True))
     code, out = run(capsys, "refresh", "--wait", "--timeout", "0.3")
     assert code == 4
     assert out.startswith("error: Unity still compiling")
@@ -234,14 +256,14 @@ def test_refresh_wait_times_out_with_exit_4_when_the_editor_never_goes_idle(fake
 
 def test_refresh_wait_rides_out_a_domain_reload_in_the_middle(fake_project, capsys):
     bridge = fake_project.bridge
-    bridge.respond("get_editor_state", editor_state_with(False))
-    bridge.respond("read_console", [])
+    bridge.respond("status", editor_state_with(False))
+    bridge.respond("console", [])
 
     def start_compiling(params):
-        bridge.reset_next_requests(1)  # the first get_editor_state dies like a reload dropping the socket
+        bridge.reset_next_requests(1)  # the first status dies like a reload dropping the socket
         return success({"resulting_state": "compiling"})
-    bridge.respond_with("refresh_unity", start_compiling)
-    bridge.write_status(reloading=True, reason="reloading")
+    bridge.respond_with("refresh", start_compiling)
+    bridge.write_discovery(reloading=True)
     bridge.end_reload(after=0.1)
     code, out = run(capsys, "refresh", "--wait")
     assert (code, out.strip()) == (0, "compiled ok")
@@ -271,15 +293,57 @@ def failing_job(failures):
     return job
 
 
+def job_reply(job):
+    """test.job's answer: the job, still `pending` (poll test.job again) while it runs."""
+    reply = success(job, "Test job status retrieved.")
+    if job.get("status") == "running":
+        reply["result"]["pending"] = {"job_id": job["job_id"], "poll": "test.job", "interval_s": 1.0}
+    return reply
+
+
 def script_test_run(bridge, *job_states):
-    bridge.respond("run_tests", fixture("run_tests_started.json"))
-    bridge.respond_sequence("get_test_job", [success(state) for state in job_states])
+    started = fixture("run_tests_started.json")
+    run_reply = success(started, "Test job started.")
+    run_reply["result"]["pending"] = {"job_id": started["job_id"], "poll": "test.job", "interval_s": 1.0}
+    bridge.respond_with("test.run", lambda params: run_reply)
+    bridge.respond_sequence("test.job", [job_reply(state) for state in job_states])
+
+
+def test_test_run_follows_the_job_through_test_job_polls(fake_project, capsys, monkeypatch):
+    monkeypatch.setattr(test_group, "JOB_POLL_SECONDS", 0.0)
+    script_test_run(fake_project.bridge, fixture("test_job_running.json"), fixture("test_job_passed.json"))
+    code, _ = run(capsys, "test", "run")
+    job_id = fixture("run_tests_started.json")["job_id"]
+    assert code == 0
+    assert fake_project.bridge.requests_of("test.job") == [{"job_id": job_id, "includeFailedTests": True}] * 2
+    assert fake_project.bridge.requests_of("run_tests") == [] and fake_project.bridge.requests_of("get_test_job") == []
 
 
 def test_test_run_prints_the_summary_line_and_exits_0_when_everything_passes(fake_project, capsys):
     script_test_run(fake_project.bridge, fixture("test_job_running.json"), fixture("test_job_passed.json"))
     code, out = run(capsys, "test", "run", "--group", "StarPass")
     assert (code, out.strip()) == (0, "StarPass: 118 pass / 0 fail / 0 skip (3.4s)")
+
+
+def run_with_leaves(bridge, passed, skipped, leaves):
+    job = fixture("test_job_passed.json")
+    job["result"]["summary"].update(passed=passed, skipped=skipped, total=passed + skipped + len(leaves))
+    job["result"]["results"] = leaves
+    script_test_run(bridge, job)
+
+
+def test_test_run_counts_inconclusive_tests_and_does_not_report_them_as_failures(fake_project, capsys):
+    leaves = [{"fullName": f"Pb.Test{i}", "state": "Inconclusive", "message": "package absent"} for i in range(3)]
+    leaves.append({"fullName": "A.Slow", "state": "Skipped:Ignored", "message": "later"})
+    run_with_leaves(fake_project.bridge, passed=10, skipped=1, leaves=leaves)
+    code, out = run(capsys, "test", "run", "--group", "Ucli")
+    assert code == 0
+    assert out.splitlines() == ["Ucli: 10 pass / 0 fail / 1 skip / 3 inconclusive (3.4s)"]
+
+
+def test_test_run_leaves_the_summary_line_alone_when_nothing_was_inconclusive(fake_project, capsys):
+    run_with_leaves(fake_project.bridge, passed=10, skipped=1, leaves=[])
+    assert run(capsys, "test", "run", "--group", "Ucli")[1].strip() == "Ucli: 10 pass / 0 fail / 1 skip (3.4s)"
 
 
 def test_test_run_lists_failing_tests_with_their_first_message_line_and_exits_5(fake_project, capsys):
@@ -292,7 +356,7 @@ def test_test_run_lists_failing_tests_with_their_first_message_line_and_exits_5(
 def test_test_run_sends_mode_filters_and_asks_for_failed_test_details(fake_project, capsys):
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     run(capsys, "test", "run", "--mode", "PlayMode", "--group", "A,B", "--filter", "X.Y")
-    assert last_params(fake_project.bridge, "run_tests") == {
+    assert last_params(fake_project.bridge, "test.run") == {
         "mode": "PlayMode", "groupNames": ["A", "B"], "testNames": ["X.Y"], "includeFailedTests": True}
 
 
@@ -314,7 +378,7 @@ def test_test_job_resumes_a_job_by_id(fake_project, capsys):
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     code, out = run(capsys, "test", "job", "abc123")
     assert code == 0 and out.startswith("EditMode: 118 pass")
-    assert last_params(fake_project.bridge, "get_test_job")["job_id"] == "abc123"
+    assert last_params(fake_project.bridge, "test.job")["job_id"] == "abc123"
 
 
 def test_test_run_that_cannot_start_reports_the_editor_error_with_exit_1(fake_project, capsys):
@@ -329,27 +393,26 @@ def test_test_run_that_cannot_start_reports_the_editor_error_with_exit_1(fake_pr
 # ---- exec -------------------------------------------------------------------------------------
 
 def test_exec_wraps_a_single_expression_and_prints_only_the_value(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", fixture("exec_ok.json"))
+    fake_project.bridge.respond("exec", fixture("exec_ok.json"))
     code, out = run(capsys, "exec", "1+1")
     assert (code, out) == (0, "2\n")
-    assert last_params(fake_project.bridge, "execute_code") == {
-        "action": "execute", "code": "return 1+1;", "safety_checks": True}
+    assert last_params(fake_project.bridge, "exec") == {"code": "return 1+1;", "safety_checks": True}
 
 
 def test_exec_passes_a_statement_body_through_unchanged(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": "x", "compiler": "codedom"})
+    fake_project.bridge.respond("exec", {"result": "x", "compiler": "codedom"})
     run(capsys, "exec", "var a = 1; return a;")
-    assert last_params(fake_project.bridge, "execute_code")["code"] == "var a = 1; return a;"
+    assert last_params(fake_project.bridge, "exec")["code"] == "var a = 1; return a;"
 
 
 def test_exec_unsafe_turns_the_safety_check_off(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": 1})
+    fake_project.bridge.respond("exec", {"result": 1})
     run(capsys, "exec", "1", "--unsafe")
-    assert last_params(fake_project.bridge, "execute_code")["safety_checks"] is False
+    assert last_params(fake_project.bridge, "exec")["safety_checks"] is False
 
 
 def test_exec_prints_compile_errors_as_line_number_messages(fake_project, capsys):
-    fake_project.bridge.respond_failure("execute_code", "Compilation failed", fixture("exec_compile_error.json"))
+    fake_project.bridge.respond_failure("exec", "Compilation failed", fixture("exec_compile_error.json"))
     code, out = run(capsys, "exec", "foo bar")
     assert code == 1
     assert out.splitlines() == ["error: Compilation failed", "L1: Unexpected symbol `bar'"]
@@ -358,10 +421,10 @@ def test_exec_prints_compile_errors_as_line_number_messages(fake_project, capsys
 def test_exec_reads_the_body_from_a_file(fake_project, capsys, tmp_path):
     body = tmp_path / "probe.cs"
     body.write_text("return 40 + 2;", encoding="utf-8")
-    fake_project.bridge.respond("execute_code", {"result": 42})
+    fake_project.bridge.respond("exec", {"result": 42})
     code, out = run(capsys, "exec", "-f", str(body))
     assert (code, out) == (0, "42\n")
-    assert last_params(fake_project.bridge, "execute_code")["code"] == "return 40 + 2;"
+    assert last_params(fake_project.bridge, "exec")["code"] == "return 40 + 2;"
 
 
 def test_exec_with_no_code_is_a_usage_error(fake_project, capsys):
@@ -370,7 +433,7 @@ def test_exec_with_no_code_is_a_usage_error(fake_project, capsys):
 
 
 def test_exec_returning_nothing_prints_nothing(fake_project, capsys):
-    fake_project.bridge.respond("execute_code", {"result": None, "compiler": "codedom"})
+    fake_project.bridge.respond("exec", {"result": None, "compiler": "codedom"})
     code, out = run(capsys, "exec", "Debug.Log(1);")
     assert (code, out) == (0, "")
 
@@ -378,26 +441,47 @@ def test_exec_returning_nothing_prints_nothing(fake_project, capsys):
 # ---- spec -> params mapping, one representative action per group ------------------------------
 
 MAPPING_CASES = [
-    (["editor", "play"], "manage_editor", {"action": "play"}),
-    (["editor", "tool", "Move"], "manage_editor", {"action": "set_active_tool", "toolName": "Move"}),
-    (["editor", "state"], "get_editor_state", {}),
-    (["tag", "add", "Boss"], "manage_editor", {"action": "add_tag", "tagName": "Boss"}),
-    (["layer", "remove", "Fog"], "manage_editor", {"action": "remove_layer", "layerName": "Fog"}),
-    (["menu", "run", "Assets/Refresh"], "execute_menu_item", {"menu_path": "Assets/Refresh"}),
-    (["menu", "list", "--search", "Edit", "--refresh"], "get_menu_items", {"search": "Edit", "refresh": True}),
-    (["scene", "load", "Assets/Scenes/A.unity"], "manage_scene", {"action": "load", "path": "Assets/Scenes/A.unity"}),
-    (["go", "get", "42"], "get_gameobject", {"id": 42}),
+    (["editor", "play"], "editor.play", {}),
+    (["editor", "tool", "Move"], "editor.tool", {"toolName": "Move"}),
+    (["editor", "state"], "editor.state", {}),
+    (["tag", "add", "Boss"], "tag.add", {"tagName": "Boss"}),
+    (["layer", "remove", "Fog"], "layer.remove", {"layerName": "Fog"}),
+    (["editor", "undo"], "editor.undo", {}),
+    (["editor", "selection"], "editor.selection", {}),
+    (["scene", "active"], "scene.active", {}),
+    (["scene", "save"], "scene.save", {}),
+    (["tag", "list"], "tag.list", {}),
+    (["layer", "add", "Fog"], "layer.add", {"layerName": "Fog"}),
+    (["go", "components", "42"], "go.components", {"id": 42}),
+    (["menu", "run", "Assets/Refresh"], "menu.run", {"menu_path": "Assets/Refresh"}),
+    (["menu", "list", "--search", "Edit", "--refresh"], "menu.list", {"search": "Edit", "refresh": True}),
+    (["scene", "load", "Assets/Scenes/A.unity"], "scene.load", {"path": "Assets/Scenes/A.unity"}),
+    (["go", "get", "42"], "go.get", {"id": 42}),
     (["go", "modify", "Canvas", "--active", "false", "--position", "[1,2,3]", "--set", "Image.color.a=0.5"],
-     "manage_gameobject", {"action": "modify", "target": "Canvas", "setActive": False, "position": [1, 2, 3],
+     "go.modify", {"target": "Canvas", "setActive": False, "position": [1, 2, 3],
                            "componentProperties": {"Image": {"color": {"a": 0.5}}}}),
     (["comp", "set", "Player", "Rigidbody", "--set", "mass=3", "--set", "useGravity=false"],
-     "manage_components", {"action": "set_property", "target": "Player", "componentType": "Rigidbody",
+     "comp.set", {"target": "Player", "componentType": "Rigidbody",
                            "properties": {"mass": 3, "useGravity": False}}),
-    (["prefab", "close", "--save"], "manage_prefabs", {"action": "close_prefab_stage", "saveBeforeClose": True}),
-    (["asset", "search", "Hero", "--type", "Prefab", "--path", "Assets/Art"], "manage_asset",
-     {"action": "search", "searchPattern": "Hero", "filterType": "Prefab", "path": "Assets/Art"}),
-    (["script", "read", "Foo", "--path", "Scripts"], "manage_script", {"action": "read", "name": "Foo", "path": "Scripts"}),
-    (["test", "list", "--mode", "EditMode", "--filter", "Star"], "get_tests", {"mode": "EditMode", "filter": "Star"}),
+    (["prefab", "close", "--save"], "prefab.close", {"saveBeforeClose": True}),
+    (["prefab", "create", "Door", "Assets/Door.prefab", "--overwrite", "--unlink", "--inactive"], "prefab.create",
+     {"target": "Door", "prefabPath": "Assets/Door.prefab", "allowOverwrite": True, "unlinkIfInstance": True,
+      "searchInactive": True}),
+    (["prefab", "info", "Assets/Door.prefab"], "prefab.info", {"prefabPath": "Assets/Door.prefab"}),
+    (["prefab", "stage"], "prefab.stage", {}),
+    (["asset", "search", "Hero", "--type", "Prefab", "--path", "Assets/Art"], "asset.search",
+     {"searchPattern": "Hero", "filterType": "Prefab", "path": "Assets/Art"}),
+    (["asset", "create", "Assets/M.mat", "Material", "--set", "color=[1,0,0,1]"], "asset.create",
+     {"path": "Assets/M.mat", "assetType": "Material", "properties": {"color": [1, 0, 0, 1]}}),
+    (["asset", "move", "Assets/A.mat", "Assets/B.mat"], "asset.move", {"path": "Assets/A.mat", "destination": "Assets/B.mat"}),
+    (["asset", "folder", "Assets/New"], "asset.folder", {"path": "Assets/New"}),
+    (["script", "read", "Foo", "--path", "Scripts"], "script.read", {"name": "Foo", "path": "Scripts"}),
+    (["script", "create", "Foo", "--script-type", "MonoBehaviour", "--namespace", "Game"], "script.create",
+     {"name": "Foo", "scriptType": "MonoBehaviour", "namespace": "Game"}),
+    (["script", "sha", "Foo"], "script.sha", {"name": "Foo"}),
+    (["script", "validate", "Foo", "--level", "basic"], "script.validate", {"name": "Foo", "level": "basic"}),
+    (["test", "list", "--mode", "EditMode", "--filter", "Star"], "test.list", {"mode": "EditMode", "filter": "Star"}),
+    (["test", "list", "--page-size", "5", "--cursor", "10"], "test.list", {"page_size": 5, "cursor": 10}),
 ]
 
 
@@ -437,11 +521,11 @@ def console_page(count, *messages):
 
 
 def reads_of(fake):
-    return fake.requests_of("ucli_console")
+    return fake.requests_of("console.read")
 
 
 def test_console_new_prints_the_entries_added_since_the_previous_call(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [
+    fake_project.bridge.respond_sequence("console.read", [
         success(console_page(2, ("error", "first"), ("warning", "second"))),
         success(console_page(3, ("error", "third")))])
     _, first = run(capsys, "console", "--new")
@@ -452,7 +536,7 @@ def test_console_new_prints_the_entries_added_since_the_previous_call(fake_proje
 
 
 def test_console_new_prints_nothing_new_when_the_console_did_not_grow(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [success(console_page(1, ("error", "once"))),
+    fake_project.bridge.respond_sequence("console.read", [success(console_page(1, ("error", "once"))),
                                                            success(console_page(1))])
     run(capsys, "console", "--new")
     code, out = run(capsys, "console", "--new")
@@ -460,7 +544,7 @@ def test_console_new_prints_nothing_new_when_the_console_did_not_grow(fake_proje
 
 
 def test_console_new_rereads_from_the_start_when_the_console_was_cleared(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [
+    fake_project.bridge.respond_sequence("console.read", [
         success(console_page(5, ("error", "old"))), success(console_page(1)),
         success(console_page(1, ("error", "after clear")))])
     run(capsys, "console", "--new")
@@ -470,7 +554,7 @@ def test_console_new_rereads_from_the_start_when_the_console_was_cleared(fake_pr
 
 
 def test_console_new_after_a_clear_continues_from_the_new_count(fake_project, capsys):
-    fake_project.bridge.respond_sequence("ucli_console", [
+    fake_project.bridge.respond_sequence("console.read", [
         success(console_page(5)), success(console_page(1)), success(console_page(1)), success(console_page(2))])
     for _ in range(3):
         run(capsys, "console", "--new")
@@ -478,86 +562,86 @@ def test_console_new_after_a_clear_continues_from_the_new_count(fake_project, ca
 
 
 def test_console_new_sends_type_and_grep_and_dedupes_repeats(fake_project, capsys):
-    fake_project.bridge.respond("ucli_console", console_page(
+    fake_project.bridge.respond("console.read", console_page(
         2, ("error", "same"), ("error", "same")))
     _, out = run(capsys, "console", "--new", "--type", "error,warning", "--grep", "sam.")
-    sent = last_params(fake_project.bridge, "ucli_console")
-    assert (sent["types"], sent["grep"], sent["action"]) == (["error", "warning"], "sam.", "read")
+    sent = last_params(fake_project.bridge, "console.read")
+    assert (sent["types"], sent["grep"]) == (["error", "warning"], "sam.")
     assert out.strip() == "E same ×2"
 
 
 def test_console_new_defaults_to_the_subcommands_types(fake_project, capsys):
-    fake_project.bridge.respond("ucli_console", console_page(0))
+    fake_project.bridge.respond("console.read", console_page(0))
     run(capsys, "console", "all", "--new")
-    assert last_params(fake_project.bridge, "ucli_console")["types"] == ["all"]
+    assert last_params(fake_project.bridge, "console.read")["types"] == ["all"]
 
 
 def test_console_new_cursors_are_kept_per_project(fake_project, capsys, state_home):
-    fake_project.bridge.respond("ucli_console", console_page(4))
+    fake_project.bridge.respond("console.read", console_page(4))
     run(capsys, "console", "--new")
     saved = sorted(p.name for p in state_home.glob("console_cursor_*.json"))
     assert saved == [f"console_cursor_{fake_project.hash}.json"]
 
 
-def test_console_without_new_still_reads_through_read_console(fake_project, capsys):
-    fake_project.bridge.respond("read_console", [])
+def test_console_without_new_reads_through_the_console_wire_type(fake_project, capsys):
+    fake_project.bridge.respond("console", [])
     run(capsys, "console", "--type", "log")
-    assert last_params(fake_project.bridge, "read_console")["types"] == ["log"]
-    assert fake_project.bridge.requests_of("ucli_console") == []
+    assert last_params(fake_project.bridge, "console")["types"] == ["log"]
+    assert fake_project.bridge.requests_of("console.read") == []
 
 
 # ---- assets / prefab / missing mappings ---------------------------------------------------------
 
 def test_asset_deps_sends_the_path_and_recursive_flag(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 2, "items": ["Assets/a.mat", "Assets/b.png"]})
+    fake_project.bridge.respond("asset.deps", {"total": 2, "items": ["Assets/a.mat", "Assets/b.png"]})
     _, out = run(capsys, "asset", "deps", "Assets/x.prefab", "--recursive")
-    assert last_params(fake_project.bridge, "ucli_assets") == {"action": "deps", "path": "Assets/x.prefab", "recursive": True}
+    assert last_params(fake_project.bridge, "asset.deps") == {"path": "Assets/x.prefab", "recursive": True}
     assert out.splitlines() == ["Assets/a.mat", "Assets/b.png"]
 
 
 def test_asset_refs_sends_the_in_filter(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 1, "items": ["Assets/p.prefab x2"]})
+    fake_project.bridge.respond("asset.refs", {"total": 1, "items": ["Assets/p.prefab x2"]})
     _, out = run(capsys, "asset", "refs", "Assets/a.mat", "--in", "t:Prefab|t:Scene")
-    assert last_params(fake_project.bridge, "ucli_assets") == {"action": "refs", "path": "Assets/a.mat", "in": "t:Prefab|t:Scene"}
+    assert last_params(fake_project.bridge, "asset.refs") == {"path": "Assets/a.mat", "in": "t:Prefab|t:Scene"}
     assert out.strip() == "Assets/p.prefab x2"
 
 
 def test_asset_refs_with_no_hits_says_none(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 0, "items": []})
+    fake_project.bridge.respond("asset.refs", {"total": 0, "items": []})
     _, out = run(capsys, "asset", "refs", "Assets/a.mat")
     assert out.strip() == "none"
 
 
 def test_item_list_reports_how_many_the_tool_cut_off(fake_project, capsys):
-    fake_project.bridge.respond("ucli_assets", {"total": 5, "items": ["a", "b"]})
+    fake_project.bridge.respond("asset.refs", {"total": 5, "items": ["a", "b"]})
     _, out = run(capsys, "asset", "refs", "Assets/a.mat")
     assert out.splitlines() == ["a", "b", "… +3 more (--limit)"]
 
 
 @pytest.mark.parametrize("action", ["overrides", "apply", "revert"])
 def test_prefab_instance_actions_send_the_object_path(fake_project, capsys, action):
-    fake_project.bridge.respond("ucli_prefab", {"total": 0, "items": []}, message="done")
+    fake_project.bridge.respond(f"prefab.{action}", {"total": 0, "items": []}, message="done")
     run(capsys, "prefab", action, "/Level/Door")
-    assert last_params(fake_project.bridge, "ucli_prefab") == {"action": action, "path": "/Level/Door"}
+    assert last_params(fake_project.bridge, f"prefab.{action}") == {"path": "/Level/Door"}
 
 
 def test_prefab_apply_prints_the_tools_message(fake_project, capsys):
-    fake_project.bridge.respond("ucli_prefab", None, message="applied /Door to Assets/Door.prefab")
+    fake_project.bridge.respond("prefab.apply", None, message="applied /Door to Assets/Door.prefab")
     _, out = run(capsys, "prefab", "apply", "/Door")
     assert out.strip() == "applied /Door to Assets/Door.prefab"
 
 
 def test_missing_scans_the_scene_by_default(fake_project, capsys):
-    fake_project.bridge.respond("ucli_missing", {"total": 1, "items": ["/Door (missing script)"]})
+    fake_project.bridge.respond("missing", {"total": 1, "items": ["/Door (missing script)"]})
     _, out = run(capsys, "missing")
-    assert last_params(fake_project.bridge, "ucli_missing") == {"action": "scan", "scope": "scene"}
+    assert last_params(fake_project.bridge, "missing") == {"scope": "scene"}
     assert out.strip() == "/Door (missing script)"
 
 
 def test_missing_prefabs_scans_the_given_folder(fake_project, capsys):
-    fake_project.bridge.respond("ucli_missing", {"total": 0, "items": []})
+    fake_project.bridge.respond("missing", {"total": 0, "items": []})
     run(capsys, "missing", "--prefabs", "Assets/Prefabs")
-    assert last_params(fake_project.bridge, "ucli_missing") == {"action": "scan", "scope": "prefabs", "path": "Assets/Prefabs"}
+    assert last_params(fake_project.bridge, "missing") == {"scope": "prefabs", "path": "Assets/Prefabs"}
 
 
 # ---- test run: a job whose assertions failed (real Editor package payload shape) ---------------
@@ -593,7 +677,7 @@ def test_test_filter_with_a_bare_name_becomes_a_regex_over_group_names(fake_proj
     import re
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     run(capsys, "test", "run", "--filter", "Adds,Sample.MathTests.Subtracts", "--group", "StarPass")
-    sent = last_params(fake_project.bridge, "run_tests")
+    sent = last_params(fake_project.bridge, "test.run")
     assert sent["testNames"] == ["Sample.MathTests.Subtracts"]
     assert sent["groupNames"][0] == "StarPass" and len(sent["groupNames"]) == 2
     bare = re.compile(sent["groupNames"][1])
@@ -604,5 +688,12 @@ def test_test_filter_with_a_bare_name_becomes_a_regex_over_group_names(fake_proj
 def test_test_filter_with_only_bare_names_sends_no_test_names(fake_project, capsys):
     script_test_run(fake_project.bridge, fixture("test_job_passed.json"))
     run(capsys, "test", "run", "--filter", "MathTests")
-    sent = last_params(fake_project.bridge, "run_tests")
+    sent = last_params(fake_project.bridge, "test.run")
     assert "testNames" not in sent and len(sent["groupNames"]) == 1
+
+
+def test_test_clear_asks_the_bridge_to_end_an_abandoned_job(fake_project, capsys):
+    fake_project.bridge.respond("test.clear", {"job_id": "abc", "status": "failed"}, "Cleared test job abc.")
+    code, out = run(capsys, "test", "clear")
+    assert code == 0 and "job_id: abc" in out
+    assert fake_project.bridge.requests_of("test.clear") == [{}]

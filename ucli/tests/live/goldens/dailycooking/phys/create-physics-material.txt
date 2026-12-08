@@ -1,0 +1,7 @@
+path: Assets/__ucli_golden/GoldenPhysMat.physicMaterial
+dimension: 3d
+dynamicFriction: 0.6
+staticFriction: 0.6
+bounciness: 0
+frictionCombine: Average
+bounceCombine: Average

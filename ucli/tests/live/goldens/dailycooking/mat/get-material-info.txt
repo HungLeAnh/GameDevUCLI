@@ -1,0 +1,86 @@
+material: GoldenMat
+shader: Universal Render Pipeline/Lit
+properties:
+  - name=_WorkflowMode type=Float description=WorkflowMode value=1
+  - name=_BaseMap type=Texture description=Albedo value=null
+  -
+    name: _BaseColor
+    type: Color
+    description: Color
+    value:
+      r: 1
+      g: 0
+      b: 0
+      a: 1
+  - name=_Cutoff type=Range description=Alpha Cutoff value=0.5
+  - name=_Smoothness type=Range description=Smoothness value=0.5
+  - name=_SmoothnessTextureChannel type=Float description=Smoothness texture channel value=0
+  - name=_Metallic type=Range description=Metallic value=0
+  - name=_MetallicGlossMap type=Texture description=Metallic value=null
+  -
+    name: _SpecColor
+    type: Color
+    description: Specular
+    value:
+      r: 0.2
+      g: 0.2
+      b: 0.2
+      a: 1
+  - name=_SpecGlossMap type=Texture description=Specular value=null
+  - name=_SpecularHighlights type=Float description=Specular Highlights value=1
+  - name=_EnvironmentReflections type=Float description=Environment Reflections value=1
+  - name=_ScreenSpaceReflections type=Float description=Screen Space Reflections value=1
+  - name=_ScreenSpaceReflectionsContributeTransparent type=Float description=Screen Space Reflections Contribute Transparent value=1
+  - name=_BumpScale type=Float description=Scale value=1
+  - name=_BumpMap type=Texture description=Normal Map value=null
+  - name=_Parallax type=Range description=Scale value=0.005
+  - name=_ParallaxMap type=Texture description=Height Map value=null
+  - name=_OcclusionStrength type=Range description=Strength value=1
+  - name=_OcclusionMap type=Texture description=Occlusion value=null
+  -
+    name: _EmissionColor
+    type: Color
+    description: Color
+    value:
+      r: 0
+      g: 0
+      b: 0
+      a: 1
+  - name=_EmissionMap type=Texture description=Emission value=null
+  - name=_DetailMask type=Texture description=Detail Mask value=null
+  - name=_DetailAlbedoMapScale type=Range description=Scale value=1
+  - name=_DetailAlbedoMap type=Texture description=Detail Albedo x2 value=null
+  - name=_DetailNormalMapScale type=Range description=Scale value=1
+  - name=_DetailNormalMap type=Texture description=Normal Map value=null
+  - name=_ClearCoatMask type=Float description=_ClearCoatMask value=0
+  - name=_ClearCoatSmoothness type=Float description=_ClearCoatSmoothness value=0
+  - name=_Surface type=Float description=__surface value=0
+  - name=_Blend type=Float description=__blend value=0
+  - name=_Cull type=Float description=__cull value=2
+  - name=_AlphaClip type=Float description=__clip value=0
+  - name=_SrcBlend type=Float description=__src value=1
+  - name=_DstBlend type=Float description=__dst value=0
+  - name=_SrcBlendAlpha type=Float description=__srcA value=1
+  - name=_DstBlendAlpha type=Float description=__dstA value=0
+  - name=_ZWrite type=Float description=__zw value=1
+  - name=_BlendModePreserveSpecular type=Float description=_BlendModePreserveSpecular value=1
+  - name=_AlphaToMask type=Float description=__alphaToMask value=0
+  - name=_AddPrecomputedVelocity type=Float description=_AddPrecomputedVelocity value=0
+  - name=_XRMotionVectorsPass type=Float description=_XRMotionVectorsPass value=1
+  - name=_ReceiveShadows type=Float description=Receive Shadows value=1
+  - name=_QueueOffset type=Float description=Queue offset value=0
+  - name=_MainTex type=Texture description=BaseMap value=null
+  -
+    name: _Color
+    type: Color
+    description: Base Color
+    value:
+      r: 1
+      g: 0
+      b: 0
+      a: 1
+  - name=_GlossMapScale type=Float description=Smoothness value=0
+  - name=_Glossiness type=Float description=Smoothness value=0
+  - name=_GlossyReflections type=Float description=EnvironmentReflections value=0
+  - name=unity_Lightmaps type=Texture description=unity_Lightmaps value=null
+  … +2 more (--limit)

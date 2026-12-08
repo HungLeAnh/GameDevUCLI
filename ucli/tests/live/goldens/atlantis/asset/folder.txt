@@ -1,0 +1,10 @@
+path: Assets/__ucli_golden/Sub-text
+guid: e2ad447e44cd3054fb2de9c0caa055f3
+assetType: UnityEditor.DefaultAsset
+name: Sub-text
+fileName: Sub-text
+isFolder: true
+instanceID: 87694
+lastWriteTimeUtc: 2026-12-04T10:26:34.7086532Z
+previewWidth: 0
+previewHeight: 0

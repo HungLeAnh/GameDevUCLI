@@ -1,4 +1,4 @@
-"""Wire framing shared by the bridge (MCP for Unity) and the agent: 8-byte big-endian length + payload."""
+"""Wire framing shared by the Editor bridge and the in-game agent: 8-byte big-endian length + payload."""
 from __future__ import annotations
 
 import socket

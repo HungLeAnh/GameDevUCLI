@@ -1,0 +1,5 @@
+controllerPath: Assets/__ucli_golden/GoldenController.controller
+layerName: Upper
+layerIndex: 1
+weight: 0.5
+blendingMode: Override

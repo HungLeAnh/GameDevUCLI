@@ -1,0 +1,4 @@
+path: Assets/__ucli_golden/GoldenController2.controller
+name: GoldenController2
+layerCount: 1
+parameterCount: 0

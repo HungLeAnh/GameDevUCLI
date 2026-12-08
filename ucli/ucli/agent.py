@@ -39,9 +39,9 @@ class AgentClient(PeerClient):
     def request(self, type_: str, params: dict, wait: float | None = None) -> dict:
         """One op. `wait` = seconds the agent may spend on it (main thread included); default: the client timeout."""
         budget = self.timeout if wait is None else wait
-        envelope = {"type": type_, "params": params, "timeout_ms": int(budget * 1000)}
-        if self.token:
-            envelope["token"] = self.token
+        # The token goes first: before it is accepted the agent reads only the first 64 KB of a frame.
+        envelope = {"token": self.token} if self.token else {}
+        envelope.update({"type": type_, "params": params, "timeout_ms": int(budget * 1000)})
         payload = json.dumps(envelope).encode("utf-8")
         if len(payload) > MAX_REQUEST_BYTES:
             raise PeerError("protocol", f"request of {len(payload)} bytes is over the agent's 1 MB limit")

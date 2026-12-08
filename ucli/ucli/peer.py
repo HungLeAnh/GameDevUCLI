@@ -1,4 +1,4 @@
-"""A framed JSON peer on 127.0.0.1: the shape both wire peers share (MCP for Unity's bridge and ucli's in-game
+"""A framed JSON peer on 127.0.0.1: the shape both wire peers share (ucli's Editor bridge and its in-game
 agent). Greeting line on connect, then `{"type", "params"}` requests answered with `{"status", "result"}`."""
 from __future__ import annotations
 

@@ -1,0 +1,21 @@
+0: Default
+1: TransparentFX
+2: Ignore Raycast
+4: Water
+5: UI
+8: Enemy
+9: Player
+10: BulletOfEnemy
+11: BulletOfPlayer
+12: SilentGas
+13: Pet
+14: Skill
+15: WallCheckShotMiss
+16: PoisonGas
+17: WallCheckProtectPlayerFromEnemies
+18: BulletproofShield
+19: Obstacle
+20: Hostage
+21: IgnoreBullet
+22: Gold
+23: IgnoreObstacle

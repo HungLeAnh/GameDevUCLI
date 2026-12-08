@@ -1,0 +1,10 @@
+path: Assets/__ucli_golden/GoldenMatCopy-text.mat
+guid: c5f85392ebbd85544960351ceca3db44
+assetType: UnityEngine.Material
+name: GoldenMatCopy-text
+fileName: GoldenMatCopy-text.mat
+isFolder: false
+instanceID: 87700
+lastWriteTimeUtc: 2026-12-04T10:26:36.3040064Z
+previewWidth: 0
+previewHeight: 0

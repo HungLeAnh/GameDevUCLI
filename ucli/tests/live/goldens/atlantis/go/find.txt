@@ -1,0 +1,1 @@
+/GoldenCube [MeshFilter,BoxCollider,MeshRenderer] active

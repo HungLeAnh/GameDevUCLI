@@ -1,0 +1,4 @@
+jointType: FixedJoint
+configured:
+  - properties
+instanceID: -66962

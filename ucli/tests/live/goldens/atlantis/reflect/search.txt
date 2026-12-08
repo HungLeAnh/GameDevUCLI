@@ -1,0 +1,13 @@
+query: Rigidbody
+scope: unity
+count: 8
+results:
+  - name=Rigidbody full_name=UnityEngine.Rigidbody namespace=UnityEngine assembly=UnityEngine.PhysicsModule is_class=true is_enum=false is_interface=false is_struct=false
+  - name=Rigidbody2D full_name=UnityEngine.Rigidbody2D namespace=UnityEngine assembly=UnityEngine.Physics2DModule is_class=true is_enum=false is_interface=false is_struct=false
+  - name=RigidbodyConstraints full_name=UnityEngine.RigidbodyConstraints namespace=UnityEngine assembly=UnityEngine.PhysicsModule is_class=false is_enum=true is_interface=false is_struct=false
+  - name=RigidbodyConstraints2D full_name=UnityEngine.RigidbodyConstraints2D namespace=UnityEngine assembly=UnityEngine.Physics2DModule is_class=false is_enum=true is_interface=false is_struct=false
+  - name=RigidbodyInterpolation full_name=UnityEngine.RigidbodyInterpolation namespace=UnityEngine assembly=UnityEngine.PhysicsModule is_class=false is_enum=true is_interface=false is_struct=false
+  - name=RigidbodyInterpolation2D full_name=UnityEngine.RigidbodyInterpolation2D namespace=UnityEngine assembly=UnityEngine.Physics2DModule is_class=false is_enum=true is_interface=false is_struct=false
+  - name=RigidbodySleepMode2D full_name=UnityEngine.RigidbodySleepMode2D namespace=UnityEngine assembly=UnityEngine.Physics2DModule is_class=false is_enum=true is_interface=false is_struct=false
+  - name=RigidbodyType2D full_name=UnityEngine.RigidbodyType2D namespace=UnityEngine assembly=UnityEngine.Physics2DModule is_class=false is_enum=true is_interface=false is_struct=false
+truncated: false

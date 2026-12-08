@@ -1,0 +1,1 @@
+Playing state 'Idle' on 'GoldenAnimated'

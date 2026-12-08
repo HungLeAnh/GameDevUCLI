@@ -1,0 +1,2 @@
+gameObject: GoldenUiDoc
+removedSourceAsset: Assets/__ucli_golden/GoldenUi.uxml

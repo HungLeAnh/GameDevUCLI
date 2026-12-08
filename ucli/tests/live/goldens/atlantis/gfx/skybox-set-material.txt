@@ -1,0 +1,3 @@
+material: GoldenMat
+shader: Standard
+path: Assets/__ucli_golden/GoldenMat.mat

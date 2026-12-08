@@ -1,0 +1,13 @@
+hit: true
+point:
+  - 0
+  - 5.5
+  - 0
+normal:
+  - 0
+  - 1
+  - 0
+distance: 4.5
+gameObject: GoldenBody
+instanceID: 41488
+collider_type: BoxCollider

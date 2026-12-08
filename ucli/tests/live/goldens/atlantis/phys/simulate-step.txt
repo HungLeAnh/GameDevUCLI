@@ -1,0 +1,19 @@
+steps_executed: 1
+step_size: 0.02
+dimension: 3d
+rigidbodies:
+  -
+    name: GoldenBody
+    instanceID: 87472
+    position:
+      - 0
+      - 4.996276
+      - 0
+    velocity:
+      - 0
+      - -0.1862
+      - 0
+    angularVelocity:
+      - 0
+      - 0
+      - 0

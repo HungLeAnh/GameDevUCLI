@@ -1,0 +1,4 @@
+scene active
+go find GoldenCube
+go get 999999999
+tag list

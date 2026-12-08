@@ -11,8 +11,9 @@ from .output import format_result, render
 from .peer import PeerError
 from .registry import Spec
 
-MAX_COMMANDS_PER_BATCH_EXECUTE = 25  # BatchExecute.cs default; the bridge rejects larger batches
-PENDING_STATUS = "pending"
+BATCH_WIRE_TYPE = "bridge.batch"
+MAX_COMMANDS_PER_BATCH = 25  # BatchTool.MaxCommands: the bridge refuses larger batches (the manifest advertises it)
+DEFAULT_POLL_SECONDS = 1.0
 _EXIT_CODE_BY_KIND = {"unreachable": EXIT_UNREACHABLE, "timeout": EXIT_TIMEOUT, "tool": EXIT_FAILED,
                       "protocol": EXIT_FAILED}
 
@@ -31,8 +32,12 @@ def is_plain_bridge_spec(spec: Spec) -> bool:
 
 
 def bridge_command(spec: Spec, params: dict) -> tuple[str, dict]:
+    """The request type and params of a bridge spec: its own wire type, or for `call` the type its first argument
+    names."""
     tool_params = dict(params)
-    tool = spec.tool or tool_params.pop("tool", None)
+    if spec.native:
+        return spec.wire_type, tool_params
+    tool = tool_params.pop("tool", None)
     if not tool:
         raise usage_error("no tool given")
     return tool, tool_params
@@ -43,12 +48,23 @@ def run_bridge_spec(ctx: Context, spec: Spec, params: dict) -> Result:
     return result_from_bridge(ctx, spec, call_tool(ctx, tool, tool_params))
 
 
-def call_tool(ctx: Context, tool: str, params: dict) -> dict:
-    """One bridge request; returns the tool's `result` object. Long-running tools answer with a
-    pending marker, which is followed here until the job finishes. Failures become UcliError."""
+def request(ctx: Context, wire_type: str, params: dict) -> dict:
+    """One bridge request; returns the handler's `result` object. The one place a command module sends a wire type and
+    turns a failure into a UcliError (exit 3 unreachable / "may have run", 4 timeout, 1 tool or protocol)."""
+    try:
+        return connect_bridge(ctx).request(wire_type, params)
+    except PeerError as exc:
+        raise to_ucli_error(exc) from exc
+
+
+def call_tool(ctx: Context, tool: str, params: dict, follow: bool = True) -> dict:
+    """One bridge request; returns the tool's `result` object. A long-running tool answers `pending` (`result.pending`
+    names the job and the wire type to poll); with `follow` that job is polled here until it finishes, without it the
+    pending reply is returned for the caller to follow. Failures become UcliError."""
     try:
         client = connect_bridge(ctx)
-        return _await_pending(ctx, client, tool, client.request(tool, params))
+        result = client.request(tool, params)
+        return _await_pending(ctx, client, tool, result) if follow else result
     except PeerError as exc:
         raise to_ucli_error(exc) from exc
 
@@ -71,48 +87,47 @@ def call_agent_data(ctx: Context, op: str, params: dict, wait: float | None = No
 
 
 def call_batch(ctx: Context, commands: list[dict]) -> list[dict | None]:
-    """Run `[{tool, params}]` through batch_execute (chunks of 25); one entry per command with its
+    """Run `[{type, params}]` through `bridge.batch` (chunks of MAX_COMMANDS_PER_BATCH); one entry per command with its
     `result` object, or None when that command failed."""
     outcomes: list[dict | None] = []
-    for start in range(0, len(commands), MAX_COMMANDS_PER_BATCH_EXECUTE):
-        chunk = commands[start:start + MAX_COMMANDS_PER_BATCH_EXECUTE]
-        outcomes.extend(_batch_chunk(ctx, chunk))
+    for start in range(0, len(commands), MAX_COMMANDS_PER_BATCH):
+        chunk = commands[start:start + MAX_COMMANDS_PER_BATCH]
+        report = batch_report(connect_bridge(ctx), {"commands": chunk})
+        outcomes.extend(entry.get("result") if entry.get("ok") else None for entry in report.get("results", []))
     return outcomes
 
 
-def _batch_chunk(ctx: Context, chunk: list[dict]) -> list[dict | None]:
-    report = batch_report(connect_bridge(ctx), {"commands": chunk})
-    entries = report.get("results", [])
-    return [entry.get("result") if entry.get("callSucceeded") else None for entry in entries]
-
-
 def batch_report(client, params: dict) -> dict:
-    """Send one batch_execute; returns its report (`results` per command). A batch where some command
-    failed is a tool-level failure that still carries the per-command results; any other failure is raised."""
+    """Send one `bridge.batch`; returns its report: `results`, one `{ok, result}` or `{ok: false, error}` per command
+    that ran. A command's failure is in its entry; a refusal of the whole batch (too many commands) is raised."""
     try:
-        return client.request("batch_execute", params).get("data") or {}
+        return client.request(BATCH_WIRE_TYPE, params).get("data") or {}
     except PeerError as exc:
-        if exc.kind != "tool" or not isinstance(exc.data, dict) or "results" not in exc.data:
-            raise to_ucli_error(exc) from exc
-        return exc.data
+        raise to_ucli_error(exc) from exc
+
+
+def pending_of(result: dict) -> dict | None:
+    """The `pending` object of a reply (`{job_id, poll, interval_s}`), or None when the reply is final."""
+    pending = result.get("pending")
+    return pending if isinstance(pending, dict) else None
 
 
 def is_pending(result: dict) -> bool:
-    return result.get("_mcp_status") == PENDING_STATUS
+    return pending_of(result) is not None
 
 
 def _await_pending(ctx: Context, client, tool: str, result: dict) -> dict:
-    """Poll `tool` with action=status for the job the pending marker names, until it is no longer
-    pending (bounded by ctx.timeout). A pending marker without a job id is returned as is."""
+    """Poll the wire type the pending reply names with `{"job_id"}` until a reply is no longer pending (bounded by
+    ctx.timeout). A pending reply without a job id is returned as is."""
     deadline = time.monotonic() + ctx.timeout
-    while is_pending(result):
-        job_id = (result.get("data") or {}).get("job_id")
+    while (pending := pending_of(result)) is not None:
+        job_id = pending.get("job_id")
         if not job_id:
             return result
         if time.monotonic() >= deadline:
             raise PeerError("timeout", f"{tool} job {job_id} still running after {ctx.timeout:g}s")
-        time.sleep(float(result.get("_mcp_poll_interval") or 1.0))
-        result = client.request(tool, {"action": "status", "job_id": job_id})
+        time.sleep(float(pending.get("interval_s") or DEFAULT_POLL_SECONDS))
+        result = client.request(pending.get("poll") or tool, {"job_id": job_id})
     return result
 
 

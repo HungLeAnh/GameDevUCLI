@@ -1,0 +1,21 @@
+instanceID: 87500
+name: GoldenCube
+tag: Untagged
+layer: 0
+layerName: Default
+active: true
+activeInHierarchy: true
+isStatic: false
+transform:
+  position: (0,0,0)
+  localPosition: (0,0,0)
+  rotation: (0,0,0)
+  localRotation: (0,0,0)
+  scale: (1,1,1)
+  lossyScale: (1,1,1)
+componentTypes:
+  - Transform
+  - MeshFilter
+  - BoxCollider
+  - MeshRenderer
+path: GoldenCube

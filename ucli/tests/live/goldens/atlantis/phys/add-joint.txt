@@ -1,0 +1,3 @@
+jointType: FixedJoint
+instanceID: -66962
+gameObjectInstanceID: 87472

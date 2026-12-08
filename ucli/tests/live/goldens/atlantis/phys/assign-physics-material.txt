@@ -1,0 +1,3 @@
+gameObject: GoldenBody
+collider: BoxCollider
+materialPath: Assets/__ucli_golden/GoldenPhysMat.physicMaterial

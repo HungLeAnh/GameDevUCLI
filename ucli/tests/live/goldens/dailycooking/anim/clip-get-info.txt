@@ -1,0 +1,8 @@
+path: Assets/__ucli_golden/GoldenClip.anim
+name: GoldenClip
+length: 1
+frameRate: 30
+isLooping: false
+wrapMode: Default
+curveCount: 0
+eventCount: 0

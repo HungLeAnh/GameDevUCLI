@@ -12,6 +12,7 @@ import struct
 from .. import adb, project, runner, state
 from ..agent import DEVICE_AGENT_PORT, DEVICE_LOCAL_PORT
 from ..context import EXIT_FAILED, Context, Result, UcliError, usage_error
+from ..execute import EXEC_WIRE_TYPE
 from ..output import limit_lines
 from ..shots import write_shot
 from .dsl import flag, local_spec, opt, pos
@@ -138,8 +139,7 @@ def run_agent_define(ctx: Context, params: dict) -> Result:
     switch = params["switch"]
     if switch not in ("on", "off"):
         raise usage_error("agent-define takes on or off")
-    reply = runner.call_tool(ctx, "execute_code", {"action": "execute", "code": agent_define_code(switch == "on"),
-                                                   "safety_checks": True})
+    reply = runner.call_tool(ctx, EXEC_WIRE_TYPE, {"code": agent_define_code(switch == "on"), "safety_checks": True})
     data = reply.get("data") or {}
     defines = str(data.get("result") or "") if isinstance(data, dict) else ""
     lines = [f"{AGENT_DEFINE} {switch}", f"Android defines: {defines or '(none)'}"]

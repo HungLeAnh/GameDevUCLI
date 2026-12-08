@@ -1,0 +1,5 @@
+fromState: Idle
+toState: Run
+hasExitTime: true
+duration: 0.25
+conditionCount: 0

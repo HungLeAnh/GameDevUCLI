@@ -1,0 +1,3 @@
+parameterName: Speed
+parameterType: float
+totalParameters: 1

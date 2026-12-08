@@ -1,0 +1,2 @@
+removedCount: 1
+gameObjectInstanceID: 87472

@@ -1,0 +1,60 @@
+-
+  title: Project
+  typeName: UnityEditor.ProjectBrowser
+  isFocused: false
+  position:
+    x: 0
+    y: 634
+    width: 1465
+    height: 365
+  instanceID: 100004
+-
+  title: Inspector
+  typeName: UnityEditor.InspectorWindow
+  isFocused: false
+  position:
+    x: 1466
+    y: 73
+    width: 453
+    height: 926
+  instanceID: 100006
+-
+  title: Hierarchy
+  typeName: UnityEditor.SceneHierarchyWindow
+  isFocused: false
+  position:
+    x: 0
+    y: 73
+    width: 362
+    height: 540
+  instanceID: 100008
+-
+  title: Scene
+  typeName: UnityEditor.SceneView
+  isFocused: false
+  position:
+    x: 363
+    y: 73
+    width: 1101
+    height: 540
+  instanceID: 100010
+-
+  title: Game
+  typeName: UnityEditor.GameView
+  isFocused: false
+  position:
+    x: 507
+    y: 94
+    width: 1532
+    height: 790
+  instanceID: 100012
+-
+  title: Console
+  typeName: UnityEditor.ConsoleWindow
+  isFocused: false
+  position:
+    x: 2249
+    y: 726.5
+    width: 920
+    height: 250
+  instanceID: 100014

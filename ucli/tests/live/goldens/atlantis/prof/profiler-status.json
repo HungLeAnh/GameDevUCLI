@@ -1,0 +1,1 @@
+{"enabled": false, "recording": false, "log_file": null, "allocation_callstacks": false, "areas": {"CPU": false, "GPU": false, "Rendering": true, "Memory": true, "Audio": true, "Video": true, "Physics": true, "Physics2D": true, "NetworkMessages": true, "NetworkOperations": true, "UI": true, "UIDetails": true, "GlobalIllumination": true, "VirtualTexturing": true}}

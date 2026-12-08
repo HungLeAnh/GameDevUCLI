@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from tests.fakes import FakeBridge
 from ucli import cli, registry
 from ucli.registry import Arg, Spec
 
@@ -26,7 +27,7 @@ def sent_commands(bridge) -> list[tuple[str, dict]]:
 # ---- status -------------------------------------------------------------------------------
 
 def test_status_prints_one_line_with_version_port_play_and_compiling(fake_project, capsys):
-    fake_project.bridge.respond("get_editor_state", EDITOR_STATE)
+    fake_project.bridge.respond("status", EDITOR_STATE)
     code, out = run(capsys, "status")
     assert code == 0
     assert out == f"ready 2022.3.62f3 port={fake_project.bridge.port} play=yes compiling=no\n"
@@ -36,12 +37,12 @@ def test_status_reports_busy_while_compiling(fake_project, capsys):
     state = json.loads(json.dumps(EDITOR_STATE))
     state["compilation"]["is_compiling"] = True
     state["editor"]["play_mode"]["is_playing"] = False
-    fake_project.bridge.respond("get_editor_state", state)
+    fake_project.bridge.respond("status", state)
     code, out = run(capsys, "status")
     assert out == f"busy 2022.3.62f3 port={fake_project.bridge.port} play=no compiling=yes\n"
 
 
-def test_status_outside_a_project_exits_3_with_use_project_hint(tmp_path, status_dir, monkeypatch, capsys):
+def test_status_outside_a_project_exits_3_with_use_project_hint(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("UCLI_PROJECT", raising=False)
     code, out = run(capsys, "status")
@@ -50,43 +51,71 @@ def test_status_outside_a_project_exits_3_with_use_project_hint(tmp_path, status
 
 
 def test_project_flag_selects_the_project_from_anywhere(fake_project, tmp_path, monkeypatch, capsys):
-    fake_project.bridge.respond("get_editor_state", EDITOR_STATE)
+    fake_project.bridge.respond("status", EDITOR_STATE)
     monkeypatch.chdir(tmp_path)
     code, out = run(capsys, "--project", str(fake_project.root), "status")
     assert code == 0 and out.startswith("ready ")
 
 
-def test_no_editor_running_exits_3(fake_project, status_dir, capsys):
-    (status_dir / f"unity-mcp-status-{fake_project.hash}.json").unlink()
+def test_status_sends_the_status_wire_type_with_the_session_token(fake_project, capsys):
+    fake_project.bridge.respond("status", EDITOR_STATE)
+    run(capsys, "status")
+    envelope, = fake_project.bridge.envelopes
+    assert (envelope["type"], envelope["params"], envelope["token"]) == ("status", {}, fake_project.bridge.token)
+
+
+def test_status_with_the_editor_closed_says_not_running_and_exits_3(fake_project, capsys):
+    fake_project.bridge.quit()
+    code, out = run(capsys, "status")
+    assert (code, out) == (3, "error: Unity Editor not running for this project\n")
+
+
+def test_status_after_an_editor_crash_says_not_running_and_removes_the_stale_discovery_file(fake_project, capsys):
+    fake_project.bridge.crash()
+    code, out = run(capsys, "status")
+    assert (code, out) == (3, "error: Unity Editor not running for this project\n")
+    assert not fake_project.bridge.discovery_file.exists()
+
+
+def test_status_with_the_bridge_turned_off_says_disabled(fake_project, capsys):
+    fake_project.bridge.disable()
     code, out = run(capsys, "status")
     assert code == 3
-    assert out.startswith("error: ")
-    assert out.count("\n") <= 6
+    assert out.startswith("error: the ucli bridge is turned off in this Editor")
+
+
+def test_status_port_flag_overrides_discovery(fake_project, capsys):
+    with FakeBridge() as other:
+        other.token = fake_project.bridge.token  # the same Editor session, reached on another port
+        other.respond("status", EDITOR_STATE)
+        code, out = run(capsys, "--port", str(other.port), "status")
+    assert (code, out) == (0, f"ready 2022.3.62f3 port={other.port} play=yes compiling=no\n")
+    assert fake_project.bridge.requests == []
 
 
 # ---- call ---------------------------------------------------------------------------------
 
 def test_call_sends_values_as_json_when_valid_and_strings_otherwise(fake_project, capsys):
-    fake_project.bridge.respond("manage_gameobject", {})
-    run(capsys, "call", "manage_gameobject", "action=find", "name=Main Camera", "count=3",
+    fake_project.bridge.respond("go.find", {})
+    run(capsys, "call", "go.find", "searchTerm=Main Camera", "count=3",
         "ratio=1.5", "active=true", 'tags=["a","b"]', "empty=null", "path=/Root/Child")
     (tool, params), = fake_project.bridge.requests
-    assert tool == "manage_gameobject"
-    assert params == {"action": "find", "name": "Main Camera", "count": 3, "ratio": 1.5, "active": True,
+    assert tool == "go.find"
+    assert params == {"searchTerm": "Main Camera", "count": 3, "ratio": 1.5, "active": True,
                       "tags": ["a", "b"], "empty": None, "path": "/Root/Child"}
 
 
 def test_call_builds_nested_objects_from_dotted_keys(fake_project, capsys):
-    fake_project.bridge.respond("manage_components", {})
-    run(capsys, "call", "manage_components", "properties.speed=2", "properties.target.name=Boss", "action=set")
+    fake_project.bridge.respond("comp.set", {})
+    run(capsys, "call", "comp.set", "properties.speed=2", "properties.target.name=Boss", "target=Player")
     _, params = fake_project.bridge.requests[0]
-    assert params == {"properties": {"speed": 2, "target": {"name": "Boss"}}, "action": "set"}
+    assert params == {"properties": {"speed": 2, "target": {"name": "Boss"}}, "target": "Player"}
 
 
 def test_call_without_any_params_sends_empty_params(fake_project, capsys):
-    fake_project.bridge.respond("get_editor_state", {"a": 1})
-    run(capsys, "call", "get_editor_state")
-    assert fake_project.bridge.requests == [("get_editor_state", {})]
+    fake_project.bridge.respond("editor.state", {"a": 1})
+    run(capsys, "call", "editor.state")
+    assert fake_project.bridge.requests == [("editor.state", {})]
 
 
 def test_call_prints_compact_render_of_result_data(fake_project, capsys):
@@ -97,8 +126,8 @@ def test_call_prints_compact_render_of_result_data(fake_project, capsys):
 
 
 def test_call_prints_the_message_when_data_is_empty(fake_project, capsys):
-    fake_project.bridge.respond("manage_editor", None, "Entered play mode.")
-    code, out = run(capsys, "call", "manage_editor", "action=play")
+    fake_project.bridge.respond("editor.play", None, "Entered play mode.")
+    code, out = run(capsys, "call", "editor.play")
     assert (code, out) == (0, "Entered play mode.\n")
 
 
@@ -189,27 +218,32 @@ def feed_stdin(monkeypatch, text):
     monkeypatch.setattr("sys.stdin", io.StringIO(text))
 
 
-def test_consecutive_bridge_lines_are_sent_as_one_batch_execute(fake_project, monkeypatch, capsys):
+def test_consecutive_bridge_lines_are_sent_as_one_batch(fake_project, monkeypatch, capsys):
     bridge = fake_project.bridge
-    bridge.respond("manage_scene", {"scene": "Main"})
-    bridge.respond("manage_editor", None, "Entered play mode.")
-    feed_stdin(monkeypatch, "# set up\ncall manage_scene action=get_active\n\ncall manage_editor action=play\n")
+    bridge.respond("scene.active", {"scene": "Main"})
+    bridge.respond("editor.play", None, "Entered play mode.")
+    feed_stdin(monkeypatch, "# set up\ncall scene.active\n\ncall editor.play\n")
     code, out = run(capsys, "batch")
-    envelopes = bridge.requests_of("batch_execute")
+    envelopes = bridge.requests_of("bridge.batch")
     assert code == 0 and len(envelopes) == 1
-    assert envelopes[0]["commands"] == [
-        {"tool": "manage_scene", "params": {"action": "get_active"}},
-        {"tool": "manage_editor", "params": {"action": "play"}},
-    ]
-    assert envelopes[0]["failFast"] is False
+    assert envelopes[0]["commands"] == [{"type": "scene.active", "params": {}}, {"type": "editor.play", "params": {}}]
+    assert envelopes[0]["stop_on_error"] is False
     assert out == "[1] scene: Main\n[2] Entered play mode.\n"
+
+
+def test_a_spec_line_is_batched_under_its_wire_type_and_keys(fake_project, monkeypatch, capsys):
+    fake_project.bridge.respond("asset.info", {"path": "Assets/A.mat"})
+    feed_stdin(monkeypatch, "asset info Assets/A.mat --preview\n")
+    run(capsys, "batch")
+    assert fake_project.bridge.requests_of("bridge.batch")[0]["commands"] == [
+        {"type": "asset.info", "params": {"path": "Assets/A.mat", "generatePreview": True}}]
 
 
 def test_batch_runs_a_local_line_between_two_bridge_runs_in_order(fake_project, monkeypatch, capsys):
     bridge = fake_project.bridge
     bridge.respond("a", {"v": 1})
     bridge.respond("b", {"v": 2})
-    bridge.respond("get_editor_state", EDITOR_STATE)
+    bridge.respond("status", EDITOR_STATE)
     feed_stdin(monkeypatch, "call a\nstatus\ncall b\n")
     code, out = run(capsys, "batch")
     lines = out.splitlines()
@@ -217,7 +251,7 @@ def test_batch_runs_a_local_line_between_two_bridge_runs_in_order(fake_project, 
     assert lines[0] == "[1] v: 1"
     assert lines[1].startswith("[2] ready 2022.3.62f3")
     assert lines[2] == "[3] v: 2"
-    assert len(bridge.requests_of("batch_execute")) == 2
+    assert len(bridge.requests_of("bridge.batch")) == 2
     assert len(bridge.requests_of("a")) == 1 and len(bridge.requests_of("b")) == 1
 
 
@@ -238,10 +272,19 @@ def test_batch_marks_failed_lines_and_exits_1(fake_project, monkeypatch, capsys)
     code, out = run(capsys, "batch")
     assert code == 1
     assert out.splitlines() == ["[1] v: 1", "[2] error: boom", "[3] v: 3"]
-    assert bridge.requests_of("batch_execute")[0]["failFast"] is False
+    assert bridge.requests_of("bridge.batch")[0]["stop_on_error"] is False
 
 
-def test_stop_on_error_sets_fail_fast_and_reports_only_what_ran(fake_project, monkeypatch, capsys):
+def test_a_protocol_failure_of_one_command_is_that_lines_error(fake_project, monkeypatch, capsys):
+    bridge = fake_project.bridge
+    bridge.respond("a", {"v": 1})
+    feed_stdin(monkeypatch, "call a\ncall nope\ncall a\n")
+    code, out = run(capsys, "batch")
+    assert code == 1
+    assert out.splitlines() == ["[1] v: 1", "[2] error: unknown tool nope", "[3] v: 1"]
+
+
+def test_stop_on_error_sets_the_flag_and_reports_only_what_ran(fake_project, monkeypatch, capsys):
     bridge = fake_project.bridge
     bridge.respond("a", {"v": 1})
     bridge.respond_failure("b", "boom")
@@ -249,8 +292,9 @@ def test_stop_on_error_sets_fail_fast_and_reports_only_what_ran(fake_project, mo
     feed_stdin(monkeypatch, "call a\ncall b\ncall c\n")
     code, out = run(capsys, "batch", "--stop-on-error")
     assert code == 1
-    assert bridge.requests_of("batch_execute")[0]["failFast"] is True
+    assert bridge.requests_of("bridge.batch")[0]["stop_on_error"] is True
     assert out.splitlines() == ["[1] v: 1", "[2] error: boom"]
+    assert bridge.requests_of("c") == []
 
 
 def test_usage_error_on_any_line_aborts_before_anything_is_sent(fake_project, monkeypatch, capsys):
@@ -273,9 +317,18 @@ def test_batch_splits_runs_longer_than_the_bridge_limit(fake_project, monkeypatc
     fake_project.bridge.respond("a", {"v": 1})
     feed_stdin(monkeypatch, "call a\n" * 30)
     code, out = run(capsys, "batch")
-    sizes = [len(p["commands"]) for p in fake_project.bridge.requests_of("batch_execute")]
+    sizes = [len(p["commands"]) for p in fake_project.bridge.requests_of("bridge.batch")]
     assert code == 0 and sizes == [25, 5]
     assert out.splitlines()[-1] == "[30] v: 1"
+
+
+def test_stop_on_error_does_not_send_the_next_chunk(fake_project, monkeypatch, capsys):
+    fake_project.bridge.respond_failure("a", "boom")
+    feed_stdin(monkeypatch, "call a\n" * 30)
+    code, out = run(capsys, "batch", "--stop-on-error")
+    assert code == 1
+    assert len(fake_project.bridge.requests_of("bridge.batch")) == 1
+    assert out.splitlines() == ["[1] error: boom"]
 
 
 # ---- help ---------------------------------------------------------------------------------
@@ -283,12 +336,12 @@ def test_batch_splits_runs_longer_than_the_bridge_limit(fake_project, monkeypatc
 @pytest.fixture
 def demo_specs(monkeypatch):
     monkeypatch.setattr(registry, "_specs", dict(registry._specs))
-    registry.register(Spec(group="demo", name="spin", route="bridge", tool="manage_demo", action="spin",
+    registry.register(Spec(group="demo", name="spin", route="bridge", native=True,
                            help="Spin the demo", args=[
                                Arg("target", None, "pos", "str", required=True, help="what to spin"),
                                Arg("speed", None, "opt", "float", help="rpm"),
                                Arg("loop", None, "flag", "bool", help="keep going")]))
-    registry.register(Spec(group="demo", name="stop", route="bridge", tool="manage_demo", action="stop", help="Stop it"))
+    registry.register(Spec(group="demo", name="stop", route="bridge", native=True, help="Stop it"))
 
 
 def test_help_lists_every_group_on_one_line_each(capsys):
@@ -348,12 +401,12 @@ def test_importing_the_cli_and_core_specs_does_not_load_argparse():
 def test_option_and_flag_args_map_to_bridge_keys(demo_specs):
     spec = registry.find("demo", "spin")
     params = registry.parse_params(spec, ["cube", "--speed", "2.5", "--loop"])
-    assert params == {"action": "spin", "target": "cube", "speed": 2.5, "loop": True}
+    assert params == {"target": "cube", "speed": 2.5, "loop": True}
 
 
 def test_csv_and_json_arg_types_are_decoded(monkeypatch):
     monkeypatch.setattr(registry, "_specs", dict(registry._specs))
-    registry.register(Spec(group="demo2", name="x", route="bridge", tool="t", args=[
+    registry.register(Spec(group="demo2", name="x", route="bridge", native=True, args=[
         Arg("tags", None, "opt", "csv"), Arg("props", "properties", "opt", "json")]))
     params = registry.parse_params(registry.find("demo2", "x"), ["--tags", "a,b", "--props", '{"k": 1}'])
     assert params == {"tags": ["a", "b"], "properties": {"k": 1}}
@@ -369,12 +422,12 @@ def test_missing_required_positional_is_a_usage_error(demo_specs):
 # ---- option values reaching the tool ----------------------------------------------------------
 
 def test_an_explicit_false_for_a_boolean_option_is_sent_not_dropped():
-    spec = Spec(group="t", name=None, route="bridge", tool="t",
+    spec = Spec(group="t", name=None, route="bridge", native=True,
                 args=[Arg("active", "setActive", "opt", "bool"), Arg("force", "force", "flag", "bool")])
     assert registry.parse_params(spec, ["--active", "false"]) == {"setActive": False}
 
 
 def test_repeatable_kv_option_builds_a_nested_object_with_coerced_values():
-    spec = Spec(group="t", name=None, route="bridge", tool="t", args=[Arg("set", "props", "opt", "kv")])
+    spec = Spec(group="t", name=None, route="bridge", native=True, args=[Arg("set", "props", "opt", "kv")])
     params = registry.parse_params(spec, ["--set", "Light.range=3.5", "--set", "Light.enabled=true", "--set", "name=x"])
     assert params == {"props": {"Light": {"range": 3.5, "enabled": True}, "name": "x"}}

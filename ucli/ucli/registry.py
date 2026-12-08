@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Literal
 
 from .context import Context, Result, UcliError, usage_error
+from .loader import load_group
 
 Route = Literal["bridge", "agent", "local"]
 
@@ -40,8 +41,6 @@ class Spec:
     group: str                     # first word; for a top-level command this is the command itself
     name: str | None               # second word; None for a top-level command
     route: Route
-    tool: str | None = None        # bridge tool; None for `call` (tool comes from the arguments)
-    action: str | None = None      # sent as params["action"]
     args: list[Arg] = field(default_factory=list)
     fixed: dict = field(default_factory=dict)
     fmt: str = "auto"
@@ -50,6 +49,12 @@ class Spec:
     passthrough: bool = False      # everything after a bare `--` is handed to the handler untouched as "passthrough"
     raw_tail: bool = False         # no parsing at all: every remaining token is handed over as params["argv"]
     default_timeout: float | None = None  # seconds for a command that is slow by nature; --timeout still wins
+    native: bool = False           # served by ucli's own bridge: the request type is `wire_type`, no `tool` or `action`
+
+    @property
+    def wire_type(self) -> str:
+        """The request `type` on ucli's own bridge: the command itself, `<group>.<name>`, or `<group>` alone."""
+        return f"{self.group}.{self.name}" if self.name else self.group
 
 
 _specs: dict[tuple[str, str | None], Spec] = {}
@@ -77,8 +82,6 @@ def specs_of(group: str) -> list[Spec]:
 
 def resolve(argv: list[str]) -> tuple[Spec, list[str]]:
     """Pick the spec for `group [action] ...` from argv; returns it with the remaining arguments."""
-    from .groups import load_group  # lazy: only the needed group module is imported
-
     if not argv:
         raise usage_error("no command given (see: ucli help)")
     word = argv[0]
@@ -114,8 +117,6 @@ def _split_passthrough(spec: Spec, rest: list[str]) -> tuple[list[str], list[str
 
 def build_params(spec: Spec, ns: Any, extra: list[str]) -> dict:
     params = copy.deepcopy(spec.fixed)
-    if spec.action:
-        params.setdefault("action", spec.action)
     for arg in spec.args:
         value = getattr(ns, arg.dest, None)
         if value is None or (arg.kind == "flag" and value is False):

@@ -1,0 +1,11 @@
+instanceID: 54090
+probeCount: 18
+gridSize:
+  - 3
+  - 2
+  - 3
+spacing: 2
+position:
+  - 0
+  - 0
+  - 0

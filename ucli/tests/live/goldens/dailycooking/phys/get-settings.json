@@ -1,0 +1,1 @@
+{"dimension": "3d", "gravity": [0.0, -9.81, 0.0], "defaultContactOffset": 0.01, "sleepThreshold": 0.005, "defaultSolverIterations": 6, "defaultSolverVelocityIterations": 1, "bounceThreshold": 2.0, "defaultMaxAngularSpeed": 7.0, "queriesHitTriggers": true, "queriesHitBackfaces": false, "simulationMode": "FixedUpdate", "autoSyncTransforms": false}

@@ -1,0 +1,1 @@
+Set trail time to 2s

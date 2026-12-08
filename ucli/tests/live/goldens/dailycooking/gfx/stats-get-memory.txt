@@ -1,0 +1,6 @@
+totalAllocatedMB: 1147.25
+totalReservedMB: 2869.45
+totalUnusedReservedMB: 1722.2
+monoUsedMB: 114.3
+monoHeapMB: 246.88
+graphicsDriverMB: 133.43

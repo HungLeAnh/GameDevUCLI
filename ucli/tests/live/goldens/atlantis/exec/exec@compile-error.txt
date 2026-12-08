@@ -1,0 +1,2 @@
+error: Compilation failed
+L1: Unexpected symbol `bar'

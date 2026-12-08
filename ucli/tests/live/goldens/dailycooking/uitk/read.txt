@@ -1,0 +1,5 @@
+path: Assets/__ucli_golden/GoldenUi.uxml
+contents: <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False"><ui:Label name="title" text="Golden" /></ui:UXML>
+encodedContents: PHVpOlVYTUwgeG1sbnM6dWk9IlVuaXR5RW5naW5lLlVJRWxlbWVudHMiIGVkaXRvci1leHRlbnNpb24tbW9kZT0iRmFsc2UiPjx1aTpMYWJlbCBuYW1lPSJ0aXRsZSIgdGV4dD0iR29sZGVuIiAvPjwvdWk6VVhNTD4=
+contentsEncoded: true
+lengthBytes: 122

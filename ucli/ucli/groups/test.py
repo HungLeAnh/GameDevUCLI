@@ -1,4 +1,4 @@
-"""test: run Unity tests and follow the job (run_tests, get_test_job, get_tests)."""
+"""test: run Unity tests and follow the job (wire types test.run -> pending job, test.job, test.list)."""
 from __future__ import annotations
 
 import re
@@ -7,8 +7,10 @@ import time
 from .. import formatters, runner
 from ..context import EXIT_TESTS_FAILED, EXIT_TIMEOUT, Context, Result, UcliError
 from ..output import format_result
-from .dsl import bridge_spec, local_spec, opt, pos
+from .dsl import local_spec, native_spec, opt, pos
 
+RUN_WIRE_TYPE = "test.run"
+JOB_WIRE_TYPE = "test.job"
 JOB_POLL_SECONDS = 1.0
 TERMINAL_STATES = ("succeeded", "failed", "cancelled")
 RUN_ARG_KEYS = {"mode": "mode", "group": "groupNames", "category": "categoryNames", "assembly": "assemblyNames"}
@@ -20,10 +22,10 @@ def run_tests(ctx: Context, params: dict) -> Result:
     request = {RUN_ARG_KEYS[name]: value for name, value in params.items() if name in RUN_ARG_KEYS}
     request.update(_filter_request(params.get("filter") or [], request.get("groupNames") or []))
     request.update(_RESULT_DETAILS)
-    started = runner.call_tool(ctx, "run_tests", request).get("data") or {}
-    job_id = started.get("job_id")
+    started = runner.call_tool(ctx, RUN_WIRE_TYPE, request, follow=False)
+    job_id = (runner.pending_of(started) or {}).get("job_id") or (started.get("data") or {}).get("job_id")
     if not job_id:
-        raise UcliError("run_tests did not return a job id")
+        raise UcliError(f"{RUN_WIRE_TYPE} did not return a job id")
     label = ",".join(params.get("group") or []) or params.get("mode") or "EditMode"
     return follow_job(ctx, job_id, label)
 
@@ -44,10 +46,12 @@ def show_job(ctx: Context, params: dict) -> Result:
 
 
 def follow_job(ctx: Context, job_id: str, label: str) -> Result:
-    """Poll get_test_job every second until it is terminal; a timeout prints the job id so it can be resumed."""
+    """Poll test.job every second until the job is terminal (the job's own `pending` replies are followed here, so a
+    timeout can print the job id to resume with)."""
     deadline = time.monotonic() + ctx.timeout
     while True:
-        job = runner.call_tool(ctx, "get_test_job", {"job_id": job_id, **_RESULT_DETAILS}).get("data") or {}
+        reply = runner.call_tool(ctx, JOB_WIRE_TYPE, {"job_id": job_id, **_RESULT_DETAILS}, follow=False)
+        job = reply.get("data") or {}
         if job.get("status") in TERMINAL_STATES:
             return job_result(ctx, {**job, "label": label})
         if time.monotonic() >= deadline:
@@ -79,6 +83,8 @@ local_spec("test", "run", run_tests,
            help="run tests; prints `G: P pass / F fail / S skip (t s)` + failures; exit 5 on failures. --filter: a full name (has a `.`) is exact, a bare class or method name is a regex on names")
 local_spec("test", "job", show_job, [pos("id", help="job id from a timed-out `test run`")],
            help="resume following a test job")
-bridge_spec("test", "list", "get_tests", args=[opt("mode", help="EditMode|PlayMode"), opt("filter"),
-                                                opt("page-size", "page_size", type="int"), opt("cursor", type="int")],
+native_spec("test", "list", args=[opt("mode", help="EditMode|PlayMode"), opt("filter"),
+                                  opt("page-size", "page_size", type="int"), opt("cursor", type="int")],
             help="available tests")
+native_spec("test", "clear", args=[],
+            help="end a test job that can no longer finish (its run was killed) so `test run` works again")

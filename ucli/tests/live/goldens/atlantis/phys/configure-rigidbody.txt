@@ -1,0 +1,4 @@
+target: GoldenBody
+dimension: 3d
+changed:
+  - mass

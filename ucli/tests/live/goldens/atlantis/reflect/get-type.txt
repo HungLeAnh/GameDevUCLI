@@ -1,0 +1,73 @@
+found: true
+name: Transform
+full_name: UnityEngine.Transform
+namespace: UnityEngine
+assembly: UnityEngine.CoreModule
+base_class: Component
+interfaces:
+  - IEnumerable
+is_abstract: false
+is_sealed: false
+is_static: false
+is_enum: false
+is_interface: false
+members:
+  methods:
+    - DetachChildren
+    - Find
+    - FindChild
+    - GetChild
+    - GetChildCount
+    - GetEnumerator
+    - GetLocalPositionAndRotation
+    - GetPositionAndRotation
+    - GetSiblingIndex
+    - InverseTransformDirection
+    - InverseTransformDirections
+    - InverseTransformPoint
+    - InverseTransformPoints
+    - InverseTransformVector
+    - InverseTransformVectors
+    - IsChildOf
+    - LookAt
+    - Rotate
+    - RotateAround
+    - RotateAroundLocal
+    - SetAsFirstSibling
+    - SetAsLastSibling
+    - SetLocalPositionAndRotation
+    - SetParent
+    - SetPositionAndRotation
+    - SetSiblingIndex
+    - TransformDirection
+    - TransformDirections
+    - TransformPoint
+    - TransformPoints
+    - TransformVector
+    - TransformVectors
+    - Translate
+  properties:
+    - childCount
+    - eulerAngles
+    - forward
+    - hasChanged
+    - hierarchyCapacity
+    - hierarchyCount
+    - localEulerAngles
+    - localPosition
+    - localRotation
+    - localScale
+    - localToWorldMatrix
+    - lossyScale
+    - parent
+    - position
+    - right
+    - root
+    - rotation
+    - up
+    - worldToLocalMatrix
+obsolete_members:
+  - FindChild
+  - GetChildCount
+  - RotateAround
+  - RotateAroundLocal
