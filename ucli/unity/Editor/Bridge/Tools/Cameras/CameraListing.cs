@@ -55,9 +55,9 @@ namespace Ucli.Editor.Bridge.Tools
                 ["priority"] = CinemachineApi.ReadPriority(camera),
                 ["follow"] = Reference(follow),
                 ["lookAt"] = Reference(lookAt),
-                ["body"] = AnimationParams.TextOrNull(CinemachineApi.PipelineComponent(camera, "Body")?.GetType().Name),
-                ["aim"] = AnimationParams.TextOrNull(CinemachineApi.PipelineComponent(camera, "Aim")?.GetType().Name),
-                ["noise"] = AnimationParams.TextOrNull(CinemachineApi.PipelineComponent(camera, "Noise")?.GetType().Name),
+                ["body"] = ParamReader.TextOrNull(CinemachineApi.PipelineComponent(camera, "Body")?.GetType().Name),
+                ["aim"] = ParamReader.TextOrNull(CinemachineApi.PipelineComponent(camera, "Aim")?.GetType().Name),
+                ["noise"] = ParamReader.TextOrNull(CinemachineApi.PipelineComponent(camera, "Noise")?.GetType().Name),
                 ["extensions"] = extensions,
             };
         }
@@ -75,7 +75,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["exists"] = true,
                 ["gameObject"] = brain.gameObject.name,
                 ["instanceID"] = ObjectIds.Of(brain.gameObject),
-                ["activeCameraName"] = AnimationParams.TextOrNull(active ? activeName : null),
+                ["activeCameraName"] = ParamReader.TextOrNull(active ? activeName : null),
                 ["activeCameraID"] = activeId.HasValue ? new JValue(activeId.Value) : JValue.CreateNull(),
                 ["isBlending"] = CinemachineApi.Get(brain, "IsBlending") is bool blending && blending,
             };

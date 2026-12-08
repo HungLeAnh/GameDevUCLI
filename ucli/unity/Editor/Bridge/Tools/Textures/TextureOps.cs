@@ -263,7 +263,7 @@ namespace Ucli.Editor.Bridge.Tools
                 return false;
             }
             if (AssetPaths.TryNormalize(raw, out path)) return true;
-            failure = UcliToolResult.Fail($"Invalid path '{raw}': contains traversal sequences.");
+            failure = UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid path '{raw}': contains traversal sequences."));
             return false;
         }
     }

@@ -109,6 +109,14 @@ namespace Ucli.Tests
             Assert.AreEqual(0, active["objects"].Count());
         }
 
+        [Test]
+        public void FindReadsItsKeysInEitherSpelling()
+        {
+            var snake = (JObject)GameObjectOps.Find(P("{\"search_method\":\"by_name\",\"search_term\":\"Hidden\",\"include_inactive\":true}")).Data;
+
+            Assert.AreEqual(1, snake["objects"].Count());
+        }
+
         // ---- components ----
 
         [Test]
@@ -325,6 +333,20 @@ namespace Ucli.Tests
 
             Assert.IsFalse(result.IsSuccess);
             Assert.AreEqual("Target GameObject ('UcliGoldenNothing') not found using method 'default'.", result.Error);
+        }
+
+        [Test]
+        public void AModifyThatFailsPartWayLeavesTheObjectAsItWas()
+        {
+            var go = GameObject.Find("UcliTestRoot");
+            var before = go.transform.localPosition;
+
+            var result = GameObjectOps.Modify(P("{\"target\":\"UcliTestRoot\",\"name\":\"UcliHalfDone\",\"position\":[7,7,7],\"componentProperties\":{\"Rigidbody\":{\"mass\":2}}}"));
+
+            Assert.IsFalse(result.IsSuccess);
+            StringAssert.Contains("Rigidbody", result.Error);
+            Assert.AreEqual("UcliTestRoot", go.name);
+            Assert.AreEqual(before, go.transform.localPosition);
         }
 
         [Test]

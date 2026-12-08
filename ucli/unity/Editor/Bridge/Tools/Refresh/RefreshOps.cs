@@ -14,8 +14,6 @@ namespace Ucli.Editor.Bridge.Tools
     internal static class RefreshOps
     {
         public const string RequestedMessage = "Refresh requested.";
-        public const string TestsRunning = "tests_running";
-        public const int RetryAfterMs = 5000;
 
         /// <summary>The hint text MCP for Unity's refresh answered, kept for `--json` parity with the refresh golden.</summary>
         public const string Hint =
@@ -33,8 +31,7 @@ namespace Ucli.Editor.Bridge.Tools
                 || !TryChoice(parameters, "scope", Scopes, out var scope, out error)
                 || !TryChoice(parameters, "compile", CompileChoices, out var compile, out error))
                 return UcliToolResult.Fail(error);
-            if (editor.TestsRunning)
-                return UcliToolResult.Fail(TestsRunning, new JObject { ["reason"] = TestsRunning, ["retry_after_ms"] = RetryAfterMs });
+            if (editor.TestsRunning) return TestsBusy.Reply();
 
             var refreshes = scope != "scripts";
             if (refreshes) editor.Refresh(mode == "force");

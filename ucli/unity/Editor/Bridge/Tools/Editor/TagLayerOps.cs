@@ -18,7 +18,7 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static UcliToolResult TagAdd(JObject p)
         {
-            var tag = ParamReader.Text(p, "tagName");
+            var tag = ParamReader.TextOf(p, "tagName");
             if (string.IsNullOrWhiteSpace(tag)) return UcliToolResult.Fail("Tag name cannot be empty or whitespace.");
             if (InternalEditorUtility.tags.Contains(tag)) return UcliToolResult.Fail($"Tag '{tag}' already exists.");
             try
@@ -34,7 +34,7 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static UcliToolResult TagRemove(JObject p)
         {
-            var tag = ParamReader.Text(p, "tagName");
+            var tag = ParamReader.TextOf(p, "tagName");
             if (string.IsNullOrWhiteSpace(tag)) return UcliToolResult.Fail("Tag name cannot be empty or whitespace.");
             if (tag == "Untagged") return UcliToolResult.Fail("Cannot remove the built-in 'Untagged' tag.");
             if (!InternalEditorUtility.tags.Contains(tag)) return UcliToolResult.Fail($"Tag '{tag}' does not exist.");
@@ -63,7 +63,7 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static UcliToolResult LayerAdd(JObject p)
         {
-            var name = ParamReader.Text(p, "layerName");
+            var name = ParamReader.TextOf(p, "layerName");
             if (string.IsNullOrWhiteSpace(name)) return UcliToolResult.Fail("Layer name cannot be empty or whitespace.");
             using (var manager = OpenTagManager(out var layers))
             {
@@ -81,7 +81,7 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static UcliToolResult LayerRemove(JObject p)
         {
-            var name = ParamReader.Text(p, "layerName");
+            var name = ParamReader.TextOf(p, "layerName");
             if (string.IsNullOrWhiteSpace(name)) return UcliToolResult.Fail("Layer name cannot be empty or whitespace.");
             using (var manager = OpenTagManager(out var layers))
             {

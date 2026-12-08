@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -75,10 +76,10 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`path` (a scene file), `name` (a scene's name) or `buildIndex`, and `additive` -> `{path, name}`.</summary>
         public static UcliToolResult Load(JObject p)
         {
-            var additive = ParamReader.Flag(p, "additive") ?? false;
-            var path = ParamReader.Text(p, "path");
-            var name = ParamReader.Text(p, "name");
-            var buildIndex = ParamReader.Int(p, "buildIndex");
+            var additive = ParamReader.FlagOf(p, "additive") ?? false;
+            var path = ParamReader.TextOf(p, "path");
+            var name = ParamReader.TextOf(p, "name");
+            var buildIndex = ParamReader.IntOf(p, "buildIndex");
             if (string.IsNullOrEmpty(path) && string.IsNullOrEmpty(name) && !buildIndex.HasValue)
             {
                 return UcliToolResult.Fail("Give the scene to load: a 'path' (Assets/...unity), a 'name' or a 'buildIndex'.");
@@ -93,7 +94,7 @@ namespace Ucli.Editor.Bridge.Tools
                 }
                 path = scenes[buildIndex.Value].path;
             }
-            if (!TryScenePath(path, out path)) return UcliToolResult.Fail($"Scene file not found at '{ParamReader.Text(p, "path")}'.");
+            if (!TryScenePath(path, out path)) return UcliToolResult.Fail($"Scene file not found at '{ParamReader.TextOf(p, "path")}'.");
             if (!additive && AnySceneDirty()) return UcliToolResult.Fail(Unsaved);
             try
             {
@@ -111,7 +112,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var scene = SceneManager.GetActiveScene();
             if (!scene.IsValid()) return UcliToolResult.Fail("No valid scene is currently active to save.");
-            var requested = ParamReader.Text(p, "path");
+            var requested = ParamReader.TextOf(p, "path");
             string target;
             if (!string.IsNullOrEmpty(requested))
             {
@@ -143,12 +144,12 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`name`, `path` (a folder under Assets) -> `{path}`. Makes an empty scene, saves it and opens it.</summary>
         public static UcliToolResult Create(JObject p)
         {
-            var name = ParamReader.Text(p, "name");
+            var name = ParamReader.TextOf(p, "name");
             if (string.IsNullOrWhiteSpace(name)) return UcliToolResult.Fail("'name' parameter is required to create a scene.");
-            var folder = ParamReader.Text(p, "path") ?? "Assets/Scenes";
-            if (!AssetPaths.TryNormalize(folder, out folder)) return UcliToolResult.Fail($"Invalid folder '{ParamReader.Text(p, "path")}'.");
+            var folder = ParamReader.TextOf(p, "path") ?? "Assets/Scenes";
+            if (!AssetPaths.TryNormalize(folder, out folder)) return UcliToolResult.Fail($"Invalid folder '{ParamReader.TextOf(p, "path")}'.");
             var path = folder.TrimEnd('/') + "/" + (name.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) ? name : name + ".unity");
-            if (File.Exists(path)) return UcliToolResult.Fail($"A scene already exists at '{path}'.");
+            if (File.Exists(ProjectFiles.DiskPath(path))) return UcliToolResult.Fail($"A scene already exists at '{path}'.");
             if (AnySceneDirty()) return UcliToolResult.Fail("Open scenes have unsaved changes. Please save or discard changes before creating a new scene.");
             try
             {
@@ -165,13 +166,15 @@ namespace Ucli.Editor.Bridge.Tools
 
         /// <summary>
         /// `root` (a GameObject path, else every root), `depth` (levels, default 2), `pageSize` -> `{nodes, total, truncated}`.
-        /// A node is `{name, instanceID, activeSelf, componentTypes, childCount, children, moreChildren?}`.
+        /// A node is `{name, instanceID, activeSelf, componentTypes, childCount, children, moreChildren?}`. `pageSize` is one
+        /// budget for the whole answer, spent level by level (every root before any child): a node whose children did not all
+        /// fit says how many were left out in `moreChildren`; `truncated` says roots were left out.
         /// </summary>
         public static UcliToolResult Hierarchy(JObject p)
         {
-            var depth = Math.Max(1, ParamReader.Int(p, "depth") ?? DefaultHierarchyDepth);
-            var pageSize = Paging.PageSize(ParamReader.Int(p, "pageSize"), DefaultHierarchyPage, MaxHierarchyPage);
-            var root = ParamReader.Text(p, "root");
+            var depth = Math.Max(1, ParamReader.IntOf(p, "depth") ?? DefaultHierarchyDepth);
+            var pageSize = Paging.PageSize(ParamReader.IntOf(p, "pageSize"), DefaultHierarchyPage, MaxHierarchyPage);
+            var root = ParamReader.TextOf(p, "root");
             GameObject[] roots;
             if (string.IsNullOrEmpty(root))
             {
@@ -183,11 +186,37 @@ namespace Ucli.Editor.Bridge.Tools
                 if (start == null) return UcliToolResult.Fail($"no GameObject at '{root}'");
                 roots = new[] { start };
             }
-            var nodes = new JArray(roots.Take(pageSize).Select(go => Node(go, depth, pageSize)));
-            return UcliToolResult.Ok(new JObject { ["nodes"] = nodes, ["total"] = roots.Length, ["truncated"] = roots.Length > pageSize });
+            var budget = pageSize;
+            var nodes = new JArray();
+            var pending = new Queue<KeyValuePair<JObject, GameObject>>();
+            foreach (var go in roots.Take(budget))
+            {
+                var node = Node(go);
+                nodes.Add(node);
+                pending.Enqueue(new KeyValuePair<JObject, GameObject>(node, go));
+            }
+            budget -= nodes.Count;
+            for (var level = 1; level < depth && pending.Count > 0; level++)
+            {
+                var next = new Queue<KeyValuePair<JObject, GameObject>>();
+                foreach (var parent in pending)
+                {
+                    var transform = parent.Value.transform;
+                    var children = (JArray)parent.Key["children"];
+                    for (var i = 0; i < transform.childCount && budget > 0; i++, budget--)
+                    {
+                        var child = Node(transform.GetChild(i).gameObject);
+                        children.Add(child);
+                        next.Enqueue(new KeyValuePair<JObject, GameObject>(child, transform.GetChild(i).gameObject));
+                    }
+                    if (children.Count < transform.childCount) parent.Key["moreChildren"] = transform.childCount - children.Count;
+                }
+                pending = next;
+            }
+            return UcliToolResult.Ok(new JObject { ["nodes"] = nodes, ["total"] = roots.Length, ["truncated"] = roots.Length > nodes.Count });
         }
 
-        private static JObject Node(GameObject go, int depth, int pageSize)
+        private static JObject Node(GameObject go)
         {
             var transform = go.transform;
             var node = new JObject
@@ -199,10 +228,6 @@ namespace Ucli.Editor.Bridge.Tools
                 ["childCount"] = transform.childCount,
                 ["children"] = new JArray(),
             };
-            if (depth <= 1) return node;
-            var children = (JArray)node["children"];
-            for (var i = 0; i < transform.childCount && i < pageSize; i++) children.Add(Node(transform.GetChild(i).gameObject, depth - 1, pageSize));
-            if (transform.childCount > pageSize) node["moreChildren"] = transform.childCount - pageSize;
             return node;
         }
 
@@ -220,7 +245,7 @@ namespace Ucli.Editor.Bridge.Tools
             path = null;
             if (!AssetPaths.TryNormalize(raw, out var normalised)) return false;
             if (!normalised.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) normalised += ".unity";
-            if (!File.Exists(normalised)) return false;
+            if (!File.Exists(ProjectFiles.DiskPath(normalised))) return false;
             path = normalised;
             return true;
         }

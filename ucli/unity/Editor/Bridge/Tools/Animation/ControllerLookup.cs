@@ -10,17 +10,6 @@ namespace Ucli.Editor.Bridge.Tools
         public static bool TryController(JObject p, out AnimatorController controller, out string path, out UcliToolResult failure) =>
             AnimationAssets.TryLoad(p, "controllerPath", "AnimatorController", out controller, out path, out failure);
 
-        /// <summary>`layerIndex` (default 0), checked against the controller's layers.</summary>
-        public static bool TryLayerIndex(AnimatorController controller, JObject p, out int layerIndex, out UcliToolResult failure)
-        {
-            failure = null;
-            layerIndex = ParamReader.IntOf(p, "layerIndex") ?? 0;
-            var count = controller.layers.Length;
-            if (layerIndex >= 0 && layerIndex < count) return true;
-            failure = UcliToolResult.Fail($"Layer index {layerIndex} out of range (0-{count - 1})");
-            return false;
-        }
-
         /// <summary>The state with this name directly in the layer's root state machine; null when there is none.</summary>
         public static AnimatorState FindState(AnimatorStateMachine machine, string name)
         {

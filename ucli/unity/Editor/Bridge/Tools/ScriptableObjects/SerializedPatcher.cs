@@ -135,7 +135,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             changed = false;
             var value = patch["value"];
-            if (value == null || value.Type == JTokenType.Null || !TryInt(value, out var size) || size < 0)
+            if (value == null || value.Type == JTokenType.Null || !(ParamReader.IntValue(value) is int size) || size < 0)
             {
                 return Result(path, ArrayResize, false, null, "array_resize requires integer 'value'.");
             }
@@ -155,7 +155,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             if (string.Equals(op, ArrayResize, StringComparison.OrdinalIgnoreCase))
             {
-                if (!TryInt(patch["value"], out var size) || size < 0) return Checked(index, path, op, false, "array_resize requires non-negative integer 'value'.");
+                if (!(ParamReader.IntValue(patch["value"]) is int size) || size < 0) return Checked(index, path, op, false, "array_resize requires non-negative integer 'value'.");
                 var arrayPath = path.EndsWith(ArraySizeSuffix, StringComparison.Ordinal) ? path.Substring(0, path.Length - ArraySizeSuffix.Length) : path;
                 var array = serialized.FindProperty(arrayPath);
                 if (array == null) return Checked(index, path, op, false, $"Array not found: {arrayPath}");
@@ -205,18 +205,6 @@ namespace Ucli.Editor.Bridge.Tools
             serialized.ApplyModifiedProperties();
             serialized.Update();
             return true;
-        }
-
-        private static bool TryInt(JToken token, out int value)
-        {
-            value = 0;
-            if (token == null) return false;
-            if (token.Type == JTokenType.Integer)
-            {
-                value = token.Value<int>();
-                return true;
-            }
-            return int.TryParse(token.ToString(), out value);
         }
 
         private static JObject Result(string path, string op, bool ok, string type, string message)

@@ -164,7 +164,7 @@ namespace Ucli.Tests
         public void CinemachineOnlyCommandsSayTheyRequireThePackageWhenItIsMissing()
         {
             Assume.That(CinemachineApi.Installed, Is.False);
-            var table = Ucli.Editor.Bridge.BridgeHost.BuildToolTable();
+            var table = Ucli.Editor.Bridge.Tools.ToolCatalog.Build();
 
             foreach (var type in new[] { "ensure-brain", "get-brain-status", "set-body", "set-aim", "set-noise", "add-extension", "remove-extension", "set-blend", "force-camera", "release-override" })
             {

@@ -26,7 +26,7 @@ namespace Ucli.Editor.Bridge.Tools
                 UProfiler.logFile = logFile;
                 UProfiler.enableBinaryLog = true;
             }
-            if (GraphicsJson.BoolOf(ParamReader.Token(p, "enable_callstacks")) == true) UProfiler.enableAllocationCallstacks = true;
+            if (ParamReader.LenientBoolValue(ParamReader.Token(p, "enable_callstacks")) == true) UProfiler.enableAllocationCallstacks = true;
             var data = Session();
             return UcliToolResult.Ok(data, "Profiler started.");
         }
@@ -56,7 +56,7 @@ namespace Ucli.Editor.Bridge.Tools
             var updated = new JObject();
             foreach (var entry in areas.Properties())
             {
-                if (!GraphicsJson.TryEnum(entry.Name, out ProfilerArea area) || int.TryParse(entry.Name, out _))
+                if (!ParamReader.TryEnumValue(entry.Name, out ProfilerArea area) || int.TryParse(entry.Name, out _))
                 {
                     return UcliToolResult.Fail($"Unknown area '{entry.Name}'. Valid: {string.Join(", ", AreaNames)}");
                 }

@@ -115,6 +115,8 @@ namespace Ucli.Editor.Bridge.Tools
             private readonly Regex _companion;
             private readonly bool _onlyWithoutBreak;
 
+            public string Name { get; }
+
             public BlockedPattern(string name, string regex, bool onlyWithoutBreak = false, string companion = null)
             {
                 Name = name;
@@ -122,8 +124,6 @@ namespace Ucli.Editor.Bridge.Tools
                 _companion = companion == null ? null : new Regex(companion, RegexOptions.CultureInvariant);
                 _onlyWithoutBreak = onlyWithoutBreak;
             }
-
-            public string Name { get; }
 
             /// <param name="hasBreak">Whether the code (comments and string literals left out) has a `break;`.</param>
             public bool IsIn(string code, bool hasBreak) =>

@@ -28,7 +28,7 @@ namespace Ucli.Editor.Bridge.Tools
             table.Register("layer.list", TagLayerOps.LayerList);
             table.Register("layer.add", TagLayerOps.LayerAdd, "layerName");
             table.Register("layer.remove", TagLayerOps.LayerRemove, "layerName");
-            table.Register("close", CloseOps.Run);
+            table.Register(CloseOps.WireType, CloseOps.Run);
         }
     }
 }

@@ -25,6 +25,21 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void CreatingSavesOnlyItsOwnAssetNotOtherUnsavedOnes()
+        {
+            var otherPath = $"{TempFolder}/Other.mat";
+            var other = new UnityEngine.Material(UnityEngine.Shader.Find("Hidden/InternalErrorShader"));
+            UnityEditor.AssetDatabase.CreateAsset(other, otherPath);
+            other.renderQueue = 2999;
+            UnityEditor.EditorUtility.SetDirty(other);
+
+            var result = PanelSettingsOps.Create(new JObject { ["path"] = $"{TempFolder}/Saved.asset" });
+
+            Assert.IsTrue(result.IsSuccess, result.Error);
+            Assert.IsTrue(UnityEditor.EditorUtility.IsDirty(other), "an unrelated dirty asset was saved");
+        }
+
+        [Test]
         public void CreateAddsTheAssetExtensionAndRefusesAnExistingAsset()
         {
             var result = PanelSettingsOps.Create(JObject.Parse($"{{\"path\":\"{TempFolder}/P2\"}}"));

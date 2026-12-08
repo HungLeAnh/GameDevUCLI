@@ -44,7 +44,7 @@ namespace Ucli.Editor.Bridge.Tools
             ClipOps.ApplyLoopSettings(clip, loop, duration);
             Build(clip, preset, duration, amplitude, offset);
             AssetDatabase.CreateAsset(clip, path);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(clip);
 
             var suffix = offset != Vector3.zero ? $" (offset: {offset})" : "";
             return UcliToolResult.Ok(new JObject

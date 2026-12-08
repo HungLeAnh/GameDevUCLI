@@ -29,7 +29,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var sun = RenderSettings.sun;
             var ambient = Ambient();
-            ambient.Property("intensity").AddBeforeSelf(new JProperty("ambientLight", GraphicsJson.Of(RenderSettings.ambientLight)));
+            ambient.Property("intensity").AddBeforeSelf(new JProperty("ambientLight", JsonValues.Of(RenderSettings.ambientLight)));
             var data = new JObject
             {
                 ["skybox"] = Skybox(RenderSettings.skybox),
@@ -37,7 +37,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["fog"] = Fog(),
                 ["reflection"] = Reflection(),
                 ["sun"] = sun != null ? new JObject { ["name"] = sun.gameObject.name, ["instanceID"] = ObjectIds.Of(sun.gameObject) } : (JToken)JValue.CreateNull(),
-                ["subtractiveShadowColor"] = GraphicsJson.Of(RenderSettings.subtractiveShadowColor),
+                ["subtractiveShadowColor"] = JsonValues.Of(RenderSettings.subtractiveShadowColor),
             };
             return UcliToolResult.Ok(data, "Environment settings retrieved.");
         }
@@ -75,7 +75,7 @@ namespace Ucli.Editor.Bridge.Tools
             EditorUtility.SetDirty(material);
             if (AssetDatabase.GetAssetPath(material).StartsWith("Assets/", StringComparison.Ordinal)) AssetDatabase.SaveAssetIfDirty(material);
             SceneChanges.MarkActiveSceneDirty();
-            var data = new JObject { ["material"] = material.name, ["set"] = GraphicsJson.Strings(set), ["failed"] = GraphicsJson.Strings(failed) };
+            var data = new JObject { ["material"] = material.name, ["set"] = JsonValues.Strings(set), ["failed"] = JsonValues.Strings(failed) };
             return UcliToolResult.Ok(data, $"Set {set.Count} property(ies) on skybox material '{material.name}'.");
         }
 
@@ -194,13 +194,13 @@ namespace Ucli.Editor.Bridge.Tools
             switch (type)
             {
                 case ShaderPropertyType.Color:
-                    return GraphicsJson.Of(material.GetColor(name));
+                    return JsonValues.Of(material.GetColor(name));
                 case ShaderPropertyType.Float:
                 case ShaderPropertyType.Range:
                     return new JValue(material.GetFloat(name));
                 case ShaderPropertyType.Vector:
                     var vector = material.GetVector(name);
-                    return GraphicsJson.Floats(vector.x, vector.y, vector.z, vector.w);
+                    return JsonValues.Floats(vector.x, vector.y, vector.z, vector.w);
                 case ShaderPropertyType.Texture:
                     var texture = material.GetTexture(name);
                     return texture != null ? AssetDatabase.GetAssetPath(texture) : null;
@@ -263,9 +263,9 @@ namespace Ucli.Editor.Bridge.Tools
         private static JObject Ambient() => new JObject
         {
             ["mode"] = RenderSettings.ambientMode.ToString(),
-            ["skyColor"] = GraphicsJson.Of(RenderSettings.ambientSkyColor),
-            ["equatorColor"] = GraphicsJson.Of(RenderSettings.ambientEquatorColor),
-            ["groundColor"] = GraphicsJson.Of(RenderSettings.ambientGroundColor),
+            ["skyColor"] = JsonValues.Of(RenderSettings.ambientSkyColor),
+            ["equatorColor"] = JsonValues.Of(RenderSettings.ambientEquatorColor),
+            ["groundColor"] = JsonValues.Of(RenderSettings.ambientGroundColor),
             ["intensity"] = new JValue(RenderSettings.ambientIntensity),
         };
 
@@ -273,7 +273,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             ["enabled"] = RenderSettings.fog,
             ["mode"] = RenderSettings.fogMode.ToString(),
-            ["color"] = GraphicsJson.Of(RenderSettings.fogColor),
+            ["color"] = JsonValues.Of(RenderSettings.fogColor),
             ["density"] = new JValue(RenderSettings.fogDensity),
             ["startDistance"] = new JValue(RenderSettings.fogStartDistance),
             ["endDistance"] = new JValue(RenderSettings.fogEndDistance),

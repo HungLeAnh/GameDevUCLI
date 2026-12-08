@@ -39,7 +39,7 @@ namespace Ucli.Editor.Bridge.Tools
             ApplyLoopSettings(clip, loop, length);
             AssetDatabase.CreateAsset(clip, path);
             if (loop) SetWrapModeLoop(clip);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(clip);
 
             return UcliToolResult.Ok(new JObject
             {
@@ -114,10 +114,10 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 var key = item as JObject;
                 if (key == null) return UcliToolResult.Fail("Each key must be an object with 'time' and 'value' (Vector3 array)");
-                var time = key["time"] != null ? AnimationParams.ToFloat(key["time"], "time") : 0f;
+                var time = key["time"] != null ? ParamReader.RequireFloat(key["time"], "time") : 0f;
                 var value = key["value"] as JArray;
                 if (value == null || value.Count < 3) return UcliToolResult.Fail($"Key at time {AnimationParams.Num(time)}: 'value' must be a 3-element array [x, y, z]");
-                for (var axis = 0; axis < 3; axis++) axes[axis].Add(new Keyframe(time, AnimationParams.ToFloat(value[axis], "value")));
+                for (var axis = 0; axis < 3; axis++) axes[axis].Add(new Keyframe(time, ParamReader.RequireFloat(value[axis], "value")));
             }
 
             property = CanonicalVectorProperty(property);
@@ -166,7 +166,7 @@ namespace Ucli.Editor.Bridge.Tools
             legacy = Undo.AddComponent<Animation>(go);
             var converted = AssignLegacy(legacy, clip);
             EditorUtility.SetDirty(go);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(clip);
             var added = converted ? " Warning: clip was converted to legacy and will not be usable in Mecanim/BlendTrees." : "";
             return UcliToolResult.Ok(null, $"Added Animation component and assigned clip '{clip.name}' to '{go.name}'.{added}");
         }
@@ -299,17 +299,17 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 if (item is JArray pair && pair.Count >= 2)
                 {
-                    keyframes.Add(new Keyframe(AnimationParams.ToFloat(pair[0], "time"), AnimationParams.ToFloat(pair[1], "value")));
+                    keyframes.Add(new Keyframe(ParamReader.RequireFloat(pair[0], "time"), ParamReader.RequireFloat(pair[1], "value")));
                 }
                 else if (item is JObject full)
                 {
                     var keyframe = new Keyframe(
-                        full["time"] != null ? AnimationParams.ToFloat(full["time"], "time") : 0f,
-                        full["value"] != null ? AnimationParams.ToFloat(full["value"], "value") : 0f);
-                    if (full["inTangent"] != null) keyframe.inTangent = AnimationParams.ToFloat(full["inTangent"], "inTangent");
-                    if (full["outTangent"] != null) keyframe.outTangent = AnimationParams.ToFloat(full["outTangent"], "outTangent");
-                    if (full["inWeight"] != null) keyframe.inWeight = AnimationParams.ToFloat(full["inWeight"], "inWeight");
-                    if (full["outWeight"] != null) keyframe.outWeight = AnimationParams.ToFloat(full["outWeight"], "outWeight");
+                        full["time"] != null ? ParamReader.RequireFloat(full["time"], "time") : 0f,
+                        full["value"] != null ? ParamReader.RequireFloat(full["value"], "value") : 0f);
+                    if (full["inTangent"] != null) keyframe.inTangent = ParamReader.RequireFloat(full["inTangent"], "inTangent");
+                    if (full["outTangent"] != null) keyframe.outTangent = ParamReader.RequireFloat(full["outTangent"], "outTangent");
+                    if (full["inWeight"] != null) keyframe.inWeight = ParamReader.RequireFloat(full["inWeight"], "inWeight");
+                    if (full["outWeight"] != null) keyframe.outWeight = ParamReader.RequireFloat(full["outWeight"], "outWeight");
                     keyframes.Add(keyframe);
                 }
             }
@@ -368,7 +368,7 @@ namespace Ucli.Editor.Bridge.Tools
             legacy.AddClip(clip, clip.name);
             legacy.playAutomatically = true;
             EditorUtility.SetDirty(legacy);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(clip);
             return converted;
         }
 

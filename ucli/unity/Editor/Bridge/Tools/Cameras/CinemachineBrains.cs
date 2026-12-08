@@ -48,7 +48,7 @@ namespace Ucli.Editor.Bridge.Tools
             var style = CameraParams.Text(p, "defaultBlendStyle");
             var duration = CameraParams.Float(p, "defaultBlendDuration");
             if (style != null || (duration.HasValue && duration.Value >= 0)) WriteDefaultBlend(brain, style, duration);
-            GameObjectOps.MarkDirty(camera.gameObject);
+            SceneChanges.MarkDirty(camera.gameObject);
 
             var data = CameraOps.InstanceReply(camera.gameObject);
             data["alreadyExisted"] = false;
@@ -66,10 +66,10 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 ["gameObject"] = brain.gameObject.name,
                 ["instanceID"] = ObjectIds.Of(brain.gameObject),
-                ["activeCameraName"] = AnimationParams.TextOrNull(hasActive ? name : null),
+                ["activeCameraName"] = ParamReader.TextOrNull(hasActive ? name : null),
                 ["activeCameraID"] = id.HasValue ? new JValue(id.Value) : JValue.CreateNull(),
                 ["isBlending"] = CinemachineApi.Get(brain, "IsBlending") is bool blending && blending,
-                ["blendDescription"] = AnimationParams.TextOrNull(blend == null ? null : CinemachineApi.Get(blend, "Description") as string),
+                ["blendDescription"] = ParamReader.TextOrNull(blend == null ? null : CinemachineApi.Get(blend, "Description") as string),
             });
         }
 
@@ -83,7 +83,7 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 return UcliToolResult.Fail("Could not find DefaultBlend property on CinemachineBrain.");
             }
-            GameObjectOps.MarkDirty(brain.gameObject);
+            SceneChanges.MarkDirty(brain.gameObject);
             return UcliToolResult.Ok(CameraOps.InstanceReply(brain.gameObject), "Default blend configured on CinemachineBrain.");
         }
 
@@ -126,9 +126,21 @@ namespace Ucli.Editor.Bridge.Tools
             if (_overrideId < 0) return UcliToolResult.Ok(null, "No active camera override to release.");
             var method = brain.GetType().GetMethod("ReleaseCameraOverride", BindingFlags.Public | BindingFlags.Instance);
             var released = _overrideId;
+            if (method == null)
+            {
+                _overrideId = -1;
+                return UcliToolResult.Ok(null, "Override state cleared.");
+            }
+            try
+            {
+                method.Invoke(brain, new object[] { released });
+            }
+            catch (Exception ex) when (ex is TargetInvocationException || ex is ArgumentException)
+            {
+                var reason = ex is TargetInvocationException inner && inner.InnerException != null ? inner.InnerException.Message : ex.Message;
+                return UcliToolResult.Fail($"Could not release camera override {released}: {reason}");
+            }
             _overrideId = -1;
-            if (method == null) return UcliToolResult.Ok(null, "Override state cleared.");
-            method.Invoke(brain, new object[] { released });
             return UcliToolResult.Ok(new JObject { ["releasedOverrideId"] = released }, "Camera override released.");
         }
 

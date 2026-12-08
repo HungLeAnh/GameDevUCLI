@@ -141,7 +141,7 @@ namespace Ucli.Editor.Bridge.Tools
                     Save();
                 }
             }
-            var data = PackageJobStore.Describe(job);
+            var data = job.ToRecord();
             switch (job.Status)
             {
                 case PackageJob.Running:

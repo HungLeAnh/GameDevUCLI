@@ -63,7 +63,12 @@ namespace Ucli.Editor.Bridge.Tools
                 switch (material.shader.GetPropertyType(material.shader.FindPropertyIndex(property)))
                 {
                     case ShaderPropertyType.Color:
-                        material.SetColor(property, value.ToObject<Color>(UnityJson.Serializer));
+                        if (!ColorParsing.TryParse(value, out var color, out var colorError))
+                        {
+                            error = $"Could not set shader property '{property}': {colorError}";
+                            return false;
+                        }
+                        material.SetColor(property, color);
                         return true;
                     case ShaderPropertyType.Vector:
                         material.SetVector(property, value.ToObject<Vector4>(UnityJson.Serializer));

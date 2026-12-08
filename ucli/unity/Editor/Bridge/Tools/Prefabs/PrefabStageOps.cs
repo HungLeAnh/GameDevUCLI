@@ -22,7 +22,7 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`prefabPath` -> `{assetPath, guid, prefabType, rootObjectName, rootComponentTypes, childCount, isVariant, parentPrefab}`.</summary>
         public static UcliToolResult Info(JObject p)
         {
-            var raw = ParamReader.Text(p, "prefabPath");
+            var raw = ParamReader.TextOf(p, "prefabPath");
             if (string.IsNullOrEmpty(raw)) return UcliToolResult.Fail("'prefabPath' parameter is required for get_info.");
             if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail($"Invalid prefab path: '{raw}'.");
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -54,17 +54,17 @@ namespace Ucli.Editor.Bridge.Tools
         /// </summary>
         public static UcliToolResult Create(JObject p)
         {
-            var target = ParamReader.Text(p, "target");
-            var raw = ParamReader.Text(p, "prefabPath");
+            var target = ParamReader.TextOf(p, "target");
+            var raw = ParamReader.TextOf(p, "prefabPath");
             if (string.IsNullOrEmpty(target)) return UcliToolResult.Fail("'target' parameter is required for create_from_gameobject.");
             if (string.IsNullOrWhiteSpace(raw)) return UcliToolResult.Fail("'prefabPath' parameter is required for create_from_gameobject.");
-            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail($"Invalid prefab path (path traversal detected): '{raw}'");
+            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid prefab path (path traversal detected): '{raw}'"));
             if (!path.EndsWith(PrefabExtension, StringComparison.OrdinalIgnoreCase)) path += PrefabExtension;
             if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) return UcliToolResult.Fail($"Prefab path must be within the Assets folder. Got: '{path}'");
 
-            var includeInactive = ParamReader.Flag(p, "searchInactive") ?? false;
-            var overwrite = ParamReader.Flag(p, "allowOverwrite") ?? false;
-            var unlink = ParamReader.Flag(p, "unlinkIfInstance") ?? false;
+            var includeInactive = ParamReader.FlagOf(p, "searchInactive") ?? false;
+            var overwrite = ParamReader.FlagOf(p, "allowOverwrite") ?? false;
+            var unlink = ParamReader.FlagOf(p, "unlinkIfInstance") ?? false;
 
             var source = TargetResolver.Find(TargetResolver.ByName, target, includeInactive, 1).FirstOrDefault()
                          ?? TargetResolver.Find(TargetResolver.ByPath, target, includeInactive, 1).FirstOrDefault();
@@ -84,16 +84,27 @@ namespace Ucli.Editor.Bridge.Tools
             if (!overwrite && existed) path = AssetDatabase.GenerateUniqueAssetPath(path);
             AssetPaths.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
 
+            GameObject unpacked = null;
+            GameObject formerAsset = null;
             try
             {
                 if (wasInstance)
                 {
                     var root = PrefabUtility.GetOutermostPrefabInstanceRoot(source);
-                    if (root != null) PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    if (root != null)
+                    {
+                        formerAsset = PrefabUtility.GetCorrespondingObjectFromSource(root);
+                        PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                        unpacked = root;
+                    }
                 }
                 var persisted = PersistRuntimeMaterials(source, path);
                 var instance = PrefabUtility.SaveAsPrefabAssetAndConnect(source, path, InteractionMode.AutomatedAction);
-                if (instance == null) return UcliToolResult.Fail($"Failed to create prefab asset at '{path}'.");
+                if (instance == null)
+                {
+                    Relink(unpacked, formerAsset);
+                    return UcliToolResult.Fail($"Failed to create prefab asset at '{path}'.");
+                }
                 // As MCP: the new prefab asset ends up selected, and the open undo group keeps its name (no "Select ...").
                 var groupName = Undo.GetCurrentGroupName();
                 Selection.activeGameObject = instance;
@@ -112,16 +123,39 @@ namespace Ucli.Editor.Bridge.Tools
             }
             catch (Exception ex)
             {
+                Relink(unpacked, formerAsset);
                 return UcliToolResult.Fail($"Error saving prefab asset: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Puts back the prefab link an `--unlink` removed when the save then failed: the scene object is an instance of its
+        /// former prefab again, its differing values kept as overrides. Nothing to do when nothing was unpacked.
+        /// </summary>
+        private static void Relink(GameObject unpacked, GameObject formerAsset)
+        {
+            if (unpacked == null || formerAsset == null || PrefabUtility.IsPartOfPrefabInstance(unpacked)) return;
+            try
+            {
+                var settings = new ConvertToPrefabInstanceSettings
+                {
+                    objectMatchMode = ObjectMatchMode.ByHierarchy,
+                    recordPropertyOverridesOfMatches = true,
+                };
+                PrefabUtility.ConvertToPrefabInstance(unpacked, formerAsset, settings, InteractionMode.AutomatedAction);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[ucli prefab] Could not relink '{unpacked.name}' to its prefab after a failed save: {ex.Message}");
             }
         }
 
         /// <summary>`prefabPath` -> opens the prefab in the prefab stage, in isolation.</summary>
         public static UcliToolResult Open(JObject p)
         {
-            var raw = ParamReader.Text(p, "prefabPath");
+            var raw = ParamReader.TextOf(p, "prefabPath");
             if (string.IsNullOrWhiteSpace(raw)) return UcliToolResult.Fail("'prefabPath' parameter is required for open_prefab_stage.");
-            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail($"Invalid prefab path (path traversal detected): '{raw}'.");
+            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid prefab path (path traversal detected): '{raw}'."));
             if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) return UcliToolResult.Fail($"Prefab path must be within the Assets folder. Got: '{path}'.");
             if (!path.EndsWith(PrefabExtension, StringComparison.OrdinalIgnoreCase)) return UcliToolResult.Fail($"Prefab path must end with '.prefab'. Got: '{path}'.");
             if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return UcliToolResult.Fail($"Prefab asset not found at '{path}'.");
@@ -162,7 +196,7 @@ namespace Ucli.Editor.Bridge.Tools
             var path = stage.assetPath;
             try
             {
-                if (ParamReader.Flag(p, "saveBeforeClose") ?? false)
+                if (ParamReader.FlagOf(p, "saveBeforeClose") ?? false)
                 {
                     if (!TrySave(stage, out var error)) return UcliToolResult.Fail(error);
                 }

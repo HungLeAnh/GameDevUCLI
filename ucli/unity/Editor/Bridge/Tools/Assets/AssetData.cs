@@ -21,7 +21,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (string.IsNullOrEmpty(path)) return false;
             // The database keeps answering a GUID for a path that was just deleted, so the disk decides (a package's files
             // are not under the project folder: those the database knows).
-            var disk = DiskPath(path);
+            var disk = ProjectFiles.DiskPath(path);
             if (File.Exists(disk) || Directory.Exists(disk)) return true;
             return path.StartsWith("Packages/", StringComparison.OrdinalIgnoreCase)
                    && (!string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(path)) || AssetDatabase.IsValidFolder(path));
@@ -46,17 +46,12 @@ namespace Ucli.Editor.Bridge.Tools
                 ["fileName"] = Path.GetFileName(path),
                 ["isFolder"] = AssetDatabase.IsValidFolder(path),
                 ["instanceID"] = asset == null ? 0 : ObjectIds.Of(asset),
-                ["lastWriteTimeUtc"] = File.GetLastWriteTimeUtc(DiskPath(path)).ToString(RoundTripFormat, CultureInfo.InvariantCulture),
+                ["lastWriteTimeUtc"] = File.GetLastWriteTimeUtc(ProjectFiles.DiskPath(path)).ToString(RoundTripFormat, CultureInfo.InvariantCulture),
                 ["previewBase64"] = previewBase64 == null ? JValue.CreateNull() : new JValue(previewBase64),
                 ["previewWidth"] = previewWidth,
                 ["previewHeight"] = previewHeight,
             };
         }
-
-        /// <summary>The file or folder an asset path names, on disk.</summary>
-        public static string DiskPath(string assetPath) => Path.Combine(ProjectRoot, assetPath);
-
-        public static string ProjectRoot => Path.GetDirectoryName(Application.dataPath);
 
         /// <summary>
         /// A PNG of the asset's preview. Unity builds previews in the background, so the first ask can find none: the caller

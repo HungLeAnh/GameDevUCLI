@@ -25,7 +25,7 @@ namespace Ucli.Editor.Bridge.Tools
                 return UcliToolResult.Fail($"AnimatorController already exists at '{path}'. Delete it first or use a different path.");
             }
             var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(controller);
             return UcliToolResult.Ok(new JObject
             {
                 ["path"] = path,
@@ -137,7 +137,7 @@ namespace Ucli.Editor.Bridge.Tools
                     var condition = item as JObject;
                     var parameter = condition?["parameter"]?.ToString();
                     if (string.IsNullOrEmpty(parameter)) continue;
-                    var threshold = condition["threshold"] != null ? AnimationParams.ToFloat(condition["threshold"], "threshold") : 0f;
+                    var threshold = condition["threshold"] != null ? ParamReader.RequireFloat(condition["threshold"], "threshold") : 0f;
                     transition.AddCondition(ConditionMode(condition["mode"]?.ToString()), threshold, parameter);
                     conditionCount++;
                 }
@@ -180,9 +180,9 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 var all = controller.parameters;
                 var added = all[all.Length - 1];
-                if (type == AnimatorControllerParameterType.Float) added.defaultFloat = AnimationParams.ToFloat(defaultValue, "defaultValue");
-                else if (type == AnimatorControllerParameterType.Int) added.defaultInt = AnimationParams.ToInt(defaultValue, "defaultValue");
-                else if (type == AnimatorControllerParameterType.Bool) added.defaultBool = AnimationParams.ToBool(defaultValue, "defaultValue");
+                if (type == AnimatorControllerParameterType.Float) added.defaultFloat = ParamReader.RequireFloat(defaultValue, "defaultValue");
+                else if (type == AnimatorControllerParameterType.Int) added.defaultInt = ParamReader.RequireInt(defaultValue, "defaultValue");
+                else if (type == AnimatorControllerParameterType.Bool) added.defaultBool = ParamReader.RequireBool(defaultValue, "defaultValue");
                 controller.parameters = all;
             }
             AnimationAssets.Save(controller);
@@ -206,7 +206,7 @@ namespace Ucli.Editor.Bridge.Tools
             Undo.RecordObject(animator, "Assign AnimatorController");
             animator.runtimeAnimatorController = controller;
             EditorUtility.SetDirty(go);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(controller);
             return UcliToolResult.Ok(new JObject
             {
                 ["gameObject"] = go.name,
@@ -366,8 +366,8 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 var position = ParamReader.Structured(p, "position") as JArray;
                 if (position == null || position.Count < 2) return UcliToolResult.Fail("'position' is required for 2D blend trees as [x, y]");
-                var x = AnimationParams.ToFloat(position[0], "position");
-                var y = AnimationParams.ToFloat(position[1], "position");
+                var x = ParamReader.RequireFloat(position[0], "position");
+                var y = ParamReader.RequireFloat(position[1], "position");
                 tree.AddChild(clip, new Vector2(x, y));
                 data = new JObject { ["position"] = new JObject { ["x"] = x, ["y"] = y } };
                 message = $"Added clip '{clip.name}' to blend tree '{stateName}' at position ({AnimationParams.Num(x)}, {AnimationParams.Num(y)})";

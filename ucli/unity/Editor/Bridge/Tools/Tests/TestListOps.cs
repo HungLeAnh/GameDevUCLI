@@ -27,9 +27,9 @@ namespace Ucli.Editor.Bridge.Tools
             if (!TestModes.TryParse(parameters?["mode"], null, out var mode, out var error)) return UcliToolResult.Fail(error);
 
             var modes = mode.HasValue ? new[] { mode.Value } : new[] { TestMode.EditMode, TestMode.PlayMode };
-            var pageSize = Paging.PageSize(Paging.IntOf(parameters?["page_size"]), Paging.DefaultPageSize, Paging.MaxPageSize);
+            var pageSize = Paging.PageSize(ParamReader.IntValue(parameters?["page_size"]), Paging.DefaultPageSize, Paging.MaxPageSize);
             var job = new TestListJob(Guid.NewGuid().ToString("N"), modes, parameters?["filter"]?.ToString(),
-                Paging.IntOf(parameters?["cursor"]) ?? 0, pageSize, TestJobStore.Now());
+                ParamReader.IntValue(parameters?["cursor"]) ?? 0, pageSize, TestJobStore.Now());
             Jobs[job.Id] = job;
             RetrieveNext(job);
             return Answer(job);

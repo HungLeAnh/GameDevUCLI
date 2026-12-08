@@ -26,7 +26,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["enabled"] = animator.enabled,
                 ["speed"] = animator.speed,
                 ["hasController"] = controller != null,
-                ["controllerName"] = AnimationParams.TextOrNull(controller != null ? controller.name : null),
+                ["controllerName"] = ParamReader.TextOrNull(controller != null ? controller.name : null),
                 ["applyRootMotion"] = animator.applyRootMotion,
                 ["updateMode"] = animator.updateMode.ToString(),
                 ["cullingMode"] = animator.cullingMode.ToString(),
@@ -220,17 +220,17 @@ namespace Ucli.Editor.Bridge.Tools
             switch (kind)
             {
                 case "float":
-                    var number = value == null ? 0f : AnimationParams.ToFloat(value, "value");
+                    var number = value == null ? 0f : ParamReader.RequireFloat(value, "value");
                     animator.SetFloat(name, number);
                     return UcliToolResult.Ok(null, $"Set float '{name}' = {AnimationParams.Num(number)}");
                 case "int":
                 case "integer":
-                    var whole = value == null ? 0 : AnimationParams.ToInt(value, "value");
+                    var whole = value == null ? 0 : ParamReader.RequireInt(value, "value");
                     animator.SetInteger(name, whole);
                     return UcliToolResult.Ok(null, $"Set int '{name}' = {whole}");
                 case "bool":
                 case "boolean":
-                    var flag = value != null && AnimationParams.ToBool(value, "value");
+                    var flag = value != null && ParamReader.RequireBool(value, "value");
                     animator.SetBool(name, flag);
                     return UcliToolResult.Ok(null, $"Set bool '{name}' = {flag}");
                 case "trigger":
@@ -258,19 +258,19 @@ namespace Ucli.Editor.Bridge.Tools
             switch (kind)
             {
                 case "float":
-                    var number = value == null ? 0f : AnimationParams.ToFloat(value, "value");
+                    var number = value == null ? 0f : ParamReader.RequireFloat(value, "value");
                     parameters[index].defaultFloat = number;
                     shown = $"float '{name}' = {AnimationParams.Num(number)}";
                     break;
                 case "int":
                 case "integer":
-                    var whole = value == null ? 0 : AnimationParams.ToInt(value, "value");
+                    var whole = value == null ? 0 : ParamReader.RequireInt(value, "value");
                     parameters[index].defaultInt = whole;
                     shown = $"int '{name}' = {whole}";
                     break;
                 case "bool":
                 case "boolean":
-                    var flag = value != null && AnimationParams.ToBool(value, "value");
+                    var flag = value != null && ParamReader.RequireBool(value, "value");
                     parameters[index].defaultBool = flag;
                     shown = $"bool '{name}' = {flag}";
                     break;

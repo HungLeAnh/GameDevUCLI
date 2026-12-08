@@ -41,7 +41,7 @@ namespace Ucli.Editor.Bridge.Tools
                 }
             }
             EditorUtility.SetDirty(settings);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(settings);
             return UcliToolResult.Ok(new JObject { ["path"] = path, ["applied"] = new JArray(applied) }, $"Created PanelSettings at {path}");
         }
 
@@ -59,7 +59,7 @@ namespace Ucli.Editor.Bridge.Tools
             Apply(settings, map, applied);
             if (applied.Count == 0) return UcliToolResult.Fail("No recognised properties were applied. Check the key names.");
             EditorUtility.SetDirty(settings);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(settings);
             return UcliToolResult.Ok(new JObject { ["path"] = path, ["applied"] = new JArray(applied) }, $"Updated PanelSettings at {path}");
         }
 
@@ -80,7 +80,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (!string.IsNullOrEmpty(folder)) AssetPaths.EnsureFolder(folder);
             var settings = ScriptableObject.CreateInstance<PanelSettings>();
             AssetDatabase.CreateAsset(settings, path);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(settings);
             return settings;
         }
 
@@ -96,7 +96,7 @@ namespace Ucli.Editor.Bridge.Tools
             }
             if (!AssetPaths.TryNormalize(raw, out path))
             {
-                failure = UcliToolResult.Fail("Invalid path: contains traversal sequences.");
+                failure = UcliToolResult.Fail(AssetPaths.Refusal(raw, "Invalid path: contains traversal sequences."));
                 return false;
             }
             if (!path.EndsWith(AssetExtension, StringComparison.OrdinalIgnoreCase)) path += AssetExtension;
@@ -117,26 +117,26 @@ namespace Ucli.Editor.Bridge.Tools
                         if (TryEnum<PanelScreenMatchMode>(value, out var matchMode)) { settings.screenMatchMode = matchMode; applied.Add("screenMatchMode"); }
                         break;
                     case "match":
-                        if (TryFloat(value, out var match)) { settings.match = Mathf.Clamp01(match); applied.Add("match"); }
+                        if (ParamReader.FloatValue(value) is float match) { settings.match = Mathf.Clamp01(match); applied.Add("match"); }
                         break;
                     case "referencedpi":
-                        if (TryFloat(value, out var referenceDpi)) { settings.referenceDpi = referenceDpi; applied.Add("referenceDpi"); }
+                        if (ParamReader.FloatValue(value) is float referenceDpi) { settings.referenceDpi = referenceDpi; applied.Add("referenceDpi"); }
                         break;
                     case "fallbackdpi":
-                        if (TryFloat(value, out var fallbackDpi)) { settings.fallbackDpi = fallbackDpi; applied.Add("fallbackDpi"); }
+                        if (ParamReader.FloatValue(value) is float fallbackDpi) { settings.fallbackDpi = fallbackDpi; applied.Add("fallbackDpi"); }
                         break;
                     case "sortingorder":
-                        if (TryInt(value, out var sortingOrder)) { settings.sortingOrder = sortingOrder; applied.Add("sortingOrder"); }
+                        if (ParamReader.IntValue(value) is int sortingOrder) { settings.sortingOrder = sortingOrder; applied.Add("sortingOrder"); }
                         break;
                     case "targetdisplay":
-                        if (TryInt(value, out var display)) { settings.targetDisplay = display; applied.Add("targetDisplay"); }
+                        if (ParamReader.IntValue(value) is int display) { settings.targetDisplay = display; applied.Add("targetDisplay"); }
                         break;
                     case "clearcolor":
-                        settings.clearColor = Truthy(value);
+                        settings.clearColor = ParamReader.BoolValue(value) == true;
                         applied.Add("clearColor");
                         break;
                     case "cleardepthstencil":
-                        settings.clearDepthStencil = Truthy(value);
+                        settings.clearDepthStencil = ParamReader.BoolValue(value) == true;
                         applied.Add("clearDepthStencil");
                         break;
                     case "referenceresolution":
@@ -164,48 +164,21 @@ namespace Ucli.Editor.Bridge.Tools
         private static void ApplyAtlas(PanelSettings settings, JObject map, List<string> applied)
         {
             var atlas = settings.dynamicAtlasSettings;
-            if (TryInt(map["minAtlasSize"], out var min)) atlas.minAtlasSize = min;
-            if (TryInt(map["maxAtlasSize"], out var max)) atlas.maxAtlasSize = max;
-            if (TryInt(map["maxSubTextureSize"], out var sub)) atlas.maxSubTextureSize = sub;
+            if (ParamReader.IntValue(map["minAtlasSize"]) is int min) atlas.minAtlasSize = min;
+            if (ParamReader.IntValue(map["maxAtlasSize"]) is int max) atlas.maxAtlasSize = max;
+            if (ParamReader.IntValue(map["maxSubTextureSize"]) is int sub) atlas.maxSubTextureSize = sub;
             if (TryEnum<DynamicAtlasFilters>(map["activeFilters"], out var filters)) atlas.activeFilters = filters;
             settings.dynamicAtlasSettings = atlas;
             applied.Add("dynamicAtlasSettings");
         }
 
-        private static int IntIn(JObject map, string key, int fallback) => TryInt(map[key], out var value) ? value : fallback;
-
-        private static bool Truthy(JToken value) =>
-            value != null && (value.Type == JTokenType.Boolean ? (bool)value : bool.TryParse(value.ToString(), out var parsed) && parsed);
+        private static int IntIn(JObject map, string key, int fallback) => ParamReader.IntValue(map[key]) is int value ? value : fallback;
 
         private static bool TryEnum<T>(JToken token, out T value) where T : struct
         {
             value = default;
             var text = token?.ToString();
             return !string.IsNullOrEmpty(text) && Enum.TryParse(text, true, out value);
-        }
-
-        private static bool TryFloat(JToken token, out float value)
-        {
-            value = 0f;
-            if (token == null) return false;
-            if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer)
-            {
-                value = (float)token;
-                return true;
-            }
-            return float.TryParse(token.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out value);
-        }
-
-        private static bool TryInt(JToken token, out int value)
-        {
-            value = 0;
-            if (token == null) return false;
-            if (token.Type == JTokenType.Integer)
-            {
-                value = (int)token;
-                return true;
-            }
-            return int.TryParse(token.ToString(), out value);
         }
     }
 }

@@ -70,7 +70,7 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 foreach (var file in Directory.GetFiles(folder, "*.snap")) snapshots.Add(Describe(new FileInfo(file)));
             }
-            return UcliToolResult.Ok(new JObject { ["snapshots"] = snapshots, ["searched_dirs"] = GraphicsJson.Strings(folders) },
+            return UcliToolResult.Ok(new JObject { ["snapshots"] = snapshots, ["searched_dirs"] = JsonValues.Strings(folders) },
                 $"Found {snapshots.Count} snapshot(s).");
         }
 

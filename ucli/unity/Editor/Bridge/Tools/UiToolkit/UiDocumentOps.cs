@@ -36,8 +36,10 @@ namespace Ucli.Editor.Bridge.Tools
                 if (panel == null) return UcliToolResult.Fail("Failed to create default PanelSettings.");
             }
 
-            Undo.RecordObject(go, "Attach UIDocument");
-            var document = go.GetComponent<UIDocument>() ?? Undo.AddComponent<UIDocument>(go);
+            // GetComponent answers a fake-null for a missing component in the Editor, so `??` would not add one.
+            var document = go.GetComponent<UIDocument>();
+            if (document == null) document = Undo.AddComponent<UIDocument>(go);
+            else Undo.RecordObject(document, "Attach UIDocument");
             document.visualTreeAsset = tree;
             document.panelSettings = panel;
             var sortOrder = ParamReader.IntOf(p, "sort_order") ?? 0;

@@ -10,7 +10,7 @@ namespace Ucli.Editor.Bridge.Tools
             Name = name;
             Folder = folder;
             AssetPath = $"{folder}/{name}.shader";
-            DiskPath = AssetData.DiskPath(AssetPath);
+            DiskPath = ProjectFiles.DiskPath(AssetPath);
         }
 
         public string Name { get; }

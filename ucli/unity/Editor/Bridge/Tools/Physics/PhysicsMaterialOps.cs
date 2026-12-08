@@ -120,7 +120,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (Enum.TryParse<Combine3D>(ParamReader.TextOf(p, "bounce_combine") ?? "", true, out var bounce)) material.bounceCombine = bounce;
 
             AssetDatabase.CreateAsset(material, assetPath);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(material);
             return UcliToolResult.Ok(new JObject
             {
                 ["path"] = assetPath,
@@ -143,8 +143,9 @@ namespace Ucli.Editor.Bridge.Tools
                 return UcliToolResult.Fail($"A 2D physics material already exists at '{assetPath}'. Use configure_physics_material to modify it.");
             }
 
-            AssetDatabase.CreateAsset(new PhysicsMaterial2D(name) { friction = friction, bounciness = bounciness }, assetPath);
-            AssetDatabase.SaveAssets();
+            var created2D = new PhysicsMaterial2D(name) { friction = friction, bounciness = bounciness };
+            AssetDatabase.CreateAsset(created2D, assetPath);
+            AssetDatabase.SaveAssetIfDirty(created2D);
             return UcliToolResult.Ok(
                 new JObject { ["path"] = assetPath, ["dimension"] = PhysicsParams.Dim2D, ["friction"] = friction, ["bounciness"] = bounciness },
                 $"Created 2D physics material '{name}' at '{assetPath}'.");
@@ -194,7 +195,7 @@ namespace Ucli.Editor.Bridge.Tools
                 }
             }
             EditorUtility.SetDirty(material);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(material);
             return UcliToolResult.Ok(new JObject { ["path"] = path, ["changed"] = changed },
                 $"Updated {changed.Count} property(ies) on 3D physics material at '{path}'.");
         }
@@ -223,7 +224,7 @@ namespace Ucli.Editor.Bridge.Tools
                 }
             }
             EditorUtility.SetDirty(material);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(material);
             return UcliToolResult.Ok(new JObject { ["path"] = path, ["changed"] = changed },
                 $"Updated {changed.Count} property(ies) on 2D physics material at '{path}'.");
         }

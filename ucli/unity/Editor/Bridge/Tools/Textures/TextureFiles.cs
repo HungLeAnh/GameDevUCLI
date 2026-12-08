@@ -22,7 +22,7 @@ namespace Ucli.Editor.Bridge.Tools
                 var bytes = extension == ".jpg" || extension == ".jpeg" ? texture.EncodeToJPG() : texture.EncodeToPNG();
                 if (bytes == null || bytes.Length == 0) return $"Failed to encode texture for '{assetPath}'";
                 AssetPaths.EnsureFolder(Path.GetDirectoryName(assetPath).Replace('\\', '/'));
-                File.WriteAllBytes(AssetData.DiskPath(assetPath), bytes);
+                File.WriteAllBytes(ProjectFiles.DiskPath(assetPath), bytes);
                 AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
                 return null;
             }
@@ -37,7 +37,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             pixels = null;
             width = height = 0;
-            var disk = Path.IsPathRooted(file) ? file : AssetData.DiskPath(file);
+            var disk = Path.IsPathRooted(file) ? file : ProjectFiles.DiskPath(file);
             if (!File.Exists(disk)) return false;
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             try

@@ -12,10 +12,10 @@ namespace Ucli.Tests
         {
             var p = JObject.Parse("{\"a\":\"x\",\"n\":null,\"i\":5}");
 
-            Assert.AreEqual("x", ParamReader.Text(p, "a"));
-            Assert.IsNull(ParamReader.Text(p, "n"));
-            Assert.IsNull(ParamReader.Text(p, "missing"));
-            Assert.AreEqual("5", ParamReader.Text(p, "i"));
+            Assert.AreEqual("x", ParamReader.TextOf(p, "a"));
+            Assert.IsNull(ParamReader.TextOf(p, "n"));
+            Assert.IsNull(ParamReader.TextOf(p, "missing"));
+            Assert.AreEqual("5", ParamReader.TextOf(p, "i"));
         }
 
         [Test]
@@ -23,10 +23,10 @@ namespace Ucli.Tests
         {
             var p = JObject.Parse("{\"a\":true,\"b\":\"false\",\"c\":\"True\"}");
 
-            Assert.AreEqual(true, ParamReader.Flag(p, "a"));
-            Assert.AreEqual(false, ParamReader.Flag(p, "b"));
-            Assert.AreEqual(true, ParamReader.Flag(p, "c"));
-            Assert.IsNull(ParamReader.Flag(p, "missing"));
+            Assert.AreEqual(true, ParamReader.FlagOf(p, "a"));
+            Assert.AreEqual(false, ParamReader.FlagOf(p, "b"));
+            Assert.AreEqual(true, ParamReader.FlagOf(p, "c"));
+            Assert.IsNull(ParamReader.FlagOf(p, "missing"));
         }
 
         [Test]
@@ -34,9 +34,19 @@ namespace Ucli.Tests
         {
             var p = JObject.Parse("{\"a\":7,\"b\":\"-8\",\"c\":\"x\"}");
 
-            Assert.AreEqual(7, ParamReader.Int(p, "a"));
-            Assert.AreEqual(-8, ParamReader.Int(p, "b"));
-            Assert.IsNull(ParamReader.Int(p, "c"));
+            Assert.AreEqual(7, ParamReader.IntOf(p, "a"));
+            Assert.AreEqual(-8, ParamReader.IntOf(p, "b"));
+            Assert.IsNull(ParamReader.IntOf(p, "c"));
+        }
+
+        [Test]
+        public void TheReadsAcceptSnakeAndCamelSpellingsOfAKey()
+        {
+            var p = JObject.Parse("{\"search_method\":\"by_id\",\"includeInactive\":\"true\",\"page_size\":\"5\"}");
+
+            Assert.AreEqual("by_id", ParamReader.TextOf(p, "searchMethod"));
+            Assert.AreEqual(true, ParamReader.FlagOf(p, "include_inactive"));
+            Assert.AreEqual(5, ParamReader.IntOf(p, "pageSize"));
         }
 
         [TestCase("[1,2,3]", 1f, 2f, 3f)]

@@ -84,6 +84,15 @@ namespace Ucli.Tests
             StringAssert.Contains("Path traversal", AssetOps.Info(P("{\"path\":\"Assets/../ProjectSettings\"}")).Error);
         }
 
+        [Test]
+        public void ADriveLetterPathIsRefusedForWhatItIsNotAsTraversal()
+        {
+            var error = AssetOps.Info(P("{\"path\":\"C:/Temp/x.mat\"}")).Error;
+
+            StringAssert.Contains("drive letter", error);
+            StringAssert.DoesNotContain("traversal", error);
+        }
+
         // ---- search ----
 
         [Test]
@@ -405,7 +414,7 @@ namespace Ucli.Tests
             Assert.AreEqual($"Asset '{path}' deleted successfully.", result.Message);
             Assert.IsNull(result.Data);
             Assert.IsNull(AssetDatabase.LoadAssetAtPath<Material>(path));
-            Assert.IsFalse(System.IO.File.Exists(AssetData.DiskPath(path)));
+            Assert.IsFalse(System.IO.File.Exists(ProjectFiles.DiskPath(path)));
         }
 
         [Test]

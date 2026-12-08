@@ -167,6 +167,52 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void InstanceModeInEditModeGivesTheSlotACopyAndLeavesTheSharedMaterialAlone()
+        {
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cube.name = "UcliMatCube5";
+            var renderer = cube.GetComponent<Renderer>();
+            var shared = renderer.sharedMaterial;
+            var before = shared.color;
+            try
+            {
+                var result = MaterialOps.SetRendererColor(P("{\"target\":\"UcliMatCube5\",\"color\":[1,0,0,1],\"mode\":\"instance\"}"));
+
+                Assert.IsTrue(result.IsSuccess, result.Error);
+                Assert.AreNotSame(shared, renderer.sharedMaterial);
+                Assert.AreEqual(shared.name + " (Instance)", renderer.sharedMaterial.name);
+                Assert.AreEqual(Color.red, renderer.sharedMaterial.color);
+                Assert.AreEqual(before, shared.color);
+                Assert.AreEqual("Material instance created; Undo cannot fully revert instantiation.", (string)result.Data["warning"]);
+            }
+            finally
+            {
+                Object.DestroyImmediate(renderer.sharedMaterial);
+                Object.DestroyImmediate(cube);
+            }
+        }
+
+        [Test]
+        public void AUniqueMaterialsNameIsTheSameEachSessionAndDiffersForSameNamedSiblings()
+        {
+            var parent = new GameObject("UcliMatParent");
+            var first = new GameObject("Twin");
+            var second = new GameObject("Twin");
+            first.transform.SetParent(parent.transform);
+            second.transform.SetParent(parent.transform);
+            try
+            {
+                Assert.AreEqual(MaterialOps.StableKey(first), MaterialOps.StableKey(first));
+                Assert.AreNotEqual(MaterialOps.StableKey(first), MaterialOps.StableKey(second));
+                StringAssert.IsMatch("^[0-9a-f]{8}$", MaterialOps.StableKey(first));
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
         public void RendererColorWithAnUnknownModeFails()
         {
             var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);

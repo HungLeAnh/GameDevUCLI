@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,13 +11,6 @@ namespace Ucli.Editor.Bridge.Tools
     /// <summary>Typed reads of request params: an absent or null key reads as "not given", never as a default.</summary>
     internal static class ParamReader
     {
-        /// <summary>The key's value as text; null when the key is absent or null.</summary>
-        public static string Text(JObject parameters, string key)
-        {
-            var token = parameters?[key];
-            return token == null || token.Type == JTokenType.Null ? null : token.ToString();
-        }
-
         /// <summary>
         /// The first present, non-null token among the key and its snake_case / camelCase spellings (`source_asset` and
         /// `sourceAsset` are one key); null when none is given. Keys typed as `key=value` arrive in either spelling.
@@ -35,17 +29,95 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>The key's value as text, under any of its spellings; null when absent or null.</summary>
         public static string TextOf(JObject parameters, string key) => Token(parameters, key)?.ToString();
 
-        /// <summary>Like <see cref="Flag"/>, under any spelling of the key.</summary>
-        public static bool? FlagOf(JObject parameters, string key)
+        /// <summary>A bool, or the strings "true"/"false" in any case, under any spelling of the key; null when absent or not a bool.</summary>
+        public static bool? FlagOf(JObject parameters, string key) => BoolValue(Token(parameters, key));
+
+        /// <summary>An int from a number or numeric string, under any spelling of the key; null when absent or neither.</summary>
+        public static int? IntOf(JObject parameters, string key) => IntValue(Token(parameters, key));
+
+        /// <summary>
+        /// A float from a JSON number, or from text read in the invariant culture (`1.5`; `1,5` is not a number); null for
+        /// anything else. A number token is read as a number, never through its text (its text follows the current culture).
+        /// </summary>
+        public static float? FloatValue(JToken token)
         {
-            var token = Token(parameters, key);
-            if (token == null) return null;
-            if (token.Type == JTokenType.Boolean) return (bool)token;
-            return bool.TryParse(token.ToString(), out var value) ? value : (bool?)null;
+            if (IsNumber(token)) return (float)token;
+            if (token == null || token.Type != JTokenType.String) return null;
+            return float.TryParse((string)token, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : (float?)null;
         }
 
-        /// <summary>Like <see cref="Int"/>, under any spelling of the key.</summary>
-        public static int? IntOf(JObject parameters, string key) => Paging.IntOf(Token(parameters, key));
+        /// <summary>
+        /// An int from a JSON integer, a JSON number with a fraction treated as <paramref name="fraction"/> says, or invariant
+        /// integer text; null for anything else, and for a number outside the int range.
+        /// </summary>
+        public static int? IntValue(JToken token, IntFraction fraction = IntFraction.WholeOnly)
+        {
+            if (token == null) return null;
+            if (token.Type == JTokenType.Integer) return (int)token;
+            if (token.Type == JTokenType.String)
+            {
+                return int.TryParse((string)token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : (int?)null;
+            }
+            if (token.Type != JTokenType.Float) return null;
+            var number = (double)token;
+            if (fraction == IntFraction.Truncate) number = Math.Truncate(number);
+            else if (fraction == IntFraction.RoundToEven) number = Math.Round(number, MidpointRounding.ToEven);
+            else if (number != Math.Floor(number)) return null;
+            return number >= int.MinValue && number <= int.MaxValue ? (int)number : (int?)null;
+        }
+
+        /// <summary>A JSON bool, or the text "true"/"false" in any case; null for anything else.</summary>
+        public static bool? BoolValue(JToken token)
+        {
+            if (token == null) return null;
+            if (token.Type == JTokenType.Boolean) return (bool)token;
+            return token.Type == JTokenType.String && bool.TryParse((string)token, out var value) ? value : (bool?)null;
+        }
+
+        /// <summary>A bool from JSON true/false, "true"/"false", "1"/"0", "yes"/"no", "on"/"off" or a number; null when absent or none of these.</summary>
+        public static bool? LenientBoolValue(JToken token)
+        {
+            if (token == null || token.Type == JTokenType.Null) return null;
+            if (token.Type == JTokenType.Boolean) return (bool)token;
+            if (token.Type == JTokenType.Integer || token.Type == JTokenType.Float) return token.Value<double>() != 0;
+            switch (token.ToString().Trim().ToLowerInvariant())
+            {
+                case "true": case "1": case "yes": case "on": return true;
+                case "false": case "0": case "no": case "off": return false;
+                default: return null;
+            }
+        }
+
+        /// <summary>An enum member by name (any case), or any value by number; false when the token is neither.</summary>
+        public static bool TryEnumValue<T>(JToken token, out T value) where T : struct
+        {
+            value = default(T);
+            if (token == null || token.Type == JTokenType.Null) return false;
+            var text = token.Type == JTokenType.Integer ? ((long)token).ToString(CultureInfo.InvariantCulture) : token.ToString().Trim();
+            if (Enum.TryParse(text, true, out T named) && Enum.IsDefined(typeof(T), named))
+            {
+                value = named;
+                return true;
+            }
+            if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number)) return false;
+            value = (T)Enum.ToObject(typeof(T), number);
+            return true;
+        }
+
+        /// <summary><see cref="FloatValue"/>, or an ArgumentException naming <paramref name="name"/>.</summary>
+        public static float RequireFloat(JToken token, string name) =>
+            FloatValue(token) ?? throw new ArgumentException($"'{name}' must be a number, got '{token}'.");
+
+        /// <summary><see cref="IntValue"/> (whole numbers only), or an ArgumentException naming <paramref name="name"/>.</summary>
+        public static int RequireInt(JToken token, string name) =>
+            IntValue(token) ?? throw new ArgumentException($"'{name}' must be an integer, got '{token}'.");
+
+        /// <summary><see cref="BoolValue"/>, or an ArgumentException naming <paramref name="name"/>.</summary>
+        public static bool RequireBool(JToken token, string name) =>
+            BoolValue(token) ?? throw new ArgumentException($"'{name}' must be true or false, got '{token}'.");
+
+        /// <summary>A JSON string, or JSON null for a missing text.</summary>
+        public static JToken TextOrNull(string text) => text == null ? JValue.CreateNull() : new JValue(text);
 
         /// <summary>
         /// A JSON array or object given as such or as a JSON string (`patches=[...]` typed on a command line arrives parsed,
@@ -92,18 +164,6 @@ namespace Ucli.Editor.Bridge.Tools
             }
         }
 
-        /// <summary>A bool, or the strings "true"/"false" in any case; null when absent or not a bool.</summary>
-        public static bool? Flag(JObject parameters, string key)
-        {
-            var token = parameters?[key];
-            if (token == null || token.Type == JTokenType.Null) return null;
-            if (token.Type == JTokenType.Boolean) return (bool)token;
-            return bool.TryParse(token.ToString(), out var value) ? value : (bool?)null;
-        }
-
-        /// <summary>An int from a number or numeric string; null when absent or neither.</summary>
-        public static int? Int(JObject parameters, string key) => Paging.IntOf(parameters?[key]);
-
         /// <summary>A vector from `[x,y,z]`, `{x,y,z}` or `"x,y,z"`. Absent/null is success with no value in <paramref name="error"/>.</summary>
         public static bool TryVector3(JToken token, out Vector3? vector, out string error)
         {
@@ -140,9 +200,13 @@ namespace Ucli.Editor.Bridge.Tools
             parts = new float[items.Count];
             for (var i = 0; i < items.Count; i++)
             {
-                if (!float.TryParse(items[i].ToString().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out parts[i])) return false;
+                var value = FloatValue(items[i]);
+                if (value == null) return false;
+                parts[i] = value.Value;
             }
             return true;
         }
+
+        private static bool IsNumber(JToken token) => token != null && (token.Type == JTokenType.Integer || token.Type == JTokenType.Float);
     }
 }

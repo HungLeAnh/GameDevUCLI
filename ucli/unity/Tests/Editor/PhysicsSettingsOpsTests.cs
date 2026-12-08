@@ -85,6 +85,25 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void AValueOfTheWrongTypeIsRefusedBeforeAnyIsApplied()
+        {
+            var result = PhysicsSettingsOps.SetSettings(P("{\"settings\":{\"gravity\":[0,-3,0],\"bounceThreshold\":\"high\"}}"));
+
+            Assert.AreEqual("'bounceThreshold' must be a number, got 'high'.", result.Error);
+            Assert.AreEqual(_gravity, Physics.gravity);
+            Assert.AreEqual(_bounceThreshold, Physics.bounceThreshold);
+        }
+
+        [Test]
+        public void ABadGravityAfterAGoodValueChangesNothing()
+        {
+            var result = PhysicsSettingsOps.SetSettings(P("{\"settings\":{\"bounceThreshold\":9,\"gravity\":[0,1]}}"));
+
+            Assert.AreEqual("3D gravity requires [x, y, z] array.", result.Error);
+            Assert.AreEqual(_bounceThreshold, Physics.bounceThreshold);
+        }
+
+        [Test]
         public void SetSettingsNeedsAnObjectAndAValidGravity()
         {
             Assert.AreEqual("'settings' parameter is required and must be a non-empty object.", PhysicsSettingsOps.SetSettings(P("{}")).Error);

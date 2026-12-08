@@ -53,6 +53,15 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void AUnityValueResultHasItsJsonShapeNotItsToString()
+        {
+            var result = Exec("return new Vector3(1, 2, 4);");
+
+            Assert.IsTrue(result.IsSuccess, result.Error);
+            Assert.AreEqual("{\"x\":1.0,\"y\":2.0,\"z\":4.0}", Compact(result.Data["result"]));
+        }
+
+        [Test]
         public void TheSnippetSeesTheUnityEditorLinqAndUcliNamespaces()
         {
             var result = Exec("return typeof(EditorApplication).Name + typeof(GameObject).Name + new[] { 1 }.Count() + typeof(UcliPath).Name;");

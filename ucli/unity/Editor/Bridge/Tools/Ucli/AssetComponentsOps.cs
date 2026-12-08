@@ -11,7 +11,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var raw = parameters?["path"]?.ToString();
             if (string.IsNullOrWhiteSpace(raw)) return UcliToolResult.Fail("'path' is required for get_components.");
-            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail($"Invalid asset path '{raw}'. Path traversal sequences are not allowed.");
+            if (!AssetPaths.TryNormalize(raw, out var path)) return UcliToolResult.Fail(AssetPaths.Refusal(raw, $"Invalid asset path '{raw}'. Path traversal sequences are not allowed."));
             if (string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(path))) return UcliToolResult.Fail($"Asset not found at path: {path}");
 
             var asset = AssetDatabase.LoadAssetAtPath<Object>(path);

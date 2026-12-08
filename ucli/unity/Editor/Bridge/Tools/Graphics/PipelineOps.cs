@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
@@ -29,11 +30,26 @@ namespace Ucli.Editor.Bridge.Tools
             "colorGradingLutSize",
         };
 
-        /// <summary>The serialized fields `pipeline-get-settings` adds under `_serialized` (those the asset has).</summary>
+        /// <summary>
+        /// The serialized fields `pipeline-get-settings` adds under `_serialized` (those the asset has). MCP's list, kept for
+        /// `--json` parity: URP 12+ names the last two `m_RequireOpaqueTexture` / `m_RequireDepthTexture`, so they are absent
+        /// there (the dailycooking golden has neither); `supportsCameraOpaqueTexture` / `supportsCameraDepthTexture` set them.
+        /// </summary>
         private static readonly string[] SerializedFields =
         {
             "m_DefaultRendererIndex", "m_MainLightRenderingMode", "m_AdditionalLightsRenderingMode", "m_SupportsOpaqueTexture",
             "m_SupportsDepthTexture",
+        };
+
+        /// <summary>
+        /// Settings whose serialized field is not `m_` + the name: URP public getters with internal setters, written here
+        /// when the reflection write is refused.
+        /// </summary>
+        private static readonly Dictionary<string, string> FieldAliases = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["supportsSoftShadows"] = "m_SoftShadowsSupported",
+            ["supportsCameraDepthTexture"] = "m_RequireDepthTexture",
+            ["supportsCameraOpaqueTexture"] = "m_RequireOpaqueTexture",
         };
 
         public static UcliToolResult GetInfo(JObject p)
@@ -49,7 +65,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["pipelineName"] = RenderPipelines.DisplayName(kind),
                 ["qualityLevel"] = level,
                 ["qualityLevelName"] = levelName,
-                ["qualityLevels"] = GraphicsJson.Strings(names),
+                ["qualityLevels"] = JsonValues.Strings(names),
                 ["colorSpace"] = QualitySettings.activeColorSpace.ToString(),
                 ["hasVolumeSystem"] = VolumeApi.Available,
             };
@@ -76,7 +92,7 @@ namespace Ucli.Editor.Bridge.Tools
                 return UcliToolResult.Fail($"Invalid quality level '{token}'. Available: {string.Join(", ", names)} (0-{names.Length - 1})");
             }
             QualitySettings.SetQualityLevel(index, true);
-            var data = new JObject { ["level"] = index, ["name"] = names[index], ["allLevels"] = GraphicsJson.Strings(names) };
+            var data = new JObject { ["level"] = index, ["name"] = names[index], ["allLevels"] = JsonValues.Strings(names) };
             return UcliToolResult.Ok(data, $"Quality level set to '{names[index]}' (index {index}).");
         }
 
@@ -106,30 +122,45 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>
-        /// `settings` = `{name: value}`. A name is a writable public property of the pipeline asset, else a serialized field
-        /// (`m_` + the name with its first letter upper-cased, or the name itself). The asset is saved.
+        /// `settings` = `{name: value}`. A name is a writable public property of the pipeline asset, else a
+        /// serialized field (`m_` + the name with its first letter upper-cased, the name itself, or a known alias such as
+        /// `supportsSoftShadows` -> `m_SoftShadowsSupported`). The asset is saved.
         /// </summary>
         public static UcliToolResult SetSettings(JObject p)
         {
             if (!(ParamReader.Structured(p, "settings") is JObject settings)) return UcliToolResult.Fail("'settings' dict is required.");
             var asset = GraphicsSettings.currentRenderPipeline;
             if (asset == null) return UcliToolResult.Fail("No render pipeline asset found (Built-in pipeline has no asset).");
-            var changed = new List<string>();
-            var failed = new List<string>();
+            var outcome = Apply(asset, settings);
+            var changed = outcome.Where(pair => pair.Value).Select(pair => pair.Key).ToList();
+            var failed = outcome.Where(pair => !pair.Value).Select(pair => pair.Key).ToList();
+            var message = $"Updated {changed.Count} pipeline setting(s)" + (failed.Count > 0 ? $". Failed: {string.Join(", ", failed)}" : "");
+            return UcliToolResult.Ok(new JObject { ["changed"] = JsonValues.Strings(changed), ["failed"] = JsonValues.Strings(failed) }, message);
+        }
+
+        /// <summary>
+        /// Writes each setting, then saves the asset; each name -> whether it was set, in the order given. Property writes
+        /// go first: a SerializedObject made before them would write its older copy of those fields back when applied.
+        /// </summary>
+        internal static List<KeyValuePair<string, bool>> Apply(UnityEngine.Object asset, JObject settings)
+        {
             Undo.RecordObject(asset, "Set Pipeline Settings");
+            var set = new Dictionary<string, bool>(StringComparer.Ordinal);
+            foreach (var entry in settings.Properties())
+            {
+                if (TrySetProperty(asset, entry.Name, entry.Value)) set[entry.Name] = true;
+            }
             using (var so = new SerializedObject(asset))
             {
                 foreach (var entry in settings.Properties())
                 {
-                    if (TrySetProperty(asset, entry.Name, entry.Value) || TrySetSerialized(so, entry.Name, entry.Value)) changed.Add(entry.Name);
-                    else failed.Add(entry.Name);
+                    if (!set.ContainsKey(entry.Name)) set[entry.Name] = TrySetSerialized(so, entry.Name, entry.Value);
                 }
                 so.ApplyModifiedProperties();
             }
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
-            var message = $"Updated {changed.Count} pipeline setting(s)" + (failed.Count > 0 ? $". Failed: {string.Join(", ", failed)}" : "");
-            return UcliToolResult.Ok(new JObject { ["changed"] = GraphicsJson.Strings(changed), ["failed"] = GraphicsJson.Strings(failed) }, message);
+            return settings.Properties().Select(entry => new KeyValuePair<string, bool>(entry.Name, set[entry.Name])).ToList();
         }
 
         private static int IndexOfLevel(JToken token, string[] names)
@@ -150,7 +181,7 @@ namespace Ucli.Editor.Bridge.Tools
                 if (property == null || !property.CanRead) continue;
                 try
                 {
-                    values[name] = GraphicsJson.Value(property.GetValue(source));
+                    values[name] = JsonValues.Value(property.GetValue(source));
                 }
                 catch (Exception)
                 {
@@ -180,7 +211,9 @@ namespace Ucli.Editor.Bridge.Tools
         private static bool TrySetSerialized(SerializedObject so, string name, JToken value)
         {
             var path = name.StartsWith("m_", StringComparison.Ordinal) ? name : "m_" + char.ToUpperInvariant(name[0]) + name.Substring(1);
-            var property = so.FindProperty(path) ?? (path != name ? so.FindProperty(name) : null);
+            var property = so.FindProperty(path)
+                           ?? (path != name ? so.FindProperty(name) : null)
+                           ?? (FieldAliases.TryGetValue(name, out var alias) ? so.FindProperty(alias) : null);
             return property != null && SerializedFieldValues.TryWrite(property, value);
         }
 

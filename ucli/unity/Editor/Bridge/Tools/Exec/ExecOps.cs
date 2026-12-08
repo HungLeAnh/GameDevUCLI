@@ -16,8 +16,9 @@ namespace Ucli.Editor.Bridge.Tools
         public const string MissingCode = "Required parameter 'code' is missing or empty.";
         public const string CompilationFailed = "Compilation failed";
 
+        /// <summary>Safety checks stay on unless the caller sent an explicit false (a value that is not a boolean keeps them on).</summary>
         public static UcliToolResult Run(JObject parameters) =>
-            Run(parameters?["code"]?.ToString(), SafetyChecks(parameters?["safety_checks"]));
+            Run(ParamReader.TextOf(parameters, "code"), ParamReader.FlagOf(parameters, "safety_checks") != false);
 
         public static UcliToolResult Run(string code, bool safetyChecks)
         {
@@ -34,14 +35,6 @@ namespace Ucli.Editor.Bridge.Tools
                     new JObject { ["errors"] = JArray.FromObject(compilation.Errors), ["compiler"] = ExecCompiler.CompilerName });
             }
             return Invoke(compilation.Assembly);
-        }
-
-        /// <summary>Safety checks stay on unless the caller sent an explicit false (a value that is not a boolean keeps them on).</summary>
-        private static bool SafetyChecks(JToken token)
-        {
-            if (token == null || token.Type == JTokenType.Null) return true;
-            if (token.Type == JTokenType.Boolean) return (bool)token;
-            return !(bool.TryParse(token.ToString(), out var value) && !value);
         }
 
         private static UcliToolResult Invoke(Assembly assembly)
@@ -75,14 +68,17 @@ namespace Ucli.Editor.Bridge.Tools
                 ["compiler"] = ExecCompiler.CompilerName,
             });
 
-        /// <summary>Numbers, strings and booleans as they are; anything else as JSON, or its ToString() when it has no JSON form.</summary>
+        /// <summary>
+        /// Numbers, strings and booleans as they are; anything else through <see cref="UnityJson.ToToken"/> (vectors, colors
+        /// and object references in the shapes the other replies use), or its ToString() when it has no JSON form.
+        /// </summary>
         private static JToken ToJson(object value)
         {
             if (value is JToken token) return token;
             if (value.GetType().IsPrimitive || value is string || value is decimal) return new JValue(value);
             try
             {
-                return JToken.FromObject(value);
+                return UnityJson.ToToken(value);
             }
             catch (Exception)
             {

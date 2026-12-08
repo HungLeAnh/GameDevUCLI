@@ -192,5 +192,26 @@ namespace Ucli.Tests
                 extra.ForEach(Object.DestroyImmediate);
             }
         }
+
+        [Test]
+        public void ThePageSizeIsOneBudgetForTheWholeTreeNotOnePerLevel()
+        {
+            var parent = new GameObject("UcliWide");
+            for (var i = 0; i < 5; i++) new GameObject("Child" + i).transform.SetParent(parent.transform);
+            try
+            {
+                var result = SceneOps.Hierarchy(P("{\"root\":\"UcliWide\",\"depth\":2,\"pageSize\":3}"));
+
+                Assert.IsTrue(result.IsSuccess, result.Error);
+                var node = (JObject)result.Data["nodes"][0];
+                Assert.AreEqual(2, node["children"].Count(), "the root spends one of the three");
+                Assert.AreEqual(3, (int)node["moreChildren"]);
+                Assert.IsFalse((bool)result.Data["truncated"]);
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
     }
 }

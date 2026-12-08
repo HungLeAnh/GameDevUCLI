@@ -14,7 +14,6 @@ namespace Ucli.Editor.Bridge.Tools
     /// </summary>
     internal static class UiRenderer
     {
-        public const string DefaultFolder = "Screenshots";
         public const int DefaultWidth = 1920;
         public const int DefaultHeight = 1080;
         private const int MaxSide = 8192;
@@ -83,19 +82,9 @@ namespace Ucli.Editor.Bridge.Tools
 
                 var hasContent = HasContent(readback);
                 var png = readback.EncodeToPNG();
-                var fileName = ParamReader.TextOf(p, "file_name");
-                fileName = string.IsNullOrWhiteSpace(fileName) ? $"ui-render-{DateTime.Now:yyyyMMdd-HHmmss}.png" : fileName.Trim();
-                if (!fileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) fileName += ".png";
-                var folder = ParamReader.TextOf(p, "output_folder");
-                var projectRoot = Path.GetDirectoryName(Application.dataPath);
-                var directory = Path.GetFullPath(Path.Combine(projectRoot, string.IsNullOrEmpty(folder) ? DefaultFolder : folder));
-                Directory.CreateDirectory(directory);
-                var full = Path.Combine(directory, fileName).Replace('\\', '/');
-                File.WriteAllBytes(full, png);
-
-                var normalisedRoot = projectRoot.Replace('\\', '/').TrimEnd('/') + "/";
-                var relative = full.StartsWith(normalisedRoot, StringComparison.OrdinalIgnoreCase) ? full.Substring(normalisedRoot.Length) : full;
-                if (relative.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) AssetDatabase.ImportAsset(relative, ImportAssetOptions.ForceSynchronousImport);
+                var failure = ProjectPngWriter.TryWrite(png, ParamReader.TextOf(p, "output_folder"), ParamReader.TextOf(p, "file_name"),
+                    $"ui-render-{DateTime.Now:yyyyMMdd-HHmmss}.png", out var relative, out var full);
+                if (failure != null) return UcliToolResult.Fail(failure);
                 var data = new JObject { ["path"] = relative, ["fullPath"] = full, ["width"] = width, ["height"] = height, ["hasContent"] = hasContent };
                 if (!string.IsNullOrEmpty(target)) data["gameObject"] = target;
                 if (!string.IsNullOrEmpty(uxml)) data["sourceAsset"] = uxml;

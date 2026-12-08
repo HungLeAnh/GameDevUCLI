@@ -157,6 +157,28 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void AnUnlinkedInstanceWhoseSaveFailsIsLinkedToItsPrefabAgain()
+        {
+            var thing = new GameObject("Thing");
+            PrefabStageOps.Create(P($"{{\"target\":\"Thing\",\"prefabPath\":\"{TempFolder}/Linked.prefab\"}}"));
+            AssetDatabase.CreateFolder(TempFolder, "Taken.prefab");
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            try
+            {
+                var result = PrefabStageOps.Create(P($"{{\"target\":\"Thing\",\"prefabPath\":\"{TempFolder}/Taken.prefab\",\"unlinkIfInstance\":true,\"allowOverwrite\":true}}"));
+
+                Assert.IsFalse(result.IsSuccess);
+                Assert.IsTrue(PrefabUtility.IsPartOfPrefabInstance(thing), "the scene object lost its prefab link");
+                Assert.AreEqual($"{TempFolder}/Linked.prefab", PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(thing));
+            }
+            finally
+            {
+                UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
+                Object.DestroyImmediate(thing);
+            }
+        }
+
+        [Test]
         public void CreateFindsAnInactiveObjectOnlyWhenAsked()
         {
             var path = $"{TempFolder}/FromHidden.prefab";

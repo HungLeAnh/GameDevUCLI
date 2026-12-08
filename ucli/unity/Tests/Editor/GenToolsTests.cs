@@ -55,7 +55,7 @@ namespace Ucli.Tests
         [Test]
         public void TheEditorTableServesTheGenTypes()
         {
-            var table = BridgeHost.BuildToolTable();
+            var table = ToolCatalog.Build();
 
             Assert.IsTrue(table.TryGet("gen.image-providers", out _));
             Assert.IsTrue(table.TryGet("gen.import-file", out _));

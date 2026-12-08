@@ -50,9 +50,14 @@ namespace Ucli.Editor.Bridge.Tools
                 .Where(name => !valid.Any(known => string.Equals(known, name, StringComparison.OrdinalIgnoreCase))).ToList();
             if (unknown.Count > 0) return UcliToolResult.Fail($"Unknown {(is2D ? "2D" : "3D")} physics setting(s): {string.Join(", ", unknown)}.");
 
+            var writes = new List<KeyValuePair<string, Func<bool>>>();
+            var failure = is2D ? Plan2D(settings, writes) : Plan3D(settings, writes);
+            if (failure != null) return UcliToolResult.Fail(failure);
             var changed = new JArray();
-            var failure = is2D ? Apply2D(settings, changed) : Apply3D(settings, changed);
-            if (failure != null) return failure;
+            foreach (var write in writes)
+            {
+                if (write.Value()) changed.Add(write.Key);
+            }
             MarkDirty(is2D ? "ProjectSettings/Physics2DSettings.asset" : "ProjectSettings/DynamicsManager.asset");
             return UcliToolResult.Ok(new JObject { ["changed"] = changed }, $"Updated {changed.Count} physics {(is2D ? "2D" : "3D")} setting(s).");
         }
@@ -156,104 +161,153 @@ namespace Ucli.Editor.Bridge.Tools
             };
         }
 
-        private static UcliToolResult Apply3D(JObject settings, JArray changed)
+        /// <summary>
+        /// Reads every 3D value into a pending write; an error for the first value of the wrong type, before anything is
+        /// written. A write answers whether it took (a setting this Unity lacks does not).
+        /// </summary>
+        private static string Plan3D(JObject settings, List<KeyValuePair<string, Func<bool>>> writes)
         {
             foreach (var property in settings.Properties())
             {
                 var value = property.Value;
+                string error = null;
                 switch (property.Name.ToLowerInvariant())
                 {
                     case "gravity":
                         var gravity = PhysicsParams.Components(value);
-                        if (gravity == null || gravity.Length < 3) return UcliToolResult.Fail("3D gravity requires [x, y, z] array.");
-                        Physics.gravity = PhysicsParams.ToVector3(gravity);
-                        changed.Add("gravity");
+                        if (gravity == null || gravity.Length < 3) return "3D gravity requires [x, y, z] array.";
+                        writes.Add(Write("gravity", () => Physics.gravity = PhysicsParams.ToVector3(gravity)));
                         break;
                     case "defaultcontactoffset":
-                        Physics.defaultContactOffset = value.Value<float>();
-                        changed.Add("defaultContactOffset");
+                        if (Number(property, out var offset, ref error)) writes.Add(Write("defaultContactOffset", () => Physics.defaultContactOffset = offset));
                         break;
                     case "sleepthreshold":
-                        Physics.sleepThreshold = value.Value<float>();
-                        changed.Add("sleepThreshold");
+                        if (Number(property, out var sleep, ref error)) writes.Add(Write("sleepThreshold", () => Physics.sleepThreshold = sleep));
                         break;
                     case "defaultsolveriterations":
-                        Physics.defaultSolverIterations = value.Value<int>();
-                        changed.Add("defaultSolverIterations");
+                        if (Whole(property, out var solver, ref error)) writes.Add(Write("defaultSolverIterations", () => Physics.defaultSolverIterations = solver));
                         break;
                     case "defaultsolvervelocityiterations":
-                        Physics.defaultSolverVelocityIterations = value.Value<int>();
-                        changed.Add("defaultSolverVelocityIterations");
+                        if (Whole(property, out var velocity, ref error))
+                        {
+                            writes.Add(Write("defaultSolverVelocityIterations", () => Physics.defaultSolverVelocityIterations = velocity));
+                        }
                         break;
                     case "bouncethreshold":
-                        Physics.bounceThreshold = value.Value<float>();
-                        changed.Add("bounceThreshold");
+                        if (Number(property, out var bounce, ref error)) writes.Add(Write("bounceThreshold", () => Physics.bounceThreshold = bounce));
                         break;
                     case "defaultmaxangularspeed":
-                        Physics.defaultMaxAngularSpeed = value.Value<float>();
-                        changed.Add("defaultMaxAngularSpeed");
+                        if (Number(property, out var angular, ref error)) writes.Add(Write("defaultMaxAngularSpeed", () => Physics.defaultMaxAngularSpeed = angular));
                         break;
                     case "querieshittriggers":
-                        Physics.queriesHitTriggers = value.Value<bool>();
-                        changed.Add("queriesHitTriggers");
+                        if (Flag(property, out var triggers, ref error)) writes.Add(Write("queriesHitTriggers", () => Physics.queriesHitTriggers = triggers));
                         break;
                     case "querieshitbackfaces":
-                        Physics.queriesHitBackfaces = value.Value<bool>();
-                        changed.Add("queriesHitBackfaces");
+                        if (Flag(property, out var backfaces, ref error)) writes.Add(Write("queriesHitBackfaces", () => Physics.queriesHitBackfaces = backfaces));
                         break;
                     case "simulationmode":
                         if (!Enum.TryParse<SimulationMode>(value.ToString(), true, out var mode))
                         {
-                            return UcliToolResult.Fail($"Invalid simulationMode: '{value}'. Valid: FixedUpdate, Update, Script.");
+                            return $"Invalid simulationMode: '{value}'. Valid: FixedUpdate, Update, Script.";
                         }
-                        Physics.simulationMode = mode;
-                        changed.Add("simulationMode");
+                        writes.Add(Write("simulationMode", () => Physics.simulationMode = mode));
                         break;
                     case "autosynctransforms":
-                        if (PhysicsCompat.TryWrite(PhysicsCompat.Physics3D, "autoSyncTransforms", value.Value<bool>())) changed.Add("autoSyncTransforms");
+                        if (Flag(property, out var sync3D, ref error))
+                        {
+                            writes.Add(new KeyValuePair<string, Func<bool>>("autoSyncTransforms",
+                                () => PhysicsCompat.TryWrite(PhysicsCompat.Physics3D, "autoSyncTransforms", sync3D)));
+                        }
                         break;
                 }
+                if (error != null) return error;
             }
             return null;
         }
 
-        private static UcliToolResult Apply2D(JObject settings, JArray changed)
+        /// <summary>Like <see cref="Plan3D"/> for the 2D settings.</summary>
+        private static string Plan2D(JObject settings, List<KeyValuePair<string, Func<bool>>> writes)
         {
             var type = PhysicsCompat.Physics2DType;
             foreach (var property in settings.Properties())
             {
                 var value = property.Value;
+                string error = null;
                 switch (property.Name.ToLowerInvariant())
                 {
                     case "gravity":
                         var gravity = PhysicsParams.Components(value);
-                        if (gravity == null || gravity.Length < 2) return UcliToolResult.Fail("2D gravity requires [x, y] array.");
-                        Physics2D.gravity = PhysicsParams.ToVector2(gravity);
-                        changed.Add("gravity");
+                        if (gravity == null || gravity.Length < 2) return "2D gravity requires [x, y] array.";
+                        writes.Add(Write("gravity", () => Physics2D.gravity = PhysicsParams.ToVector2(gravity)));
                         break;
                     case "velocityiterations":
-                        if (PhysicsCompat.TryWrite(type, "velocityIterations", value.Value<int>())) changed.Add("velocityIterations");
+                        if (Whole(property, out var velocity, ref error))
+                        {
+                            writes.Add(new KeyValuePair<string, Func<bool>>("velocityIterations", () => PhysicsCompat.TryWrite(type, "velocityIterations", velocity)));
+                        }
                         break;
                     case "positioniterations":
-                        if (PhysicsCompat.TryWrite(type, "positionIterations", value.Value<int>())) changed.Add("positionIterations");
+                        if (Whole(property, out var position, ref error))
+                        {
+                            writes.Add(new KeyValuePair<string, Func<bool>>("positionIterations", () => PhysicsCompat.TryWrite(type, "positionIterations", position)));
+                        }
                         break;
                     case "querieshittriggers":
-                        Physics2D.queriesHitTriggers = value.Value<bool>();
-                        changed.Add("queriesHitTriggers");
+                        if (Flag(property, out var triggers, ref error)) writes.Add(Write("queriesHitTriggers", () => Physics2D.queriesHitTriggers = triggers));
                         break;
                     case "queriesstartincolliders":
-                        Physics2D.queriesStartInColliders = value.Value<bool>();
-                        changed.Add("queriesStartInColliders");
+                        if (Flag(property, out var start, ref error)) writes.Add(Write("queriesStartInColliders", () => Physics2D.queriesStartInColliders = start));
                         break;
                     case "callbacksondisable":
-                        if (PhysicsCompat.TryWrite(type, "callbacksOnDisable", value.Value<bool>())) changed.Add("callbacksOnDisable");
+                        if (Flag(property, out var callbacks, ref error))
+                        {
+                            writes.Add(new KeyValuePair<string, Func<bool>>("callbacksOnDisable", () => PhysicsCompat.TryWrite(type, "callbacksOnDisable", callbacks)));
+                        }
                         break;
                     case "autosynctransforms":
-                        if (PhysicsCompat.TryWrite(type, "autoSyncTransforms", value.Value<bool>())) changed.Add("autoSyncTransforms");
+                        if (Flag(property, out var sync2D, ref error))
+                        {
+                            writes.Add(new KeyValuePair<string, Func<bool>>("autoSyncTransforms", () => PhysicsCompat.TryWrite(type, "autoSyncTransforms", sync2D)));
+                        }
                         break;
                 }
+                if (error != null) return error;
             }
             return null;
+        }
+
+        private static KeyValuePair<string, Func<bool>> Write(string name, Action apply) =>
+            new KeyValuePair<string, Func<bool>>(name, () =>
+            {
+                apply();
+                return true;
+            });
+
+        private static bool Number(JProperty property, out float value, ref string error)
+        {
+            var number = ParamReader.FloatValue(property.Value);
+            value = number ?? 0f;
+            if (number == null) error = $"'{property.Name}' must be a number, got '{property.Value}'.";
+            return number != null;
+        }
+
+        /// <summary>An int; a fraction rounds half to even, as the Newtonsoft conversion these reads used did.</summary>
+        private static bool Whole(JProperty property, out int value, ref string error)
+        {
+            var number = ParamReader.IntValue(property.Value, IntFraction.RoundToEven);
+            value = number ?? 0;
+            if (number == null) error = $"'{property.Name}' must be an integer, got '{property.Value}'.";
+            return number != null;
+        }
+
+        /// <summary>A bool, "true"/"false", or a JSON integer (non-zero is true), as the Newtonsoft conversion these reads used did.</summary>
+        private static bool Flag(JProperty property, out bool value, ref string error)
+        {
+            var flag = ParamReader.BoolValue(property.Value)
+                       ?? (property.Value.Type == JTokenType.Integer ? (long)property.Value != 0 : (bool?)null);
+            value = flag ?? false;
+            if (flag == null) error = $"'{property.Name}' must be true or false, got '{property.Value}'.";
+            return flag != null;
         }
 
         private static bool Ignored(string dimension, int a, int b) =>

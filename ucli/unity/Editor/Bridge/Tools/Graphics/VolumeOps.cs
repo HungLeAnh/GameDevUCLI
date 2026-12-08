@@ -62,7 +62,7 @@ namespace Ucli.Editor.Bridge.Tools
                 ["weight"] = new JValue(weight),
                 ["priority"] = new JValue(priority),
                 ["profilePath"] = profilePath ?? Embedded,
-                ["effects"] = GraphicsJson.Strings(added),
+                ["effects"] = JsonValues.Strings(added),
             };
             var message = $"Created {(isGlobal ? "global" : "local")} Volume '{name}'" + (added.Count > 0 ? $" with effects: {string.Join(", ", added)}" : "");
             return UcliToolResult.Ok(data, message);
@@ -97,7 +97,7 @@ namespace Ucli.Editor.Bridge.Tools
                 (VolumeApi.TrySetParameter(effect, parameter.Name, parameter.Value) ? set : failed).Add(parameter.Name);
             }
             EditorUtility.SetDirty((UnityEngine.Object)profile);
-            var data = new JObject { ["effect"] = effectName, ["set"] = GraphicsJson.Strings(set), ["failed"] = GraphicsJson.Strings(failed) };
+            var data = new JObject { ["effect"] = effectName, ["set"] = JsonValues.Strings(set), ["failed"] = JsonValues.Strings(failed) };
             var message = $"Set {set.Count} parameter(s) on '{effectName}'" + (failed.Count > 0 ? $". Failed: {string.Join(", ", failed)}" : "");
             return UcliToolResult.Ok(data, message);
         }
@@ -152,7 +152,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (blendDistance.HasValue) Change(volume, "blendDistance", blendDistance.Value, changed);
             if (changed.Count == 0) return UcliToolResult.Fail("No properties specified. Use: weight, priority, is_global, blend_distance.");
             SceneChanges.MarkDirty(volume);
-            return UcliToolResult.Ok(new JObject { ["changed"] = GraphicsJson.Strings(changed) }, $"Updated Volume properties: {string.Join(", ", changed)}");
+            return UcliToolResult.Ok(new JObject { ["changed"] = JsonValues.Strings(changed) }, $"Updated Volume properties: {string.Join(", ", changed)}");
         }
 
         /// <summary>Every effect type the project has (the `target` a client sends is not needed).</summary>
@@ -196,7 +196,7 @@ namespace Ucli.Editor.Bridge.Tools
                     {
                         ["type"] = effect.GetType().Name,
                         ["active"] = VolumeApi.Get(effect, "active", true),
-                        ["overridden_params"] = GraphicsJson.Strings(VolumeApi.OverriddenParameters(effect)),
+                        ["overridden_params"] = JsonValues.Strings(VolumeApi.OverriddenParameters(effect)),
                     });
                 }
             }

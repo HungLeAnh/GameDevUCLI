@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -34,11 +35,11 @@ namespace Ucli.Editor.Bridge.Tools
                         ? JValue.CreateNull()
                         : new JObject { ["name"] = target.name, ["path"] = AssetDatabase.GetAssetPath(target) };
                 case SerializedPropertyType.Color:
-                    return GraphicsJson.Of(property.colorValue);
+                    return JsonValues.Of(property.colorValue);
                 case SerializedPropertyType.Vector2:
-                    return GraphicsJson.Floats(property.vector2Value.x, property.vector2Value.y);
+                    return JsonValues.Floats(property.vector2Value.x, property.vector2Value.y);
                 case SerializedPropertyType.Vector3:
-                    return GraphicsJson.Of(property.vector3Value);
+                    return JsonValues.Of(property.vector3Value);
                 case SerializedPropertyType.LayerMask:
                     return property.intValue;
                 default:
@@ -60,8 +61,9 @@ namespace Ucli.Editor.Bridge.Tools
                         return true;
                     case SerializedPropertyType.Integer:
                     case SerializedPropertyType.LayerMask:
-                        if (value == null || (value.Type != JTokenType.Integer && value.Type != JTokenType.Float && !long.TryParse(value.ToString(), out _))) return false;
-                        if (property.type == "long") property.longValue = value.Type == JTokenType.Float ? (long)value.Value<double>() : long.Parse(value.ToString());
+                        var whole = WholeOf(value);
+                        if (whole == null) return false;
+                        if (property.type == "long") property.longValue = whole.Value;
                         else property.intValue = GraphicsJson.IntOf(value) ?? 0;
                         return true;
                     case SerializedPropertyType.Float:
@@ -98,6 +100,16 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 return false;
             }
+        }
+
+        /// <summary>A whole number for an integer field: a JSON integer, a JSON number with its fraction dropped, or invariant integer text.</summary>
+        private static long? WholeOf(JToken value)
+        {
+            if (value == null) return null;
+            if (value.Type == JTokenType.Integer) return (long)value;
+            if (value.Type == JTokenType.Float) return (long)(double)value;
+            if (value.Type != JTokenType.String) return null;
+            return long.TryParse((string)value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : (long?)null;
         }
 
         private static bool TryWriteEnum(SerializedProperty property, JToken value)

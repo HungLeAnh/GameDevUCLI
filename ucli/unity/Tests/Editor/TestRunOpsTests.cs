@@ -62,7 +62,7 @@ namespace Ucli.Tests
             var result = Run(new OpenSceneInfo("Assets/Game/Main.unity", true));
 
             Assert.IsFalse(result.IsSuccess);
-            StringAssert.Contains(RefreshOps.TestsRunning, result.Error);
+            StringAssert.Contains(TestsBusy.Reason, result.Error);
             Assert.IsNull(_saved);
         }
     }

@@ -20,6 +20,24 @@ namespace Ucli.Tests
         [TearDown]
         public void DeleteManifest() => File.Delete(manifest);
 
+        [TestCase("CR")]
+        [TestCase("")]
+        public void AWriteKeepsTheManifestsLineEndingsAndLeavesNoTempFile(string kind)
+        {
+            var eol = kind == "CR" ? "\r\n" : "\n";
+            File.WriteAllText(manifest, "{" + eol + "  \"dependencies\": {}" + eol + "}" + eol);
+
+            Assert.IsNull(PackageRegistries.Add(manifest, "OpenUPM", "https://package.openupm.com", new[] { "com.a" }));
+
+            var text = File.ReadAllText(manifest);
+            var lines = text.Split('\n');
+            Assert.Greater(lines.Length, 3);
+            Assert.IsTrue(text.EndsWith(eol), "the trailing line break was lost");
+            if (kind == "CR") Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(text, "[^\r]\n"), "a bare LF in a CRLF manifest");
+            else StringAssert.DoesNotContain("\r", text);
+            CollectionAssert.AreEquivalent(new[] { manifest }, Directory.GetFiles(Path.GetDirectoryName(manifest), Path.GetFileName(manifest) + "*"));
+        }
+
         [Test]
         public void AddThenListShowsTheRegistry()
         {
