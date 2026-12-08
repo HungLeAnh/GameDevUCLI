@@ -155,7 +155,7 @@ namespace Ucli.Editor.Bridge.Tools
             }
         }
 
-        private static float? ReadFloat(JObject parameters, string key)
+        internal static float? ReadFloat(JObject parameters, string key)
         {
             var token = ParamReader.Token(parameters, key);
             if (token == null) return null;

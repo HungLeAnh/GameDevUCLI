@@ -17,14 +17,16 @@ namespace Ucli.Tests
         private static BridgeToolTable Table(GenOps ops, params string[] secrets)
         {
             var table = new BridgeToolTable();
-            GenTools.Register(table, () => ops, () => secrets);
+            var start = new GenStartOps(() => new KeyStore(new FakeKeySource()), () => new GenJobStore(), () => new GenQueryStore(),
+                new FakeModelImportBackend(System.IO.Path.GetTempPath()), () => new FakeHttpTransport());
+            GenTools.Register(table, () => ops, () => start, () => secrets);
             return table;
         }
 
         private static GenOps Ops() => new GenOps(() => new KeyStore(new FakeKeySource()), () => new GenJobStore(), new FakeModelImportBackend(System.IO.Path.GetTempPath()));
 
         [Test]
-        public void EveryProviderFreeCommandHasItsWireTypeAndKeys()
+        public void EveryGenCommandHasItsWireTypeAndKeys()
         {
             var entries = Table(Ops()).Entries.ToDictionary(e => e.WireType);
             var expected = new Dictionary<string, string[]>();
@@ -36,10 +38,17 @@ namespace Ucli.Tests
             }
             expected["gen.image-remove-background"] = new[] { "imagePath" };
             expected["gen.import-file"] = new[] { "sourcePath", "name", "outputFolder", "targetSize", "animationType" };
+            expected["gen.image"] = new[] { "prompt", "provider", "model", "mode", "imagePath", "imageUrl", "transparent", "asSprite", "width", "height", "name", "outputFolder" };
+            expected["gen.audio"] = new[] { "prompt", "provider", "model", "duration", "name", "outputFolder" };
+            expected["gen.model"] = new[] { "prompt", "provider", "model", "mode", "imagePath", "imageUrl", "format", "targetSize", "texture", "tier", "name", "outputFolder" };
+            expected["gen.import"] = new[] { "uid", "targetSize", "name", "outputFolder" };
+            expected["gen.import-search"] = new[] { "query", "categories", "downloadable", "count", "cursor", "job_id" };
+            expected["gen.import-preview"] = new[] { "uid", "job_id" };
 
             CollectionAssert.AreEquivalent(expected.Keys, entries.Keys);
             foreach (var pair in expected) CollectionAssert.AreEqual(pair.Value, entries[pair.Key].ParamKeys, pair.Key);
-            CollectionAssert.AreEquivalent(new[] { "gen.image-status", "gen.audio-status", "gen.model-status", "gen.import-status" },
+            CollectionAssert.AreEquivalent(new[] { "gen.image-status", "gen.audio-status", "gen.model-status", "gen.import-status",
+                    "gen.image", "gen.audio", "gen.model", "gen.import", "gen.import-search", "gen.import-preview" },
                 entries.Values.Where(e => e.Pending).Select(e => e.WireType));
         }
 
@@ -50,6 +59,7 @@ namespace Ucli.Tests
 
             Assert.IsTrue(table.TryGet("gen.image-providers", out _));
             Assert.IsTrue(table.TryGet("gen.import-file", out _));
+            Assert.IsTrue(table.TryGet("gen.model", out _));
         }
 
         [Test]

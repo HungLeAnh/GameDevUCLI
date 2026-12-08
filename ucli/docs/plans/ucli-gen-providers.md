@@ -194,3 +194,51 @@ Meshy `image_url`). There is no local generation. Tripo v2 refuses local images;
 5. Sketchfab: add licence/author sidecar on import? (terms ask for attribution.)
 6. MCP's encrypted-file key store: not read (recommended), or read it.
 7. `UCLI_LIVE_GEN=1` paid smoke test: which provider and the cheapest model (e.g. fal `fal-ai/flux-2/flash`, CassetteAI SFX $0.01).
+
+## 5. Decisions taken (developer, 2026-12-08) and where ucli now differs from MCP
+
+The adapters are in `unity/Editor/Bridge/Tools/AssetGen/` (`FalProvider`, `OpenRouterProvider`, `MeshyProvider`,
+`TripoProvider`, `SketchfabProvider`, driven by `GenJobRunner`; requests checked by `GenStartOps`). Every reply keeps
+MCP's shapes and texts (start `{job_id, provider, status: "pending"}`, status `{state, asset_path, asset_guid, progress}`,
+search `{provider, results}`, preview `{provider, uid, preview}`). Tests: `Tests/Editor/*ProviderTests.cs` and
+`GenStartOpsTests.cs` against `FakeHttpTransport`; the one paid check is `tests/live/test_live_gen.py` under
+`UCLI_LIVE=1 UCLI_LIVE_GEN=1` (written, never run in phase 1).
+
+Decisions:
+1. **Tripo: v3 only.** `https://openapi.tripo3d.ai/v3` (international; MCP's v2 host `api.tripo3d.ai` is international,
+   so its keys belong there). `POST /generation/text-to-model | image-to-model {prompt|input, model, texture, pbr}`,
+   poll `GET /tasks/{id}`, file `output.model_url`. The China base `openapi.tripo3d.com` is not selectable yet (the
+   docs site shows `.com` in its examples; the migration guide says keys work in one region only).
+2. **Meshy: one call.** `POST /openapi/v2/text-to-3d` and `/openapi/v2/image-to-3d` with `should_texture` and, when
+   texturing, `texture_model: meshy-7` (required by Meshy); `target_formats: [<format>]`; poll `GET /openapi/v2/tasks/{id}`,
+   file `output.model_urls[<format>]`. `ai_model` default stays MCP's `meshy-6`.
+3. **Cancel calls the provider where it can.** fal: `PUT cancel_url` (also on the 600 s timeout). Meshy and Tripo
+   document no cancel endpoint (Meshy's `DELETE /tasks/{id}` deletes, 409 while running), OpenRouter is one blocking
+   call and Sketchfab is free: there a cancel aborts ucli's request only and the provider task may still bill.
+4. **Sketchfab import writes `ATTRIBUTION.txt`** next to the imported model: title, author (+ username, profile URL),
+   licence label + URL, source URL, uid, download date (from `GET /v3/models/{uid}`).
+5. **MCP's encrypted key file is not read.**
+6. **OpenRouter: `/api/v1/chat/completions` like MCP.**
+7. **Paid live test:** one fal CassetteAI sound effect, 1 s (about $0.01), into `Assets/__ucli_live`, removed after.
+
+Other deviations from MCP (behaviour, not reply shapes):
+- Keys: MCP's message points to its own GUI; ucli's missing-key message names `UCLI_<P>_API_KEY`,
+  `MCPFORUNITY_<P>_API_KEY` and the OS store entry. MCP's GUI-selected model (EditorPrefs) is not read: an omitted
+  `--model` means the provider default (fal `fal-ai/flux-2` / `fal-ai/stable-audio-25/text-to-audio`, OpenRouter
+  `google/gemini-2.5-flash-image`, Meshy `meshy-6`, Tripo `v3.1-20260211`).
+- Tripo takes a local `--image-path` (uploaded with `POST /files`, .png/.jpg/.jpeg only); MCP refused it.
+- Tripo answers .glb only, so `gen model --provider tripo --format fbx|obj` is refused up front (MCP wrote the .glb
+  bytes under a .fbx name). `--format` is checked against glb/fbx/obj for every provider (MCP passed usdz/stl through).
+- Result files: https only (MCP allowed http); extension allowlists are narrower (no usd/usdz/dae/ply/stl, which
+  Unity does not import natively). The image extension comes from the result URL / data-URI type (MCP always wrote .png).
+- fal: a `COMPLETED` status that carries `error` fails the job (MCP went on to fetch the
+  result); the queue's own `status_url` / `cancel_url` are used when returned; model ids are checked to be
+  URL-safe before they go into the URL.
+- Ids from provider answers (fal request id, Meshy / Tripo task id) and the Sketchfab uid are checked to be letters,
+  digits, `-`, `_` before they go into a URL path.
+- Every HTTP error names the provider, step and status, adds a hint for 401 / 402 / 403 / 429 and is scrubbed of the
+  key; Tripo errors also carry `code` and `suggestion`.
+- `gen import-search` / `import-preview` are pending under their own wire type while the read is in flight (MCP's
+  handler was async on its side); the answer is the same.
+- `--mode` other than text/image is refused (MCP treated it as text without requiring a prompt).
+- `--tier` is accepted and ignored, as in MCP.

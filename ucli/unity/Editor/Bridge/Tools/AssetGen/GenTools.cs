@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 namespace Ucli.Editor.Bridge.Tools
 {
     /// <summary>
-    /// The `gen.*` wire types served without a provider call. Every handler is wrapped by <see cref="Guarded"/>: its
+    /// The `gen.*` wire types: provider calls (<see cref="GenStartOps"/>) and the rest (<see cref="GenOps"/>). Every handler is wrapped by <see cref="Guarded"/>: its
     /// reply (message, error, data) and any exception text pass through <see cref="SecretScrubber"/> with every key read
     /// this session, so no key can leave the bridge through a `gen` reply.
     /// </summary>
@@ -13,10 +13,21 @@ namespace Ucli.Editor.Bridge.Tools
     {
         public static readonly string[] Families = { GenProviders.Image, GenProviders.Audio, GenProviders.Model, GenOps.ImportFamily };
 
-        public static void Register(BridgeToolTable table) => Register(table, GenOps.ForEditor, () => KeyStore.Current.SecretsSeen);
+        public static void Register(BridgeToolTable table) =>
+            Register(table, GenOps.ForEditor, GenStartOps.ForEditor, () => KeyStore.Current.SecretsSeen);
 
-        internal static void Register(BridgeToolTable table, Func<GenOps> ops, Func<IEnumerable<string>> secrets)
+        internal static void Register(BridgeToolTable table, Func<GenOps> ops, Func<GenStartOps> start, Func<IEnumerable<string>> secrets)
         {
+            table.RegisterPending("gen.image", Guarded(p => start().Generate(GenProviders.Image, p), secrets),
+                "prompt", "provider", "model", "mode", "imagePath", "imageUrl", "transparent", "asSprite", "width", "height", "name", "outputFolder");
+            table.RegisterPending("gen.audio", Guarded(p => start().Generate(GenProviders.Audio, p), secrets),
+                "prompt", "provider", "model", "duration", "name", "outputFolder");
+            table.RegisterPending("gen.model", Guarded(p => start().Generate(GenProviders.Model, p), secrets),
+                "prompt", "provider", "model", "mode", "imagePath", "imageUrl", "format", "targetSize", "texture", "tier", "name", "outputFolder");
+            table.RegisterPending("gen.import", Guarded(p => start().Import(p), secrets), "uid", "targetSize", "name", "outputFolder");
+            table.RegisterPending(GenStartOps.SearchType, Guarded(p => start().Search(p), secrets),
+                "query", "categories", "downloadable", "count", "cursor", "job_id");
+            table.RegisterPending(GenStartOps.PreviewType, Guarded(p => start().Preview(p), secrets), "uid", "job_id");
             foreach (var family in Families)
             {
                 var name = family;

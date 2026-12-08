@@ -17,16 +17,12 @@ GROUPS = ("anim", "cam", "gfx", "phys", "vfx", "pb", "prof", "gen")
 
 # Tools whose groups moved to ucli's own bridge (test_wire_contract.py covers them): the MCP fixture still lists them.
 MIGRATED_TOOLS = {"manage_scriptable_object", "manage_material", "manage_shader", "manage_texture", "manage_ui",
-                  "manage_packages", "manage_build"}
+                  "manage_packages", "manage_build",
+                  # gen: every command on ucli's own bridge (test_groups_gen.py)
+                  "generate_image", "generate_audio", "generate_model", "import_model", "import_model_file"}
 
 # Single actions of a tool whose commands moved to ucli's own bridge while the tool's other actions did not (yet).
-MIGRATED_ACTIONS = {
-    **{(tool, action): "gen: provider-free command on ucli's own bridge (test_groups_gen.py)"
-       for tool in ("generate_image", "generate_audio", "generate_model", "import_model")
-       for action in ("status", "cancel", "list_providers")},
-    ("generate_image", "remove_background"): "gen: on ucli's own bridge (test_groups_gen.py)",
-    ("import_model_file", None): "gen import-file: on ucli's own bridge (test_groups_gen.py)",
-}
+MIGRATED_ACTIONS: dict[tuple[str, str | None], str] = {}
 
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
@@ -57,7 +53,7 @@ MAPPING_CASES = {
     "prof": (["prof", "get-counters", "Rendering"],
              {"action": "get_counters", "category": "Rendering"}),
     "gen": (["gen", "image", "red cube", "--width", "512"],
-            {"action": "generate", "prompt": "red cube", "width": 512}),
+            {"prompt": "red cube", "width": 512}),
 }
 
 

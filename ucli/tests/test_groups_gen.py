@@ -1,8 +1,9 @@
-"""Slice 9: the `gen` commands that need no provider call, on ucli's own bridge, against FakeBridge.
+"""Slice 9: every `gen` command on ucli's own bridge, against FakeBridge.
 
-Provider listings, job status and cancel, remove-background and import-file are native specs; their replies are
-checked against the captured goldens (tests/live/goldens/atlantis/gen/). Generation, Sketchfab search / preview /
-import wait for the provider adapters (the developer reviews docs/plans/ucli-gen-providers.md first).
+Provider listings and the status error are checked against the captured goldens (tests/live/goldens/atlantis/gen/).
+Generation and Sketchfab import start a job and are followed through `gen.<family>-status`; search / preview poll
+their own wire type while the read is in flight. The provider calls themselves are covered by the EditMode tests
+(FalProviderTests, MeshyProviderTests, ...) against a fake transport; no test here or there reaches a provider.
 """
 import json
 from pathlib import Path
@@ -23,9 +24,17 @@ NATIVE = {
     **{f"{family}-cancel": {"job_id"} for family in FAMILIES},
     "image-remove-background": {"imagePath"},
     "import-file": {"sourcePath", "name", "outputFolder", "targetSize", "animationType"},
+    "image": {"prompt", "provider", "model", "mode", "imagePath", "imageUrl", "transparent", "asSprite", "width", "height",
+              "name", "outputFolder"},
+    "audio": {"prompt", "provider", "model", "duration", "name", "outputFolder"},
+    "model": {"prompt", "provider", "model", "mode", "imagePath", "imageUrl", "format", "targetSize", "texture", "tier",
+              "name", "outputFolder"},
+    "import": {"uid", "targetSize", "name", "outputFolder"},
+    "import-search": {"query", "categories", "downloadable", "count", "cursor"},
+    "import-preview": {"uid"},
 }
-# Commands that call a provider: still on MCP for Unity's tool until the adapters are written.
-WAITING_FOR_ADAPTERS = {"image", "audio", "model", "import", "import-search", "import-preview"}
+# MCP's MaxPollSeconds per generating command, kept as the command's default timeout.
+DEFAULT_TIMEOUTS = {"image": 300, "audio": 600, "model": 300, "import": 300}
 
 
 def run(capsys, *argv):
@@ -46,22 +55,22 @@ def gen_group():
     load_group("gen")
 
 
-def test_every_gen_command_is_either_native_or_waiting_for_its_provider_adapter():
+def test_every_gen_command_is_native():
     names = {spec.name for spec in registry.specs_of("gen")}
-    assert names == set(NATIVE) | WAITING_FOR_ADAPTERS
+    assert names == set(NATIVE)
 
 
 @pytest.mark.parametrize("name", sorted(NATIVE))
-def test_a_provider_free_command_is_native_with_its_own_wire_type(name):
+def test_a_gen_command_is_native_with_its_own_wire_type(name):
     spec = registry.find("gen", name)
     assert spec.native and spec.tool is None and spec.action is None
     assert spec.wire_type == f"gen.{name}"
     assert {arg.param_key for arg in spec.args} == NATIVE[name]
 
 
-@pytest.mark.parametrize("name", sorted(WAITING_FOR_ADAPTERS))
-def test_a_provider_command_is_not_native_yet(name):
-    assert not registry.find("gen", name).native
+@pytest.mark.parametrize("name, seconds", sorted(DEFAULT_TIMEOUTS.items()))
+def test_a_generating_command_waits_as_long_as_mcp_polled(name, seconds):
+    assert registry.find("gen", name).default_timeout == seconds
 
 
 @pytest.mark.parametrize("family", FAMILIES)
@@ -111,3 +120,74 @@ def test_import_file_sends_its_keys(fake_project, capsys):
     assert fake_project.bridge.requests_of("gen.import-file") == [
         {"sourcePath": "D:/models/a.fbx", "name": "a", "outputFolder": "Assets/M", "targetSize": 2,
          "animationType": "humanoid"}]
+
+
+def _pending(wire_type: str, job_id: str, message: str, data: dict) -> dict:
+    return {"status": "success", "result": {"success": True, "message": message, "data": data,
+                                            "pending": {"job_id": job_id, "poll": wire_type, "interval_s": 0.01}}}
+
+
+def test_generate_starts_a_job_and_follows_it_to_the_asset(fake_project, capsys):
+    started = _pending("gen.model-status", "j9", "3D generation started with 'meshy'. Poll the status action with this job_id.",
+                       {"job_id": "j9", "provider": "meshy", "status": "pending"})
+    fake_project.bridge.respond_sequence("gen.model", [started])
+    running = _pending("gen.model-status", "j9", "3D model running (40%).", {"job_id": "j9", "state": "running", "progress": 0.4})
+    done = success({"state": "done", "asset_path": "Assets/Generated/Models/crate.fbx", "asset_guid": "g", "progress": 1.0},
+                   "3D model generated: Assets/Generated/Models/crate.fbx")
+    fake_project.bridge.respond_sequence("gen.model-status", [running, done])
+    code, out = run(capsys, "gen", "model", "wooden crate", "--provider", "meshy", "--format", "fbx", "--target-size", "2",
+                    "--texture", "false", "--json")
+    assert code == 0
+    assert json.loads(out) == {"state": "done", "asset_path": "Assets/Generated/Models/crate.fbx", "asset_guid": "g",
+                               "progress": 1.0}
+    assert fake_project.bridge.requests_of("gen.model") == [
+        {"prompt": "wooden crate", "provider": "meshy", "format": "fbx", "targetSize": 2, "texture": False}]
+    assert fake_project.bridge.requests_of("gen.model-status") == [{"job_id": "j9"}] * 2
+
+
+def test_a_failed_generation_exits_1_with_the_providers_reason(fake_project, capsys):
+    started = _pending("gen.image-status", "j1", "Image generation started with 'fal'. Poll the status action with this job_id.",
+                       {"job_id": "j1", "provider": "fal", "status": "pending"})
+    fake_project.bridge.respond_sequence("gen.image", [started])
+    fake_project.bridge.respond_failure("gen.image-status", "fal submit failed (HTTP 402): Exhausted balance "
+                                                            "(the provider account is out of credits)")
+    code, out = run(capsys, "gen", "image", "red cube")
+    assert code == 1
+    assert "out of credits" in out
+
+
+def test_a_missing_key_is_reported_without_a_job(fake_project, capsys):
+    message = ("gen fal needs an API key (set UCLI_FAL_API_KEY or MCPFORUNITY_FAL_API_KEY, "
+               "or store it in the OS credential store as MCPForUnity.AssetGen:fal)")
+    fake_project.bridge.respond_failure("gen.audio", message)
+    code, out = run(capsys, "gen", "audio", "explosion", "--duration", "2.5")
+    assert code == 1
+    assert "UCLI_FAL_API_KEY" in out
+    assert fake_project.bridge.requests_of("gen.audio") == [{"prompt": "explosion", "duration": 2.5}]
+    assert fake_project.bridge.requests_of("gen.audio-status") == []
+
+
+def test_import_search_sends_its_keys_and_polls_while_the_read_is_in_flight(fake_project, capsys):
+    waiting = _pending("gen.import-search", "q1", "Searching Sketchfab for 'chair'...", {"job_id": "q1"})
+    results = success({"provider": "sketchfab", "results": {"results": [{"uid": "abc", "name": "Chair"}]}},
+                      "Search results for 'chair'.")
+    fake_project.bridge.respond_sequence("gen.import-search", [waiting, results])
+    code, out = run(capsys, "gen", "import-search", "chair", "--categories", "furniture-home,architecture",
+                    "--downloadable", "--count", "5", "--json")
+    assert code == 0
+    assert json.loads(out)["results"]["results"][0]["uid"] == "abc"
+    first, poll = fake_project.bridge.requests_of("gen.import-search")
+    assert first == {"query": "chair", "categories": ["furniture-home", "architecture"], "downloadable": True, "count": 5}
+    assert poll == {"job_id": "q1"}
+
+
+def test_import_sends_its_keys(fake_project, capsys):
+    started = _pending("gen.import-status", "j2", "Sketchfab import started for 'abc'. Poll the status action with this job_id.",
+                       {"job_id": "j2", "provider": "sketchfab", "status": "pending"})
+    fake_project.bridge.respond_sequence("gen.import", [started])
+    fake_project.bridge.respond("gen.import-status", {"state": "done", "asset_path": "Assets/Generated/Sketchfab/chair/scene.gltf",
+                                                      "asset_guid": "g", "progress": 1.0},
+                                "Import complete: Assets/Generated/Sketchfab/chair/scene.gltf")
+    code, _ = run(capsys, "gen", "import", "abc", "--name", "chair", "--target-size", "3")
+    assert code == 0
+    assert fake_project.bridge.requests_of("gen.import") == [{"uid": "abc", "name": "chair", "targetSize": 3}]

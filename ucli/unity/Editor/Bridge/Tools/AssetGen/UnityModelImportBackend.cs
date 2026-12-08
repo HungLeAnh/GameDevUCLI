@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Ucli.Editor.Bridge.Tools
 {
-    /// <summary><see cref="IModelImportBackend"/> on the AssetDatabase and Unity's ModelImporter.</summary>
+    /// <summary><see cref="IModelImportBackend"/> on the AssetDatabase and Unity's Model/Texture/Audio importers.</summary>
     internal sealed class UnityModelImportBackend : IModelImportBackend
     {
         private const string GltfastType = "GLTFast.GltfImport";
@@ -54,6 +54,35 @@ namespace Ucli.Editor.Bridge.Tools
                     importer.globalScale = Mathf.Clamp(importer.globalScale * scale, 0.0001f, 1000000f);
                 }
             }
+            importer.SaveAndReimport();
+        }
+
+        public void ApplyImageSettings(string projectPath, bool asSprite, bool transparent)
+        {
+            if (!(AssetImporter.GetAtPath(projectPath) is TextureImporter importer)) return;
+            importer.textureType = asSprite ? TextureImporterType.Sprite : TextureImporterType.Default;
+            importer.alphaIsTransparency = transparent;
+            importer.sRGBTexture = true;
+            if (asSprite)
+            {
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.mipmapEnabled = false;
+            }
+            importer.SaveAndReimport();
+        }
+
+        public void ApplyAudioSettings(string projectPath)
+        {
+            if (!(AssetImporter.GetAtPath(projectPath) is AudioImporter importer)) return;
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(projectPath);
+            var length = clip != null ? clip.length : 0f;
+            var settings = importer.defaultSampleSettings;
+            if (length > 30f) settings.loadType = AudioClipLoadType.Streaming;
+            else if (length > 10f) settings.loadType = AudioClipLoadType.CompressedInMemory;
+            else settings.loadType = AudioClipLoadType.DecompressOnLoad;
+            importer.defaultSampleSettings = settings;
+            importer.forceToMono = false;
+            importer.loadInBackground = false;
             importer.SaveAndReimport();
         }
 
