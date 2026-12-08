@@ -5,6 +5,13 @@ each listed file; `assert_unchanged(before, project)` raises `RepoChanged` namin
 different now. The hash matters: a file the developer had already modified keeps the same ` M` line when a tool saves
 it again (Slice 4's runs re-serialised the consumer project's own scene this way).
 
+Ignored files are invisible to `git status`, but Unity keeps real state in some of them: the snapshot also hashes every
+ignored file it can see under `UserSettings/` and `ProjectSettings/` (status `!!`), except `UserSettings/Layouts/` and
+`UserSettings/Search/`, which hold Editor window layout and search-index state that the Editor rewrites on its own.
+
+When git is missing, or fails (including "not a git repository"), `snapshot` raises `GitUnavailable`: a guard that
+cannot look must not pass silently.
+
 Our tooling may only write under `Assets/__ucli_golden` and `Assets/__ucli_live`, and removes them afterwards, so a clean
 run leaves no trace. Use `guarded(project)` around a run, or the snapshot pair where the run is spread over a fixture.
 """
@@ -18,29 +25,38 @@ from typing import Iterator
 
 MISSING = "<missing>"
 FOLDER = "<folder>"
+IGNORED = "!!"
+WATCHED_IGNORED = ("UserSettings", "ProjectSettings")
+EDITOR_OWNED = ("UserSettings/Layouts/", "UserSettings/Search/")
 
 
 class RepoChanged(AssertionError):
     """The game repo is not as the run found it."""
 
 
-def snapshot(project: Path) -> dict[str, str] | None:
-    """`{path: "<status> <content hash>"}` for every path `git status` lists; None when `project` is not in a git repo."""
-    top = _git(project, "rev-parse", "--show-toplevel")
-    if top is None:
-        return None
-    root = Path(top.strip())
+class GitUnavailable(RuntimeError):
+    """git is missing, or a git command failed: the guard cannot tell whether the repo changed."""
+
+
+def snapshot(project: Path) -> dict[str, str]:
+    """`{path: "<status> <content hash>"}` for every path `git status` lists plus the watched ignored files.
+
+    Raises `GitUnavailable` when git is missing or any git command fails (that includes a folder outside a git repo)."""
+    root = Path(_git(project, "rev-parse", "--show-toplevel").strip())
+    prefix = _git(project, "rev-parse", "--show-prefix").strip()  # the project's folder inside the repo ("" at its root)
     listing = _git(project, "status", "--porcelain=v1", "-z", "--untracked-files=all")
-    if listing is None:
-        return None
-    return {path: f"{status} {_content_hash(root / path)}" for status, path in _entries(listing)}
+    found = {path: f"{status} {_content_hash(root / path)}" for status, path in _entries(listing)}
+    ignored = _git(project, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--full-name",
+                   "--", *WATCHED_IGNORED)
+    for path in filter(None, ignored.split("\0")):
+        if not path.startswith(tuple(prefix + owned for owned in EDITOR_OWNED)) and path not in found:
+            found[path] = f"{IGNORED} {_content_hash(root / path)}"
+    return found
 
 
-def assert_unchanged(before: dict[str, str] | None, project: Path) -> None:
-    """Raises `RepoChanged` listing each path whose status or content differs from `before` (None: nothing to check)."""
-    if before is None:
-        return
-    after = snapshot(project) or {}
+def assert_unchanged(before: dict[str, str], project: Path) -> None:
+    """Raises `RepoChanged` listing each path whose status or content differs from `before`."""
+    after = snapshot(project)
     lines = []
     for path in sorted(set(before) | set(after)):
         if before.get(path) != after.get(path):
@@ -69,12 +85,15 @@ def _describe(entry: str | None) -> str:
     return "clean" if entry is None else entry
 
 
-def _git(project: Path, *args: str) -> str | None:
+def _git(project: Path, *args: str) -> str:
     try:
         done = subprocess.run(["git", "-C", str(project), *args], capture_output=True, check=False)
-    except OSError:
-        return None
-    return done.stdout.decode("utf-8", errors="replace") if done.returncode == 0 else None
+    except OSError as error:
+        raise GitUnavailable(f"git could not be run ({error}); the repo guard cannot check {project}") from error
+    if done.returncode != 0:
+        detail = done.stderr.decode("utf-8", errors="replace").strip() or f"exit {done.returncode}"
+        raise GitUnavailable(f"`git {' '.join(args)}` failed in {project}: {detail}")
+    return done.stdout.decode("utf-8", errors="replace")
 
 
 def _entries(listing: str) -> Iterator[tuple[str, str]]:

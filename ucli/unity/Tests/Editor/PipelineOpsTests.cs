@@ -101,16 +101,25 @@ namespace Ucli.Tests
         [Test]
         public void SetQualityByNameSetsThatLevel()
         {
-            var current = QualitySettings.GetQualityLevel();
-            var name = QualitySettings.names[current];
+            var original = QualitySettings.GetQualityLevel();
+            var names = QualitySettings.names;
+            if (names.Length < 2) Assert.Ignore("the project has one quality level: switching to a different level cannot be tested");
+            var target = (original + 1) % names.Length;
+            try
+            {
+                var result = PipelineOps.SetQuality(P($"{{\"level\":\"{names[target].ToUpperInvariant()}\"}}"));
 
-            var result = PipelineOps.SetQuality(P($"{{\"level\":\"{name.ToUpperInvariant()}\"}}"));
-
-            Assert.IsTrue(result.IsSuccess, result.Error);
-            Assert.AreEqual(current, QualitySettings.GetQualityLevel());
-            Assert.AreEqual(current, (int)result.Data["level"]);
-            Assert.AreEqual(name, (string)result.Data["name"]);
-            CollectionAssert.AreEqual(QualitySettings.names, result.Data["allLevels"].Select(t => (string)t).ToArray());
+                Assert.IsTrue(result.IsSuccess, result.Error);
+                Assert.AreEqual(target, QualitySettings.GetQualityLevel(), "the level did not change: the call was a no-op");
+                Assert.AreEqual(target, (int)result.Data["level"]);
+                Assert.AreEqual(names[target], (string)result.Data["name"]);
+                CollectionAssert.AreEqual(names, result.Data["allLevels"].Select(t => (string)t).ToArray());
+            }
+            finally
+            {
+                QualitySettings.SetQualityLevel(original, true);
+            }
+            Assert.AreEqual(original, QualitySettings.GetQualityLevel());
         }
 
         [TestCase("gfx.volume-create")]

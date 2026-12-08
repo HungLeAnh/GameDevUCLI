@@ -9,7 +9,7 @@ from pathlib import Path
 from . import agent, registry, runner
 from .bridge import close_all_sessions
 from .context import ERROR_DETAIL_LINES, EXIT_FAILED, EXIT_UNREACHABLE, Context, Result, UcliError, usage_error
-from .groups import GROUP_MODULES
+from .loader import GROUP_MODULES
 from .output import truncate
 from .peer import PeerError
 from .project import find_project_root

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Literal
 
 from .context import Context, Result, UcliError, usage_error
+from .loader import load_group
 
 Route = Literal["bridge", "agent", "local"]
 
@@ -81,8 +82,6 @@ def specs_of(group: str) -> list[Spec]:
 
 def resolve(argv: list[str]) -> tuple[Spec, list[str]]:
     """Pick the spec for `group [action] ...` from argv; returns it with the remaining arguments."""
-    from .groups import load_group  # lazy: only the needed group module is imported
-
     if not argv:
         raise usage_error("no command given (see: ucli help)")
     word = argv[0]

@@ -12,6 +12,7 @@ import uuid
 
 import pytest
 
+from tests.live import editor_hygiene
 from ucli import cli
 
 SCRATCH = "Assets/__ucli_live"
@@ -98,8 +99,7 @@ def test_a_prefab_is_made_from_a_scene_object_and_edited_through_the_stage(folde
         assert run_json(capsys, "prefab", "stage") == {"isOpen": False}
     finally:
         cli.main(["prefab", "close"])
-        cli.main(["exec", "--unsafe", "UnityEditor.SceneManagement.EditorSceneManager.NewScene("
-                  "UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects, UnityEditor.SceneManagement.NewSceneMode.Single); return 1;"])
+        cli.main(["exec", "--unsafe", editor_hygiene.new_untitled_scene_code()])
 
 
 def test_a_batch_runs_in_one_round_trip_and_reports_each_line(folder, capsys, monkeypatch, tmp_path):

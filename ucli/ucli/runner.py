@@ -48,6 +48,15 @@ def run_bridge_spec(ctx: Context, spec: Spec, params: dict) -> Result:
     return result_from_bridge(ctx, spec, call_tool(ctx, tool, tool_params))
 
 
+def request(ctx: Context, wire_type: str, params: dict) -> dict:
+    """One bridge request; returns the handler's `result` object. The one place a command module sends a wire type and
+    turns a failure into a UcliError (exit 3 unreachable / "may have run", 4 timeout, 1 tool or protocol)."""
+    try:
+        return connect_bridge(ctx).request(wire_type, params)
+    except PeerError as exc:
+        raise to_ucli_error(exc) from exc
+
+
 def call_tool(ctx: Context, tool: str, params: dict, follow: bool = True) -> dict:
     """One bridge request; returns the tool's `result` object. A long-running tool answers `pending` (`result.pending`
     names the job and the wire type to poll); with `follow` that job is polled here until it finishes, without it the

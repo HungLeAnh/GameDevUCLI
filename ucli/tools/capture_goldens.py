@@ -365,7 +365,7 @@ def uncovered(catalog: Catalog, project_name: str | None) -> list[str]:
     """Wire types that reach the Editor but have neither a catalog entry (for this project) nor a skip reason."""
     sys.path.insert(0, str(PACKAGE_ROOT))
     from ucli import registry
-    from ucli.groups import load_all
+    from ucli.loader import load_all
 
     load_all()
     known = {command.id for command in selected(catalog.commands, project_name, None)} | set(catalog.skipped)

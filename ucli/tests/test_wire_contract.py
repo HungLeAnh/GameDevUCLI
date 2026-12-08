@@ -14,7 +14,7 @@ from tests.fakes import success
 from ucli import cli, registry, runner
 from ucli.groups import __path__ as group_dir
 from ucli.groups import console as console_group
-from ucli.groups import load_group
+from ucli.groups import load_all, load_group
 
 MANIFEST = Path(__file__).parent / "fixtures" / "bridge_manifest.json"
 
@@ -26,6 +26,7 @@ def manifest() -> dict[str, dict]:
 def all_specs() -> list[registry.Spec]:
     for module in pkgutil.iter_modules(group_dir):
         load_group(module.name)
+    load_all()  # a module whose name is not one of its command words (tags: tag, layer) is only reached this way
     return [spec for group in registry.groups() for spec in registry.specs_of(group)]
 
 
@@ -82,6 +83,34 @@ def test_a_native_spec_sends_only_keys_its_handler_reads(spec):
     assert entry is not None
     unread = sent_keys(spec) - set(entry["params"])
     assert not unread, f"`{spec.wire_type}` sends {sorted(unread)} but the bridge never reads them"
+
+
+# Wire types a handler (local) spec sends, as the constant that command module sends it under.
+HANDLER_SENT = {
+    "bridge.batch": ("ucli.runner", "BATCH_WIRE_TYPE"),
+    "close": ("ucli.groups.offline", "CLOSE_WIRE_TYPE"),
+    "console.read": ("ucli.groups.console", "READ_WIRE_TYPE"),
+    "exec": ("ucli.execute", "EXEC_WIRE_TYPE"),
+    "go.find": ("ucli.groups.go", "FIND_WIRE_TYPE"),
+    "refresh": ("ucli.groups.refresh", "REFRESH_WIRE_TYPE"),
+    "scene.hierarchy": ("ucli.groups.scene", "HIERARCHY_WIRE_TYPE"),
+    "status": ("ucli.groups.refresh", "STATUS_WIRE_TYPE"),
+    "test.job": ("ucli.groups.test", "JOB_WIRE_TYPE"),
+    "test.run": ("ucli.groups.test", "RUN_WIRE_TYPE"),
+}
+# `call <wire type>` sends any wire type by name, so these need no command of their own.
+CALL_ONLY = {"bridge.manifest"}
+
+
+def test_every_manifest_wire_type_is_covered_by_a_python_spec():
+    """The other direction of the contract: a handler the bridge serves that no command can send is dead weight."""
+    import importlib
+
+    for wire_type, (module, constant) in HANDLER_SENT.items():
+        assert getattr(importlib.import_module(module), constant) == wire_type
+    covered = {spec.wire_type for spec in all_specs() if spec.native} | HANDLER_SENT.keys() | CALL_ONLY
+    assert sorted(set(manifest()) - covered) == []
+    assert sorted((HANDLER_SENT.keys() | CALL_ONLY) - set(manifest())) == [], "a table entry the bridge no longer serves"
 
 
 def test_every_plain_bridge_spec_is_native_except_call():

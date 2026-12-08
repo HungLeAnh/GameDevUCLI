@@ -42,7 +42,7 @@ namespace Ucli.Tests
         [Test]
         public void WithoutTheVfxGraphPackageEveryVfxCommandSaysWhatItNeeds()
         {
-            if (OptionalPackage.IsInstalled(Package)) Assert.Ignore("VFX Graph is installed: its commands are covered by the live goldens.");
+            Assume.That(OptionalPackage.IsInstalled(Package), Is.False, "VFX Graph is installed: this test is the without-the-package case; VfxGraphOpsTests covers the installed one");
 
             foreach (var entry in Table().Entries.Where(entry => entry.WireType.StartsWith("vfx.vfx-")))
             {

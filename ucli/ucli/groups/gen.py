@@ -13,7 +13,7 @@ _OUTPUT = [opt("name"), opt("output-folder", "outputFolder", help="folder under 
 _PROVIDER = [opt("provider"), opt("model")]
 _IMAGE_INPUT = [opt("mode", help="text|image"), opt("image-path", "imagePath"), opt("image-url", "imageUrl")]
 
-# Generation: audio, image and 3D model families share the same job commands. Timeouts follow MCP's poll limits.
+# Generation: audio, image and 3D model families share the same job commands. Timeouts are the longest a provider job of that kind is polled.
 _FAMILIES = (
     ("audio", 600, [opt("duration", type="float", help="seconds")]),
     ("image", 300, [*_IMAGE_INPUT, flag("transparent"), flag("as-sprite", "asSprite"),

@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT / "tools"))
 import capture_goldens as cg  # noqa: E402
@@ -117,6 +119,18 @@ def test_every_single_pass_command_is_in_the_catalog_and_explained_in_its_report
             stem = by_key[key].golden_stem
             assert f"# {stem}: not checked: {reason}" in report.splitlines()
             assert not [line for line in report.splitlines() if line.startswith(f"{stem}: ")]
+
+
+@pytest.mark.parametrize("project", [*GOLDEN_PROJECTS, None])
+def test_every_bridge_command_is_captured_or_skipped_with_a_reason(project):
+    assert cg.uncovered(shipped_catalog(), project) == []
+
+
+def test_the_renderer_feature_commands_say_that_no_capture_was_made():
+    skipped = shipped_catalog().skipped
+    for name in ("add", "configure", "remove", "reorder", "toggle"):
+        assert "no capture was made" in skipped[f"gfx.feature-{name}"]
+        assert "capture in dailycooking" not in skipped[f"gfx.feature-{name}"]
 
 
 # ---- the `port` rule's range depends on which bridge produced the output under test ----------------------------------

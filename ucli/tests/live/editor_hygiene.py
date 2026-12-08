@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 UI_TOOLKIT_FOLDER = "Assets/UI Toolkit"
+LIVE_SCRATCH = "Assets/__ucli_live"
 STOP_TIMEOUT_SECONDS = 60
 
 
@@ -42,3 +43,18 @@ def stop_play_mode(ucli) -> bool:
         return False
     ucli.run(["editor", "stop"], STOP_TIMEOUT_SECONDS)
     return True
+
+
+def new_untitled_scene_code(delete: str | None = None) -> str:
+    """An `exec --unsafe` body that opens a fresh untitled scene (dropping the live test's scratch scene) and optionally
+    deletes `delete`. It returns 0 and does nothing when any open scene is dirty and not under the live scratch folder:
+    `NewScene(Single)` throws unsaved changes away, and those would be the developer's."""
+    guard = (
+        "for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) { "
+        "var open = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i); "
+        f'if (open.isDirty && !open.path.StartsWith("{LIVE_SCRATCH}")) return 0; }} '
+    )
+    new_scene = ("UnityEditor.SceneManagement.EditorSceneManager.NewScene("
+                 "UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects, UnityEditor.SceneManagement.NewSceneMode.Single); ")
+    remove = f'UnityEditor.AssetDatabase.DeleteAsset("{delete}"); ' if delete else ""
+    return guard + new_scene + remove + "return 1;"

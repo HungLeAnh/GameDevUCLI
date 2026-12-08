@@ -8,8 +8,10 @@ commit); the command under test then runs with THIS checkout, through ucli's own
     python tools/compare_goldens.py --project D:/UnityProject/ai-source-client-2025 --name atlantis \
         --setup-ucli-path <checkout at the capture commit>/ucli [--ids reflect.search,get] [--groups console]
 
-Exit 0 when every compared command matches; 1 when one differs (the differences are printed) or when the run left the
-game repo different from how it found it (`git status` and file contents, tests/live/repo_guard.py).
+Exit 0 when at least one command was compared and every compared command matches; 1 when one differs (the differences
+are printed), when nothing was compared (a wrong --ids/--groups filter, or every selected command exempted by
+--prelude), or when the run left the game repo different from how it found it (`git status` and file contents,
+tests/live/repo_guard.py). The commands `--prelude` exempts are listed: they are run, never compared.
 """
 from __future__ import annotations
 
@@ -82,6 +84,11 @@ def main(argv: list[str] | None = None) -> int:
     prelude = set(filter(None, args.prelude.split(",")))
     wanted = None if ids is None else ids | prelude
     commands = selected(catalog.commands, args.name, groups, wanted, catalog.skipped_in.get(args.name))
+    if all(command.key in prelude for command in commands):
+        exempt = ", ".join(command.key for command in commands) or "none selected"
+        print(f"FAILED: nothing would be compared (no command matched --groups/--ids, or --prelude exempts all of "
+              f"them: {exempt}); the Editor was not touched")
+        return 1
     project = args.project.resolve()
     runner = CompareRunner(Ucli(project, args.setup_ucli_path.resolve()), Ucli(project, None), catalog, args.name, prelude)
     golden_dir = GOLDENS_DIR / args.name
@@ -94,7 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     finally:  # uitk commands make Unity add Assets/UI Toolkit; a run that did not find it removes it
         editor_hygiene.remove_ui_toolkit_if_new(runner.own, project, ui_toolkit_existed)
     failed = 0
+    exempt = [command.key for command in commands if command.key in prelude]
     commands = [command for command in commands if command.key not in prelude]
+    if exempt:
+        print(f"NOT COMPARED (--prelude, run only): {', '.join(exempt)}")
     for command in commands:
         problems = differences(command.golden_stem, command, got[command.golden_stem], golden_dir, index, rules)
         failed += bool(problems)
