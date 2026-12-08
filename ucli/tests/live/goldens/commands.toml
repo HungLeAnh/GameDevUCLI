@@ -204,11 +204,17 @@ argv = ["console", "log", "--grep", "UcliGoldenNeverLogged"]
 id = "scene.active"
 argv = ["scene", "active"]
 setup = "temp_scene"
+# The goldens were captured in a full run, after editor.undo / editor.redo had left the golden scene dirty (isDirty: true).
+# Marking it dirty here gives the same state when the command runs alone or after other commands.
+before = [["exec", "--unsafe", "UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene()); return 0;"]]
 
 [[command]]
 id = "scene.list"
 argv = ["scene", "list"]
 setup = "temp_scene"
+# The goldens were captured in a full run, after editor.undo / editor.redo had left the golden scene dirty (isDirty: true).
+# Marking it dirty here gives the same state when the command runs alone or after other commands.
+before = [["exec", "--unsafe", "UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene()); return 0;"]]
 
 [[command]]
 id = "scene.build"

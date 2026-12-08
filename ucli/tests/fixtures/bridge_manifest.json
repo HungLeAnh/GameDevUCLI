@@ -803,6 +803,178 @@
     "pending": false
   },
   {
+    "type": "gen.audio",
+    "params": [
+      "duration",
+      "model",
+      "name",
+      "outputFolder",
+      "prompt",
+      "provider"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.audio-cancel",
+    "params": [
+      "job_id"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gen.audio-providers",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gen.audio-status",
+    "params": [
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.image",
+    "params": [
+      "asSprite",
+      "height",
+      "imagePath",
+      "imageUrl",
+      "mode",
+      "model",
+      "name",
+      "outputFolder",
+      "prompt",
+      "provider",
+      "transparent",
+      "width"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.image-cancel",
+    "params": [
+      "job_id"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gen.image-providers",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gen.image-remove-background",
+    "params": [
+      "imagePath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gen.image-status",
+    "params": [
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.import",
+    "params": [
+      "name",
+      "outputFolder",
+      "targetSize",
+      "uid"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.import-cancel",
+    "params": [
+      "job_id"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gen.import-file",
+    "params": [
+      "animationType",
+      "name",
+      "outputFolder",
+      "sourcePath",
+      "targetSize"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gen.import-preview",
+    "params": [
+      "job_id",
+      "uid"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.import-providers",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gen.import-search",
+    "params": [
+      "categories",
+      "count",
+      "cursor",
+      "downloadable",
+      "job_id",
+      "query"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.import-status",
+    "params": [
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.model",
+    "params": [
+      "format",
+      "imagePath",
+      "imageUrl",
+      "mode",
+      "model",
+      "name",
+      "outputFolder",
+      "prompt",
+      "provider",
+      "targetSize",
+      "texture",
+      "tier"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gen.model-cancel",
+    "params": [
+      "job_id"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gen.model-providers",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gen.model-status",
+    "params": [
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
     "type": "get",
     "params": [
       "expr"
