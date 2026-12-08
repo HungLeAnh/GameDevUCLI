@@ -30,7 +30,8 @@ namespace Ucli.Tests
             CollectionAssert.AreEqual(new[] { "UnityEngine.Transform", "Ucli.Tests.SampleBehaviour" }, items.Select(i => (string)i["typeName"]));
             CollectionAssert.AreEqual(new[] { "typeName", "instanceID" }, items[0].Properties().Select(p => p.Name));
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(_prefabPath);
-            Assert.AreEqual(asset.transform.GetInstanceID(), (int)items[0]["instanceID"]);
+            Assert.AreEqual(ObjectIds.Of(asset.transform), (int)items[0]["instanceID"]);
+            Assert.AreSame(asset.transform, ObjectIds.Resolve((int)items[0]["instanceID"]));
             Assert.AreEqual("Found 2 component(s) on asset '" + _prefabPath + "'.", result.Message);
         }
 

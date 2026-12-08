@@ -92,6 +92,7 @@ namespace Ucli.Editor.Bridge
             ProfilerTools.Register(table);
             VfxTools.Register(table);
             ProBuilderTools.Register(table);
+            PhysicsTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);

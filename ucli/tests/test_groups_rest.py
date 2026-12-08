@@ -13,12 +13,12 @@ from ucli import cli, registry
 from ucli.groups import load_group
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tool_actions.json"
-GROUPS = ("phys", "gen")
+GROUPS = ("gen",)
 
 # Tools whose groups moved to ucli's own bridge (test_wire_contract.py covers them): the MCP fixture still lists them.
 MIGRATED_TOOLS = {"manage_scriptable_object", "manage_material", "manage_shader", "manage_texture", "manage_ui",
                   "manage_packages", "manage_build", "manage_animation", "manage_camera", "manage_graphics",
-                  "manage_profiler", "manage_vfx", "manage_probuilder"}
+                  "manage_profiler", "manage_vfx", "manage_probuilder", "manage_physics"}
 
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
@@ -32,8 +32,6 @@ EXCLUDED = {
 
 # One representative command per group and the parameters it must send.
 MAPPING_CASES = {
-    "phys": (["phys", "raycast", "--dimension", "2d", "origin=[0,1]"],
-             {"action": "raycast", "dimension": "2d", "origin": [0, 1]}),
     "gen": (["gen", "image", "red cube", "--width", "512"],
             {"action": "generate", "prompt": "red cube", "width": 512}),
 }

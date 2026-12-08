@@ -43,7 +43,11 @@ namespace Ucli.Editor
 
         private static bool IsBroken(SerializedProperty property)
         {
+#if UNITY_6000_5_OR_NEWER
+            return property.objectReferenceValue == null && EntityId.ToULong(property.objectReferenceEntityIdValue) != 0UL;
+#else
             return property.objectReferenceValue == null && property.objectReferenceInstanceIDValue != 0;
+#endif
         }
 
         private static bool IsOptional(System.Type type, string propertyPath)
