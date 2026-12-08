@@ -69,8 +69,8 @@ namespace Ucli.Editor.Bridge.Tools
             if (!TryLocate(p, out var script, out var failure)) return failure;
             if (File.Exists(script.FullPath)) return UcliToolResult.Fail($"Script already exists at '{script.AssetPath}'.");
 
-            var contents = ParamReader.Text(p, "contents");
-            if (string.IsNullOrEmpty(contents)) contents = ScriptTemplate.Default(script.Name, ParamReader.Text(p, "scriptType"), ParamReader.Text(p, "namespace"));
+            var contents = ParamReader.TextOf(p, "contents");
+            if (string.IsNullOrEmpty(contents)) contents = ScriptTemplate.Default(script.Name, ParamReader.TextOf(p, "scriptType"), ParamReader.TextOf(p, "namespace"));
             var problems = _validator.Validate(contents, ScriptValidator.Basic);
             if (problems.Count > 0) return Rejected(problems);
 
@@ -146,7 +146,7 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 return UcliToolResult.Fail($"Failed to read script: {ex.Message}");
             }
-            var diagnostics = _validator.Validate(source, ParamReader.Text(p, "level"));
+            var diagnostics = _validator.Validate(source, ParamReader.TextOf(p, "level"));
             var data = new JObject { ["diagnostics"] = new JArray(diagnostics.Select(d => d.ToJson())) };
             return diagnostics.Any(d => d.IsError) ? UcliToolResult.Fail("Validation failed.", data) : UcliToolResult.Ok(data, "Validation completed.");
         }
@@ -164,7 +164,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             script = null;
             failure = null;
-            var name = ParamReader.Text(p, "name");
+            var name = ParamReader.TextOf(p, "name");
             if (string.IsNullOrEmpty(name))
             {
                 failure = UcliToolResult.Fail("'name' is required.");
@@ -175,7 +175,7 @@ namespace Ucli.Editor.Bridge.Tools
                 failure = UcliToolResult.Fail($"Invalid script name: '{name}'. Use only letters, numbers, underscores, and don't start with a number.");
                 return false;
             }
-            var folder = ParamReader.Text(p, "path");
+            var folder = ParamReader.TextOf(p, "path");
             if (!TryFolder(folder, out var assetFolder, out var fullFolder))
             {
                 failure = UcliToolResult.Fail($"Invalid path. Target directory must be within 'Assets/'. Provided: '{folder ?? "(null)"}'");

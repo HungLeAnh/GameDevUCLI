@@ -11,13 +11,6 @@ namespace Ucli.Editor.Bridge.Tools
     /// <summary>Typed reads of request params: an absent or null key reads as "not given", never as a default.</summary>
     internal static class ParamReader
     {
-        /// <summary>The key's value as text; null when the key is absent or null.</summary>
-        public static string Text(JObject parameters, string key)
-        {
-            var token = parameters?[key];
-            return token == null || token.Type == JTokenType.Null ? null : token.ToString();
-        }
-
         /// <summary>
         /// The first present, non-null token among the key and its snake_case / camelCase spellings (`source_asset` and
         /// `sourceAsset` are one key); null when none is given. Keys typed as `key=value` arrive in either spelling.
@@ -36,10 +29,10 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>The key's value as text, under any of its spellings; null when absent or null.</summary>
         public static string TextOf(JObject parameters, string key) => Token(parameters, key)?.ToString();
 
-        /// <summary>Like <see cref="Flag"/>, under any spelling of the key.</summary>
+        /// <summary>A bool, or the strings "true"/"false" in any case, under any spelling of the key; null when absent or not a bool.</summary>
         public static bool? FlagOf(JObject parameters, string key) => BoolValue(Token(parameters, key));
 
-        /// <summary>Like <see cref="Int"/>, under any spelling of the key.</summary>
+        /// <summary>An int from a number or numeric string, under any spelling of the key; null when absent or neither.</summary>
         public static int? IntOf(JObject parameters, string key) => IntValue(Token(parameters, key));
 
         /// <summary>
@@ -156,12 +149,6 @@ namespace Ucli.Editor.Bridge.Tools
                 if (camel != key) yield return camel;
             }
         }
-
-        /// <summary>A bool, or the strings "true"/"false" in any case; null when absent or not a bool.</summary>
-        public static bool? Flag(JObject parameters, string key) => BoolValue(parameters?[key]);
-
-        /// <summary>An int from a number or numeric string; null when absent or neither.</summary>
-        public static int? Int(JObject parameters, string key) => IntValue(parameters?[key]);
 
         /// <summary>A vector from `[x,y,z]`, `{x,y,z}` or `"x,y,z"`. Absent/null is success with no value in <paramref name="error"/>.</summary>
         public static bool TryVector3(JToken token, out Vector3? vector, out string error)

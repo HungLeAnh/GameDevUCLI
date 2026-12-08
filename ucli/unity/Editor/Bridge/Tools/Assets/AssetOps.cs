@@ -24,13 +24,13 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult Search(JObject p)
         {
             var filters = new List<string>();
-            var pattern = ParamReader.Text(p, "searchPattern");
-            var type = ParamReader.Text(p, "filterType");
+            var pattern = ParamReader.TextOf(p, "searchPattern");
+            var type = ParamReader.TextOf(p, "filterType");
             if (!string.IsNullOrEmpty(pattern)) filters.Add(pattern);
             if (!string.IsNullOrEmpty(type)) filters.Add("t:" + type);
 
             string[] scope = null;
-            var folder = ParamReader.Text(p, "path");
+            var folder = ParamReader.TextOf(p, "path");
             if (!string.IsNullOrEmpty(folder))
             {
                 if (!AssetPaths.TryNormalize(folder, out var normalised)) return InvalidPath(folder);
@@ -38,9 +38,9 @@ namespace Ucli.Editor.Bridge.Tools
                 scope = new[] { normalised };
             }
 
-            var size = ParamReader.Int(p, "pageSize") ?? DefaultSearchPage;
+            var size = ParamReader.IntOf(p, "pageSize") ?? DefaultSearchPage;
             if (size < 1) size = DefaultSearchPage;
-            var number = Math.Max(1, ParamReader.Int(p, "pageNumber") ?? 1);
+            var number = Math.Max(1, ParamReader.IntOf(p, "pageNumber") ?? 1);
             var paths = AssetDatabase.FindAssets(string.Join(" ", filters), scope)
                 .Select(AssetDatabase.GUIDToAssetPath).Where(path => !string.IsNullOrEmpty(path)).ToList();
             var page = new JArray(paths.Skip((number - 1) * size).Take(size).Select(path => (JToken)AssetData.Describe(path)));
@@ -57,7 +57,7 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult Info(JObject p)
         {
             if (!TryExisting(p, "path", "get_info", out var path, out var failure)) return failure;
-            return UcliToolResult.Ok(AssetData.Describe(path, ParamReader.Flag(p, "generatePreview") ?? false), "Asset info retrieved.");
+            return UcliToolResult.Ok(AssetData.Describe(path, ParamReader.FlagOf(p, "generatePreview") ?? false), "Asset info retrieved.");
         }
 
         // ---- changes ----
@@ -65,8 +65,8 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`path`, `assetType` (Folder, Material, PhysicsMaterial, or a ScriptableObject class), `properties` -> the new asset.</summary>
         public static UcliToolResult Create(JObject p)
         {
-            var raw = ParamReader.Text(p, "path");
-            var assetType = ParamReader.Text(p, "assetType");
+            var raw = ParamReader.TextOf(p, "path");
+            var assetType = ParamReader.TextOf(p, "assetType");
             if (string.IsNullOrEmpty(raw)) return UcliToolResult.Fail("'path' is required for create.");
             if (string.IsNullOrEmpty(assetType)) return UcliToolResult.Fail("'assetType' is required for create.");
             if (!AssetPaths.TryNormalize(raw, out var path)) return InvalidPath(raw);
@@ -130,7 +130,7 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`path` (a folder to make, its parents too) -> the folder. One that exists already is answered, not an error.</summary>
         public static UcliToolResult Folder(JObject p)
         {
-            var raw = ParamReader.Text(p, "path");
+            var raw = ParamReader.TextOf(p, "path");
             if (string.IsNullOrEmpty(raw)) return UcliToolResult.Fail("'path' is required for create_folder.");
             if (!AssetPaths.TryNormalize(raw, out var path)) return InvalidPath(raw);
             if (AssetDatabase.IsValidFolder(path)) return UcliToolResult.Ok(AssetData.Describe(path), $"Folder already exists at path: {path}");
@@ -158,7 +158,7 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`path` -> moved to the OS trash (so it can be got back); the project root folders are refused.</summary>
         public static UcliToolResult Delete(JObject p)
         {
-            if (AssetPaths.TryNormalize(ParamReader.Text(p, "path") ?? "", out var rootCheck) && IsRoot(rootCheck)) return UcliToolResult.Fail($"Refusing to delete '{rootCheck}': it is a root folder of the project.");
+            if (AssetPaths.TryNormalize(ParamReader.TextOf(p, "path") ?? "", out var rootCheck) && IsRoot(rootCheck)) return UcliToolResult.Fail($"Refusing to delete '{rootCheck}': it is a root folder of the project.");
             if (!TryExisting(p, "path", "delete", out var path, out var failure)) return failure;
             try
             {
@@ -174,13 +174,13 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`path`, `destination` (omitted: a free name beside the source) -> the copy.</summary>
         public static UcliToolResult Duplicate(JObject p)
         {
-            var raw = ParamReader.Text(p, "path");
+            var raw = ParamReader.TextOf(p, "path");
             if (string.IsNullOrEmpty(raw)) return UcliToolResult.Fail("'path' is required for duplicate.");
             if (!AssetPaths.TryNormalize(raw, out var source)) return InvalidPath(raw);
             if (!AssetData.Exists(source)) return UcliToolResult.Fail($"Source asset not found at path: {source}");
 
             string destination;
-            var requested = ParamReader.Text(p, "destination");
+            var requested = ParamReader.TextOf(p, "destination");
             if (string.IsNullOrEmpty(requested))
             {
                 destination = AssetDatabase.GenerateUniqueAssetPath(source);
@@ -205,8 +205,8 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`path`, `destination` -> the asset at its new path (a rename when only the name differs). Its GUID, so its references, stay.</summary>
         public static UcliToolResult Move(JObject p)
         {
-            var raw = ParamReader.Text(p, "path");
-            var target = ParamReader.Text(p, "destination");
+            var raw = ParamReader.TextOf(p, "path");
+            var target = ParamReader.TextOf(p, "destination");
             if (string.IsNullOrEmpty(raw)) return UcliToolResult.Fail("'path' is required for move/rename.");
             if (string.IsNullOrEmpty(target)) return UcliToolResult.Fail("'destination' path is required for move/rename.");
             if (!AssetPaths.TryNormalize(raw, out var source)) return InvalidPath(raw);
@@ -237,7 +237,7 @@ namespace Ucli.Editor.Bridge.Tools
         {
             path = null;
             failure = null;
-            var raw = ParamReader.Text(p, key);
+            var raw = ParamReader.TextOf(p, key);
             if (string.IsNullOrEmpty(raw))
             {
                 failure = UcliToolResult.Fail($"'{key}' is required for {action}.");

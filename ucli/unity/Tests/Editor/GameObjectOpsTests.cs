@@ -109,6 +109,14 @@ namespace Ucli.Tests
             Assert.AreEqual(0, active["objects"].Count());
         }
 
+        [Test]
+        public void FindReadsItsKeysInEitherSpelling()
+        {
+            var snake = (JObject)GameObjectOps.Find(P("{\"search_method\":\"by_name\",\"search_term\":\"Hidden\",\"include_inactive\":true}")).Data;
+
+            Assert.AreEqual(1, snake["objects"].Count());
+        }
+
         // ---- components ----
 
         [Test]

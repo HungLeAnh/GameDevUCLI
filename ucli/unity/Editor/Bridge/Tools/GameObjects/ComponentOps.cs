@@ -15,7 +15,7 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult Add(JObject p)
         {
             if (!TryTarget(p, out var go, out var failure)) return failure;
-            var typeName = ParamReader.Text(p, "componentType");
+            var typeName = ParamReader.TextOf(p, "componentType");
             if (string.IsNullOrEmpty(typeName)) return UcliToolResult.Fail("'componentType' parameter is required for 'add'.");
             if (!ComponentTypes.TryResolve(typeName, out var type, out var error)) return UcliToolResult.Fail(error);
 
@@ -51,12 +51,12 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult Remove(JObject p)
         {
             if (!TryTarget(p, out var go, out var failure)) return failure;
-            var typeName = ParamReader.Text(p, "componentType");
+            var typeName = ParamReader.TextOf(p, "componentType");
             if (string.IsNullOrEmpty(typeName)) return UcliToolResult.Fail("'componentType' parameter is required for 'remove'.");
             if (!ComponentTypes.TryResolve(typeName, out var type, out var error)) return UcliToolResult.Fail(error);
             if (type == typeof(Transform) || type == typeof(RectTransform)) return UcliToolResult.Fail("Cannot remove Transform or RectTransform components.");
 
-            var index = ParamReader.Int(p, "componentIndex");
+            var index = ParamReader.IntOf(p, "componentIndex");
             var matches = go.GetComponents(type);
             if (index.HasValue && (index.Value < 0 || index.Value >= matches.Length))
             {
@@ -80,13 +80,13 @@ namespace Ucli.Editor.Bridge.Tools
         public static UcliToolResult Set(JObject p)
         {
             if (!TryTarget(p, out var go, out var failure)) return failure;
-            var typeName = ParamReader.Text(p, "componentType");
+            var typeName = ParamReader.TextOf(p, "componentType");
             if (string.IsNullOrEmpty(typeName)) return UcliToolResult.Fail("'componentType' parameter is required for 'set'.");
             if (!ComponentTypes.TryResolve(typeName, out var type, out var error)) return UcliToolResult.Fail(error);
             if (!(p["properties"] is JObject properties) || !properties.HasValues) return UcliToolResult.Fail("A 'properties' object is required for 'set'.");
 
             var matches = go.GetComponents(type);
-            var index = ParamReader.Int(p, "componentIndex");
+            var index = ParamReader.IntOf(p, "componentIndex");
             if (index.HasValue && (index.Value < 0 || index.Value >= matches.Length))
             {
                 return UcliToolResult.Fail($"componentIndex {index.Value} out of range. Found {matches.Length} '{typeName}' component(s).");
@@ -112,14 +112,14 @@ namespace Ucli.Editor.Bridge.Tools
         private static bool TryTarget(JObject p, out GameObject go, out UcliToolResult failure)
         {
             failure = null;
-            var target = ParamReader.Text(p, "target");
+            var target = ParamReader.TextOf(p, "target");
             if (string.IsNullOrEmpty(target))
             {
                 go = null;
                 failure = UcliToolResult.Fail("'target' parameter is required.");
                 return false;
             }
-            var method = ParamReader.Text(p, "searchMethod");
+            var method = ParamReader.TextOf(p, "searchMethod");
             go = TargetResolver.FindTarget(target, method);
             if (go != null) return true;
             failure = UcliToolResult.Fail(TargetResolver.NotFound(target, method));

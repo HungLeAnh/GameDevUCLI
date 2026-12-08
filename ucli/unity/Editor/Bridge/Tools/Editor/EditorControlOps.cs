@@ -66,7 +66,7 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`toolName`: View, Move, Rotate, Scale, Rect or Transform (any case).</summary>
         public static UcliToolResult Tool(JObject p)
         {
-            var name = ParamReader.Text(p, "toolName");
+            var name = ParamReader.TextOf(p, "toolName");
             if (string.IsNullOrWhiteSpace(name)) return UcliToolResult.Fail("'toolName' parameter required for set_active_tool.");
             if (!Enum.TryParse<UnityEditor.Tool>(name, true, out var tool))
             {

@@ -23,10 +23,10 @@ namespace Ucli.Editor.Bridge.Tools
         }
 
         /// <summary>The GameObject a mesh command edits (top-level `target`).</summary>
-        public string Target => ParamReader.Text(_request, "target");
+        public string Target => ParamReader.TextOf(_request, "target");
 
         /// <summary>How <see cref="Target"/> is searched (top-level `searchMethod`); null for the default order.</summary>
-        public string SearchMethod => ParamReader.Text(_request, "searchMethod");
+        public string SearchMethod => ParamReader.TextOf(_request, "searchMethod");
 
         /// <summary>The first present value among <paramref name="keys"/>; null when none is given.</summary>
         public JToken Get(params string[] keys)

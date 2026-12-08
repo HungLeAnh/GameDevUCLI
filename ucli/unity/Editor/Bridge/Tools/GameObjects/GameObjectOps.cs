@@ -25,10 +25,10 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`searchMethod`, `searchTerm`, `includeInactive`, `pageSize` -> `{objects: [summary], totalCount}`.</summary>
         public static UcliToolResult Find(JObject p)
         {
-            var term = ParamReader.Text(p, "searchTerm");
+            var term = ParamReader.TextOf(p, "searchTerm");
             if (string.IsNullOrEmpty(term)) return UcliToolResult.Fail("'searchTerm' parameter is required.");
-            var pageSize = Paging.PageSize(ParamReader.Int(p, "pageSize"), DefaultFindPage, MaxFindPage);
-            var found = TargetResolver.Find(ParamReader.Text(p, "searchMethod") ?? TargetResolver.ByName, term, ParamReader.Flag(p, "includeInactive") ?? false);
+            var pageSize = Paging.PageSize(ParamReader.IntOf(p, "pageSize"), DefaultFindPage, MaxFindPage);
+            var found = TargetResolver.Find(ParamReader.TextOf(p, "searchMethod") ?? TargetResolver.ByName, term, ParamReader.FlagOf(p, "includeInactive") ?? false);
             var objects = new JArray(found.Take(pageSize).Select(GameObjectData.Summary));
             return UcliToolResult.Ok(new JObject { ["objects"] = objects, ["totalCount"] = found.Count }, "Found GameObjects");
         }
@@ -47,9 +47,9 @@ namespace Ucli.Editor.Bridge.Tools
             if (!TryId(p, out var id, out var error)) return UcliToolResult.Fail(error);
             var go = TargetResolver.Resolve(id);
             if (go == null) return UcliToolResult.Fail($"GameObject with instance ID {id} not found.");
-            var pageSize = Math.Max(1, Math.Min(ParamReader.Int(p, "pageSize") ?? DefaultComponentPage, MaxComponentPage));
-            var cursor = Math.Max(0, ParamReader.Int(p, "cursor") ?? 0);
-            var includeProperties = ParamReader.Flag(p, "includeProperties") ?? true;
+            var pageSize = Math.Max(1, Math.Min(ParamReader.IntOf(p, "pageSize") ?? DefaultComponentPage, MaxComponentPage));
+            var cursor = Math.Max(0, ParamReader.IntOf(p, "cursor") ?? 0);
+            var includeProperties = ParamReader.FlagOf(p, "includeProperties") ?? true;
             var all = go.GetComponents<Component>().Where(c => c != null).ToList();
             var page = all.Skip(cursor).Take(pageSize).ToList();
             int? next = cursor + page.Count < all.Count ? cursor + page.Count : (int?)null;
@@ -72,9 +72,9 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`name`, `parent`, `primitiveType`, `tag`, `layer`, `position`, `rotation`, `scale`, `componentProperties`.</summary>
         public static UcliToolResult Create(JObject p)
         {
-            var name = ParamReader.Text(p, "name");
+            var name = ParamReader.TextOf(p, "name");
             if (string.IsNullOrEmpty(name)) return UcliToolResult.Fail("'name' parameter is required for 'create'.");
-            var primitive = ParamReader.Text(p, "primitiveType");
+            var primitive = ParamReader.TextOf(p, "primitiveType");
             PrimitiveType primitiveType = default;
             if (!string.IsNullOrEmpty(primitive) && !Enum.TryParse(primitive, true, out primitiveType))
             {
@@ -103,17 +103,17 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`target`, `searchMethod`, then any of `name`, `parent`, `setActive`, `tag`, `layer`, `position`, `rotation`, `scale`, `componentProperties`.</summary>
         public static UcliToolResult Modify(JObject p)
         {
-            var target = ParamReader.Text(p, "target");
-            var method = ParamReader.Text(p, "searchMethod");
+            var target = ParamReader.TextOf(p, "target");
+            var method = ParamReader.TextOf(p, "searchMethod");
             var go = TargetResolver.FindTarget(target, method);
             if (go == null) return UcliToolResult.Fail(TargetResolver.NotFound(target, method));
             if (!TryTransform(p, out var position, out var rotation, out var scale, out var transformError)) return UcliToolResult.Fail(transformError);
 
-            var newName = ParamReader.Text(p, "name") ?? ParamReader.Text(p, "new_name");
+            var newName = ParamReader.TextOf(p, "name") ?? ParamReader.TextOf(p, "new_name");
             var parentToken = p["parent"];
-            var setActive = ParamReader.Flag(p, "setActive");
-            var tag = ParamReader.Text(p, "tag");
-            var layerName = ParamReader.Text(p, "layer");
+            var setActive = ParamReader.FlagOf(p, "setActive");
+            var tag = ParamReader.TextOf(p, "tag");
+            var layerName = ParamReader.TextOf(p, "layer");
             var layer = -1;
             if (!string.IsNullOrEmpty(layerName))
             {
@@ -152,7 +152,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (position.HasValue && go.transform.localPosition != position.Value) { go.transform.localPosition = position.Value; modified = true; }
             if (rotation.HasValue && go.transform.localEulerAngles != rotation.Value) { go.transform.localEulerAngles = rotation.Value; modified = true; }
             if (scale.HasValue && go.transform.localScale != scale.Value) { go.transform.localScale = scale.Value; modified = true; }
-            var propertiesFailure = ApplyComponentProperties(go, p["componentProperties"] as JObject, out var propertiesModified);
+            var propertiesFailure = ApplyComponentProperties(go, ParamReader.Token(p, "componentProperties") as JObject, out var propertiesModified);
             if (propertiesFailure != null) return Abort(group, propertiesFailure);
             modified |= propertiesModified;
 
@@ -171,8 +171,8 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`target`, `searchMethod` -> the deleted objects' names and ids. By name, tag, layer or component it deletes every match.</summary>
         public static UcliToolResult Delete(JObject p)
         {
-            var target = ParamReader.Text(p, "target");
-            var method = ParamReader.Text(p, "searchMethod");
+            var target = ParamReader.TextOf(p, "target");
+            var method = ParamReader.TextOf(p, "searchMethod");
             var targets = TargetResolver.FindTargets(target, method);
             if (targets.Count == 0) return UcliToolResult.Fail($"Target GameObject(s) ('{target}') not found using method '{(string.IsNullOrEmpty(method) ? "default" : method)}'.");
 
@@ -195,8 +195,8 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`target`, `searchMethod`, `new_name`, `parent` -> `{originalName, originalId, duplicatedObject}`.</summary>
         public static UcliToolResult Duplicate(JObject p)
         {
-            var target = ParamReader.Text(p, "target");
-            var method = ParamReader.Text(p, "searchMethod");
+            var target = ParamReader.TextOf(p, "target");
+            var method = ParamReader.TextOf(p, "searchMethod");
             var source = TargetResolver.FindTarget(target, method);
             if (source == null) return UcliToolResult.Fail(TargetResolver.NotFound(target, method));
             var parentToken = p["parent"];
@@ -216,7 +216,7 @@ namespace Ucli.Editor.Bridge.Tools
             Undo.IncrementCurrentGroup();
             var copy = UnityEngine.Object.Instantiate(source);
             Undo.RegisterCreatedObjectUndo(copy, $"Duplicate {source.name}");
-            var newName = ParamReader.Text(p, "new_name");
+            var newName = ParamReader.TextOf(p, "new_name");
             copy.name = string.IsNullOrEmpty(newName) ? source.name.Replace("(Clone)", "").Trim() + "_Copy" : newName;
             copy.transform.SetParent(newParent, true);
             MarkDirty(copy);
@@ -275,20 +275,20 @@ namespace Ucli.Editor.Bridge.Tools
             if (position.HasValue) go.transform.localPosition = position.Value;
             if (rotation.HasValue) go.transform.localEulerAngles = rotation.Value;
             if (scale.HasValue) go.transform.localScale = scale.Value;
-            var tag = ParamReader.Text(p, "tag");
+            var tag = ParamReader.TextOf(p, "tag");
             if (!string.IsNullOrEmpty(tag))
             {
                 var failure = SetTag(go, tag);
                 if (failure != null) return failure;
             }
-            var layerName = ParamReader.Text(p, "layer");
+            var layerName = ParamReader.TextOf(p, "layer");
             if (!string.IsNullOrEmpty(layerName))
             {
                 var layer = LayerMask.NameToLayer(layerName);
                 if (layer == -1) return $"Invalid layer specified: '{layerName}'. Use a valid layer name.";
                 go.layer = layer;
             }
-            var propertiesFailure = ApplyComponentProperties(go, p["componentProperties"] as JObject, out _);
+            var propertiesFailure = ApplyComponentProperties(go, ParamReader.Token(p, "componentProperties") as JObject, out _);
             if (propertiesFailure != null) return propertiesFailure;
             MarkDirty(go);
             return null;
@@ -331,7 +331,7 @@ namespace Ucli.Editor.Bridge.Tools
         private static bool TryId(JObject p, out int id, out string error)
         {
             error = null;
-            var value = ParamReader.Int(p, "id") ?? ParamReader.Int(p, "instanceID");
+            var value = ParamReader.IntOf(p, "id") ?? ParamReader.IntOf(p, "instanceID");
             id = value ?? 0;
             if (value.HasValue) return true;
             error = "'id' (the instance id) is required.";
