@@ -94,6 +94,10 @@ namespace Ucli.Editor.Bridge.Tools
                 var persisted = PersistRuntimeMaterials(source, path);
                 var instance = PrefabUtility.SaveAsPrefabAssetAndConnect(source, path, InteractionMode.AutomatedAction);
                 if (instance == null) return UcliToolResult.Fail($"Failed to create prefab asset at '{path}'.");
+                // As MCP: the new prefab asset ends up selected, and the open undo group keeps its name (no "Select ...").
+                var groupName = Undo.GetCurrentGroupName();
+                Selection.activeGameObject = instance;
+                Undo.SetCurrentGroupName(groupName);
                 return UcliToolResult.Ok(new JObject
                 {
                     ["prefabPath"] = path,

@@ -51,6 +51,7 @@ STATUS_LINE = re.compile(r"^ready \S+ port=65\d\d play=(yes|no) compiling=(yes|n
 RELOAD_TIMEOUT = 240.0
 MEDIAN_ROUND_TRIP_LIMIT = 0.030
 ADDED_LATENCY_LIMIT = 1.0
+MCP_FOR_UNITY_PACKAGE = "com.coplaydev.unity-mcp"
 
 
 def golden_project() -> Path:
@@ -249,6 +250,10 @@ def test_two_ucli_processes_calling_at_the_same_time_both_get_their_replies():
 
 
 def mcp_for_unity_port() -> int | None:
+    """MCP for Unity's port when the project lists the package; its port file outlives the package's removal."""
+    manifest = json.loads((project_root() / "Packages" / "manifest.json").read_text(encoding="utf-8"))
+    if MCP_FOR_UNITY_PACKAGE not in manifest.get("dependencies", {}):
+        return None
     status = Path.home() / ".unity-mcp" / f"unity-mcp-port-{project_hash(data_path(project_root()))}.json"
     try:
         return int(json.loads(status.read_text(encoding="utf-8"))["unity_port"])

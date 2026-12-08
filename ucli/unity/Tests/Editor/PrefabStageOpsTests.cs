@@ -108,6 +108,23 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void CreateSelectsTheNewPrefabAssetAsMcpDoes()
+        {
+            var thing = new GameObject("Thing");
+            Selection.activeGameObject = thing;
+            var path = TempFolder + "/Selected.prefab";
+            Undo.IncrementCurrentGroup();
+            Undo.SetCurrentGroupName("Before create");
+
+            Data(PrefabStageOps.Create(P($"{{\"target\":\"Thing\",\"prefabPath\":\"{path}\"}}")));
+
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<GameObject>(path), Selection.activeGameObject, "editor.selection's golden is taken after prefab create");
+            Assert.AreEqual("Before create", Undo.GetCurrentGroupName(), "the selection adds no \"Select ...\" undo group (editor.undo's golden)");
+            Selection.activeObject = null;
+            Object.DestroyImmediate(thing);
+        }
+
+        [Test]
         public void CreateAddsTheExtensionAndTakesAFreeNameForATakenPathUnlessOverwriting()
         {
             var thing = new GameObject("Thing");

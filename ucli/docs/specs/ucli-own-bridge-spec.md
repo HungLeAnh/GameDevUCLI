@@ -44,10 +44,12 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 
 ## Slice 1: Walking skeleton: `ucli status` through ucli's own bridge
 
-- [ ] With MCP for Unity removed from the project and the Editor open, `ucli status` prints the ready line (`ready <version> port=N play=… compiling=…`)
+- [x] With MCP for Unity removed from the project and the Editor open, `ucli status` prints the ready line (`ready <version> port=N play=… compiling=…`)
+  - (2026-12-08, final integration): atlantis with `com.coplaydev.unity-mcp` removed printed `ready 2022.3.62f3 port=6500 play=no compiling=no`; status/scene/go/asset goldens matched there.
 - [x] With the Editor closed, `ucli status` exits with the "Unity Editor not running" error (exit 3) within the existing not-running grace period
 - [x] While the Editor runs, `~/.ucli/bridge-<hash>.json` exists and holds the bridge's port, the Editor's pid and the session token
 - [ ] The discovery file is removed when the Editor quits
+  - Unticked (2026-12-08, final integration): not exercised live (the atlantis Editor may not be closed by agents); covered by EditMode only.
 - [x] A discovery file left behind by a crashed Editor (pid not alive) is ignored and removed; `ucli status` then reports "not running"
 - [x] `--port N` still overrides discovery
 - [x] The bridge accepts connections only on the loopback interface (a connect to the machine's LAN address is refused)
@@ -67,6 +69,7 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 - [x] A request cut off after it was fully sent is reported as "may have run" (exit 3), not re-sent, as today
 - [x] A tool that throws returns a tool error with the exception message, and the bridge keeps serving
 - [ ] Round trip for `ucli status` (bridge time, excluding Python start-up) is no worse than today: median at most 30 ms over 20 calls
+  - Unticked (2026-12-08, final integration): the 20-call test passed in live (a) and (b) and the bench measured 2 ms with the Editor ticking freely, but an unfocused Editor answers in ~100 ms (MCP for Unity too; the test is marked xfail for it): left for the developer.
 
 ## Slice 3: ucli's own tools off MCP (reflect ops, console, missing, assets, prefab)
 
@@ -113,7 +116,9 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 ## Slice 7: Content tools: materials, shaders, textures, ScriptableObjects, UI Toolkit, packages, builds
 
 - [ ] Every action of `mat`, `shader`, `tex`, `so`, `uitk`, `pkg` and `build` listed by `ucli help <group>` today works and prints the same output as today
+  - Unticked (2026-12-08, final integration): every atlantis golden of these groups matches (pkg.list-packages with a `git+file:` install), but the DailyCooking goldens (URP materials etc.) are not run and render-ui / mutating pkg commands are verified by EditMode seams only.
 - [ ] `build run` and `build batch` report progress and the final summary as today; `build cancel` stops a running build
+  - Unticked (2026-12-08, final integration): `build run` / `build batch` verified by EditMode seams only (no player build run live); a single running build cannot be cancelled (AC wording to confirm).
 
 ## Slice 8: Scene systems: animation, cameras, graphics, physics, VFX, ProBuilder, profiler
 
@@ -131,17 +136,24 @@ keep every ucli command working. Nothing gets slower, and the security is at lea
 ## Slice 9: `gen`: image, audio and 3D-model generation
 
 - [ ] Every action of `gen` listed by `ucli help gen` today works and prints the same output as today
+  - Unticked (2026-12-08, final integration): the non-paid `gen` goldens match, but no paid provider call was ever made (`UCLI_LIVE_GEN` never set); generation paths are covered by EditMode with fake providers only.
 - [ ] Provider API keys are read from the same per-user place as today and never written into the project, the discovery file or command output
+  - Unticked (2026-12-08, final integration): `UCLI_*` / `MCPFORUNITY_*` env and the OS store are read (KeyStoreTests, EditMode); MCP's encrypted key file is deliberately not read (developer decision), so "same place as today" holds only in part - developer to confirm the wording. No live key was used.
 
 ## Slice 10: Cut-over: doctor, help, docs, contract tests
 
-- [ ] `ucli doctor` reports the ucli bridge (status, ping, token file) as its Editor check and no longer checks for MCP for Unity
-- [ ] `ucli help` and `ucli help --markdown` reflect the redesigned tools; the README command reference is regenerated
-- [ ] The contract test fixtures (tools, actions, params) come from ucli's own bridge, not from MCP for Unity's source; `tools/extract_actions.py` is removed or repointed
-- [ ] The README describes the bridge's security model (loopback, token, discovery file, Editor-only, per-user off switch)
-- [ ] The README install steps no longer mention MCP for Unity
+- [x] `ucli doctor` reports the ucli bridge (status, ping, token file) as its Editor check and no longer checks for MCP for Unity
+  - (2026-12-08, final integration): live on atlantis: `bridge-enabled`, `discovery`, `pid`, `status`, `ping`, `token` all ok; no MCP check.
+- [x] `ucli help` and `ucli help --markdown` reflect the redesigned tools; the README command reference is regenerated
+  - (2026-12-08, final integration): the README block equals the current `ucli help --markdown` output.
+- [x] The contract test fixtures (tools, actions, params) come from ucli's own bridge, not from MCP for Unity's source; `tools/extract_actions.py` is removed or repointed
+  - (2026-12-08, final integration): `tests/fixtures/bridge_manifest.json` (374 entries) is written by `tools/write_manifest.py` from the live bridge; `extract_actions.py` and the MCP fixtures are gone.
+- [x] The README describes the bridge's security model (loopback, token, discovery file, Editor-only, per-user off switch)
+- [x] The README install steps no longer mention MCP for Unity
 - [ ] With `com.coplaydev.unity-mcp` removed from the consumer project: pytest, the live suite (`UCLI_LIVE=1`) and the package's EditMode tests all pass, on Unity 2022.3 and on 6.x
-- [ ] With `com.coplaydev.unity-mcp` still installed alongside, every ucli command works the same and neither bridge disturbs the other
+  - Unticked (2026-12-08, final integration): 2022.3 (atlantis, MCP removed): pytest green, live 48 pass / 4 skip / 1 xpass / 0 fail, goldens subset matched; the full EditMode suite ran with MCP installed only (1355 / 0 fail / 46 inconclusive). 6.x (DailyCooking, suite (c)) not run: developer skipped DailyCooking.
+- [x] With `com.coplaydev.unity-mcp` still installed alongside, every ucli command works the same and neither bridge disturbs the other
+  - (2026-12-08, final integration): live (b) 50 pass / 2 skip (opt-ins) / 1 xpass, incl. a client held on MCP's bridge; goldens 250/254 with the 4 explained (asset.delete: MCP-setup ghost GUID; pkg.list-packages/test.list/test.run: `file:` install, 3/3 with `git+file:`); MCP's port answered throughout.
 
 ## Out of Scope
 

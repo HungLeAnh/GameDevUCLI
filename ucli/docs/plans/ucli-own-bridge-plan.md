@@ -533,6 +533,8 @@ provider error text containing the key comes back scrubbed, missing key message,
 - No key in the project, the discovery file, logs, or any reply.
 - Keys are only read, never written.
 
+**Status (final integration, 2026-12-08):** integrated on `feat/own-bridge`; atlantis verified with no paid call (non-paid `gen` goldens match, EditMode with fake providers and KeyStoreTests green, `UCLI_LIVE_GEN` never set). Both spec ACs unticked: no live generation run; MCP's encrypted key file is deliberately not read (developer to confirm the AC wording).
+
 ---
 
 ## Slice 10 — Cut-over: doctor, help, docs, contract tests
@@ -565,6 +567,8 @@ token, discovery file, Editor-only, per-user off switch, ports 6500–6599). `sk
   @30d2207509).
 - pytest, EditMode and live suites green on 2022.3 and 6000.6, including every JSON golden through
   `json_compare.py`, with no volatile entry added after the developer reviewed the list in Slice 1.
+
+**Status (final integration, 2026-12-08):** integrated on `feat/own-bridge`; atlantis (2022.3) verified with MCP installed (live (b) 50/2 skip/1 xpass, goldens 250/254, the 4 explained; EditMode 1355 / 0 fail / 46 inconclusive) and with MCP removed (live (a) 48 / 4 skip / 1 xpass / 0 fail, goldens subset matched after the `prefab create` selection fix). Results in `bench/RESULTS.md`. 5 of 7 ACs ticked; open: suite (c) on 6000.6 (DailyCooking skipped by the developer) and the full EditMode run with MCP removed.
 
 ---
 
