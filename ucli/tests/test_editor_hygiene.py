@@ -54,3 +54,24 @@ def test_no_delete_is_sent_when_the_run_left_no_folder(tmp_path):
     ucli = FakeUcli()
     assert hygiene.remove_ui_toolkit_if_new(ucli, tmp_path, existed_before=False) is False
     assert ucli.calls == []
+
+
+def test_the_scene_cleanup_checks_every_open_scene_before_it_opens_a_new_one():
+    code = hygiene.new_untitled_scene_code()
+    assert code.index("isDirty") < code.index("NewScene(")
+    assert "return 0" in code and code.endswith("return 1;")
+    assert f'StartsWith("{hygiene.LIVE_SCRATCH}")' in code
+
+
+def test_the_scene_cleanup_deletes_its_scratch_asset_only_after_the_guard():
+    code = hygiene.new_untitled_scene_code(delete="Assets/__ucli_live")
+    assert code.index("return 0") < code.index("NewScene(") < code.index('DeleteAsset("Assets/__ucli_live")')
+    assert "DeleteAsset" not in hygiene.new_untitled_scene_code()
+
+
+def test_the_live_scene_tests_use_the_guarded_cleanup():
+    from pathlib import Path
+    live = Path(__file__).parent / "live"
+    for name in ("test_live_scene_edit.py", "test_live_assets.py"):
+        assert "new_untitled_scene_code" in (live / name).read_text(encoding="utf-8")
+        assert "NewScene(" not in (live / name).read_text(encoding="utf-8")

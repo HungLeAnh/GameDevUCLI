@@ -7,7 +7,6 @@ from .. import registry, route, runner
 from ..bridge import connect_bridge
 from ..context import EXIT_FAILED, Context, Result, usage_error
 from ..formatters import editor_state_line
-from ..peer import PeerError
 from ..registry import Arg, Spec
 from ..script import BatchLine, parse_batch_lines, read_script, run_line, run_lines
 
@@ -17,12 +16,8 @@ CONTINUATION_INDENT = "    "
 # ---- status --------------------------------------------------------------------------------
 
 def run_status(ctx: Context, params: dict) -> Result:
-    client = connect_bridge(ctx)
-    try:
-        state = client.request(STATUS_SPEC.wire_type, {}).get("data") or {}
-    except PeerError as exc:
-        raise runner.to_ucli_error(exc) from exc
-    return Result(True, editor_state_line(state, client.port), state)
+    state = runner.request(ctx, STATUS_SPEC.wire_type, {}).get("data") or {}
+    return Result(True, editor_state_line(state, connect_bridge(ctx).port), state)
 
 
 # ---- batch ---------------------------------------------------------------------------------
@@ -90,7 +85,7 @@ def _render_block(line: BatchLine, outcome: Result) -> str:
 # ---- help ----------------------------------------------------------------------------------
 
 def run_help(ctx: Context, params: dict) -> Result:
-    from . import load_all, load_group
+    from ..loader import load_all, load_group
 
     if params.get("markdown"):
         from .meta import markdown_reference

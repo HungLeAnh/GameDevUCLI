@@ -12,13 +12,11 @@ import uuid
 
 import pytest
 
+from tests.live import editor_hygiene
 from ucli import cli
 
 SCRATCH = "Assets/__ucli_live"
-CLEAN_UP = (
-    "UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects, "
-    "UnityEditor.SceneManagement.NewSceneMode.Single); UnityEditor.AssetDatabase.DeleteAsset(\"" + SCRATCH + "\"); return 1;"
-)
+CLEAN_UP = editor_hygiene.new_untitled_scene_code(delete=SCRATCH)
 
 pytestmark = [
     pytest.mark.live,

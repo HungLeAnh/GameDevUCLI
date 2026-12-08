@@ -93,6 +93,66 @@ def test_the_guarded_block_does_not_hide_the_bodys_own_exception(repo):
             raise ValueError("body failed")
 
 
-def test_a_folder_that_is_not_in_a_git_repo_has_no_snapshot_and_passes(tmp_path):
-    assert repo_guard.snapshot(tmp_path) is None
-    repo_guard.assert_unchanged(None, tmp_path)
+def test_a_folder_that_is_not_in_a_git_repo_fails_loudly(tmp_path):
+    with pytest.raises(repo_guard.GitUnavailable, match=r"not .*git|git .*failed"):
+        repo_guard.snapshot(tmp_path)
+
+
+def test_a_missing_git_executable_fails_loudly(repo, monkeypatch):
+    def no_git(*args, **kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(repo_guard.subprocess, "run", no_git)
+    with pytest.raises(repo_guard.GitUnavailable, match="git"):
+        repo_guard.snapshot(repo / "Project")
+
+
+def test_a_failing_git_status_fails_loudly(repo, monkeypatch):
+    real = subprocess.run
+
+    def fails_on_status(command, *args, **kwargs):
+        if "status" in command:
+            return subprocess.CompletedProcess(command, 128, b"", b"fatal: broken index")
+        return real(command, *args, **kwargs)
+
+    monkeypatch.setattr(repo_guard.subprocess, "run", fails_on_status)
+    with pytest.raises(repo_guard.GitUnavailable, match="broken index"):
+        repo_guard.snapshot(repo / "Project")
+
+
+def ignored_settings(repo: Path) -> Path:
+    (repo / ".gitignore").write_text("UserSettings/\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "ignore")
+    for folder in ("UserSettings", "ProjectSettings"):
+        (repo / "Project" / folder).mkdir(exist_ok=True)
+    (repo / "Project" / "UserSettings" / "EditorUserSettings.asset").write_text("a\n", encoding="utf-8")
+    return repo / "Project" / "UserSettings" / "EditorUserSettings.asset"
+
+
+def test_an_ignored_user_settings_file_that_changes_is_reported(repo):
+    ignored = ignored_settings(repo)
+    before = repo_guard.snapshot(repo / "Project")
+    ignored.write_text("b\n", encoding="utf-8")
+    with pytest.raises(repo_guard.RepoChanged, match=r"EditorUserSettings.asset"):
+        repo_guard.assert_unchanged(before, repo / "Project")
+
+
+def test_an_ignored_project_settings_file_that_appears_is_reported(repo):
+    (repo / ".gitignore").write_text("Project/ProjectSettings/Generated.asset\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "ignore")
+    (repo / "Project" / "ProjectSettings").mkdir()
+    before = repo_guard.snapshot(repo / "Project")
+    (repo / "Project" / "ProjectSettings" / "Generated.asset").write_text("x", encoding="utf-8")
+    with pytest.raises(repo_guard.RepoChanged, match=r"Generated.asset"):
+        repo_guard.assert_unchanged(before, repo / "Project")
+
+
+def test_editor_window_layouts_are_not_counted(repo):
+    ignored_settings(repo)
+    layouts = repo / "Project" / "UserSettings" / "Layouts"
+    layouts.mkdir()
+    before = repo_guard.snapshot(repo / "Project")
+    (layouts / "CurrentMaximizeLayout.dwlt").write_text("moved window", encoding="utf-8")
+    repo_guard.assert_unchanged(before, repo / "Project")
