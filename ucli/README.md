@@ -66,8 +66,9 @@ Edit-mode commands travel over a bridge that the package starts inside the Edito
   default on). Turning it off stops the listener and removes the discovery file at once; the Editor then writes
   `bridge-<hash>.disabled`, and ucli says the bridge is turned off instead of "Editor not running".
 - **Code execution.** `ucli exec` compiles C# in the Editor. It refuses a list of dangerous patterns (file deletion,
-  process start, registry, sockets, endless loops, quitting the Editor) unless you pass `--unsafe`. Treat the token
-  like a password to your Editor.
+  process start or kill, registry, sockets, endless loops, quitting the Editor) unless you pass `--unsafe`. That check
+  is textual: a seatbelt against accidents, not a security boundary (reflection or an alias still reaches any API).
+  The token is the boundary: treat it like a password to your Editor.
 
 `ucli doctor` reports each part: `bridge-enabled`, `discovery`, `pid`, `status`, `ping` and `token`. A request the bridge
 may already have run is never sent twice: if the connection drops after the request was sent, ucli exits 3 and says so.

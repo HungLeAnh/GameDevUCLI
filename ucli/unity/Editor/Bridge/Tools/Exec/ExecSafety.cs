@@ -8,14 +8,16 @@ namespace Ucli.Editor.Bridge.Tools
     /// <summary>
     /// exec's blocked-pattern check (plan decision 13), run before anything compiles unless the caller turned safety
     /// checks off (`ucli exec --unsafe` sends `safety_checks: false`). Blocked: deleting files or assets, starting a
-    /// process, the Windows registry, network sockets, `while(true)` / `for(;;)` in code without a `break`, and quitting
-    /// the Editor or the player.
+    /// process or killing one, the Windows registry, network sockets, `while(true)` / `while(!false)` / `for(;;)` in code
+    /// without a `break`, and quitting the Editor or the player.
     /// <para>
-    /// The check is textual, on purpose: a comment or a string literal that names a blocked call is blocked too. Before
-    /// matching, block comments are dropped, `\uXXXX` escapes are decoded and `@` identifier prefixes are removed, and the
-    /// patterns allow white space around each `.`, so spacing tricks do not hide a call. It is a seatbelt against
-    /// accidents, not a sandbox: reflection or an alias can still reach any API, which is why the bridge only listens on
-    /// loopback and asks for the session token.
+    /// The check is textual, on purpose: a comment or a string literal that names a blocked call is blocked too. The
+    /// patterns are matched against the code as sent and against a normalised copy: comments (`//` and `/* */`) dropped,
+    /// `\uXXXX` escapes decoded, `@` identifier prefixes removed; the patterns allow white space around each `.`, so
+    /// spacing and comment tricks do not hide a call. A `break` excuses an endless loop only when it is code: one in a
+    /// comment or a string literal does not count. It is a seatbelt against accidents, not a sandbox and not a security
+    /// boundary: reflection or an alias can still reach any API. The session token is the boundary, which is why the
+    /// bridge only listens on loopback and asks for it.
     /// </para>
     /// </summary>
     internal static class ExecSafety
@@ -29,12 +31,18 @@ namespace Ucli.Editor.Bridge.Tools
             Call("File.Delete"),
             Call("System.IO.Directory.Delete"),
             Call("Directory.Delete"),
+            MemberOf("FileInfo", "Delete"),
+            MemberOf("DirectoryInfo", "Delete"),
+            MemberOf("FileSystemInfo", "Delete"),
             Call("FileUtil.DeleteFileOrDirectory"),
             Call("AssetDatabase.DeleteAsset"),
             Call("AssetDatabase.MoveAssetToTrash"),
             Call("System.Diagnostics.Process.Start"),
             Call("Process.Start"),
             Call("ProcessStartInfo"),
+            new BlockedPattern("new System.Diagnostics.Process", @"\bnew\s+System\s*\.\s*Diagnostics\s*\.\s*Process\s*[({]"),
+            new BlockedPattern("new Process", @"\bnew\s+Process\s*[({]"),
+            MemberOf("Process", "Kill"),
             Call("Microsoft.Win32.Registry"),
             new BlockedPattern("Registry", NotAfterIdentifier + @"Registry\s*\."),
             new BlockedPattern("RegistryKey", NotAfterIdentifier + @"RegistryKey\b"),
@@ -43,8 +51,8 @@ namespace Ucli.Editor.Bridge.Tools
             Call("TcpListener"),
             Call("UdpClient"),
             new BlockedPattern("Socket", @"\bnew\s+Socket\s*\("),
-            new BlockedPattern("while(true)", @"\bwhile\s*\(\s*true\s*\)", onlyWithoutBreak: true),
-            new BlockedPattern("for(;;)", @"\bfor\s*\(\s*;\s*;\s*\)", onlyWithoutBreak: true),
+            new BlockedPattern("while(true)", @"\bwhile\s*\(\s*(?:true|!\s*false)\s*\)", onlyWithoutBreak: true),
+            new BlockedPattern("for(;;)", @"\bfor\s*\([^;()]*;\s*(?:true\s*)?;", onlyWithoutBreak: true),
             Call("Environment.Exit"),
             Call("EditorApplication.Exit"),
             Call("Application.Quit"),
@@ -59,10 +67,12 @@ namespace Ucli.Editor.Bridge.Tools
         public static string FindBlockedPattern(string code)
         {
             if (string.IsNullOrEmpty(code)) return null;
-            var texts = new[] { code, Normalise(code) };
+            var stripped = CodeText.Of(code);
+            var texts = new[] { code, Normalise(stripped.WithoutComments), Normalise(BlockComment.Replace(code, "")) };
+            var hasBreak = Break.IsMatch(Normalise(stripped.CodeOnly));
             foreach (var pattern in Patterns)
             {
-                if (texts.Any(pattern.IsIn)) return pattern.Name;
+                if (texts.Any(text => pattern.IsIn(text, hasBreak))) return pattern.Name;
             }
             return null;
         }
@@ -73,8 +83,7 @@ namespace Ucli.Editor.Bridge.Tools
 
         private static string Normalise(string code)
         {
-            var text = BlockComment.Replace(code, "");
-            text = UnicodeEscape.Replace(text, DecodeEscape);
+            var text = UnicodeEscape.Replace(code, DecodeEscape);
             return VerbatimPrefix.Replace(text, "");
         }
 
@@ -92,22 +101,33 @@ namespace Ucli.Editor.Bridge.Tools
             return new BlockedPattern(dottedName, NotAfterIdentifier + string.Join(@"\s*\.\s*", parts));
         }
 
+        /// <summary>
+        /// `Type.Member(` where the call may go through a variable (`var f = new FileInfo(p); f.Delete();`): blocked when
+        /// the code names the type anywhere and calls a member of that name anywhere.
+        /// </summary>
+        private static BlockedPattern MemberOf(string type, string member) =>
+            new BlockedPattern(type + "." + member, NotAfterIdentifier + Regex.Escape(type) + @"(?![A-Za-z0-9_])",
+                companion: @"\.\s*" + Regex.Escape(member) + @"\s*\(");
+
         private sealed class BlockedPattern
         {
             private readonly Regex _regex;
+            private readonly Regex _companion;
             private readonly bool _onlyWithoutBreak;
 
-            public BlockedPattern(string name, string regex, bool onlyWithoutBreak = false)
+            public BlockedPattern(string name, string regex, bool onlyWithoutBreak = false, string companion = null)
             {
                 Name = name;
                 _regex = new Regex(regex, RegexOptions.CultureInvariant);
+                _companion = companion == null ? null : new Regex(companion, RegexOptions.CultureInvariant);
                 _onlyWithoutBreak = onlyWithoutBreak;
             }
 
             public string Name { get; }
 
-            public bool IsIn(string code) =>
-                _regex.IsMatch(code) && !(_onlyWithoutBreak && Break.IsMatch(code));
+            /// <param name="hasBreak">Whether the code (comments and string literals left out) has a `break;`.</param>
+            public bool IsIn(string code, bool hasBreak) =>
+                _regex.IsMatch(code) && (_companion == null || _companion.IsMatch(code)) && !(_onlyWithoutBreak && hasBreak);
         }
     }
 }

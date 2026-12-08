@@ -71,6 +71,54 @@ namespace Ucli.Tests
             Assert.AreEqual(pattern, ExecSafety.FindBlockedPattern(code));
         }
 
+        [TestCase("File //x\n.Delete(\"x\");", "File.Delete")]
+        [TestCase("System.IO.File // a\r\n . Delete(\"x\");", "System.IO.File.Delete")]
+        [TestCase("var u = \"http://\"; File //\n.Delete(\"x\");", "File.Delete")]
+        [TestCase("var u = $\"a//{\"//\"}\"; File //\n.Delete(\"x\");", "File.Delete")]
+        public void ALineCommentInsideACallDoesNotHideIt(string code, string pattern)
+        {
+            Assert.AreEqual(pattern, ExecSafety.FindBlockedPattern(code));
+        }
+
+        [TestCase("while(true){} // break;", "while(true)")]
+        [TestCase("while(true){} /* break; */", "while(true)")]
+        [TestCase("while(true){ var s = \"break;\"; }", "while(true)")]
+        [TestCase("while(true){ var s = @\"x\"\"break;\"; }", "while(true)")]
+        [TestCase("while(true){ var c = '\"'; var s = \"break;\"; }", "while(true)")]
+        [TestCase("for(;;){} // break;", "for(;;)")]
+        public void ABreakInACommentOrAStringDoesNotExcuseAnEndlessLoop(string code, string pattern)
+        {
+            Assert.AreEqual(pattern, ExecSafety.FindBlockedPattern(code));
+        }
+
+        [TestCase("new FileInfo(p).Delete(); return 1;", "FileInfo.Delete")]
+        [TestCase("var f = new System.IO.FileInfo(p); f.Delete(); return 1;", "FileInfo.Delete")]
+        [TestCase("new DirectoryInfo(p).Delete(true); return 1;", "DirectoryInfo.Delete")]
+        [TestCase("var x = new Process(); x.Start(); return 1;", "new Process")]
+        [TestCase("var x = new System.Diagnostics.Process { }; return x;", "new System.Diagnostics.Process")]
+        [TestCase("Process.GetProcessById(1).Kill(); return 1;", "Process.Kill")]
+        [TestCase("var p = Process.GetCurrentProcess(); p.Kill(); return 1;", "Process.Kill")]
+        [TestCase("while(!false) { } return 1;", "while(true)")]
+        [TestCase("while ( ! false ) { x++; }", "while(true)")]
+        [TestCase("do { x++; } while(true); return 1;", "while(true)")]
+        [TestCase("for (int i = 0; ; i++) { } return 1;", "for(;;)")]
+        public void TheBypassesTheReviewFoundAreBlocked(string code, string pattern)
+        {
+            Assert.AreEqual(pattern, ExecSafety.FindBlockedPattern(code));
+        }
+
+        [TestCase("return new FileInfo(p).Length;")]
+        [TestCase("var list = new List<int>(); list.Remove(1); return list;")]
+        [TestCase("return Process.GetCurrentProcess().Id;")]
+        [TestCase("while (!done) { done = true; } return 1;")]
+        [TestCase("do { x++; } while (x < 3); return x;")]
+        [TestCase("for (int i = 0; i < 3; i++) { } return 1;")]
+        [TestCase("var u = \"http://example.com\"; return u;")]
+        public void LookalikesOfTheNewPatternsPass(string code)
+        {
+            Assert.IsNull(ExecSafety.FindBlockedPattern(code));
+        }
+
         [Test]
         public void TheRefusalNamesThePatternAndTheSwitchThatSkipsTheCheck()
         {
