@@ -19,9 +19,13 @@ from ucli.groups import load_group
 MANIFEST = Path(__file__).parent / "fixtures" / "bridge_manifest.json"
 
 # Whole groups whose bridge commands still use an MCP for Unity tool.
-PENDING_GROUPS = {"anim", "cam", "gen", "gfx", "pb", "phys", "prof", "vfx"}
+PENDING_GROUPS = {"anim", "cam", "gfx", "pb", "phys", "prof", "vfx"}
 # Single specs of a group that is otherwise migrated.
-PENDING_SPECS: set[tuple[str, str]] = set()
+PENDING_SPECS: set[tuple[str, str]] = {
+    # gen: the commands that call a provider wait for the adapters (docs/plans/ucli-gen-providers.md).
+    ("gen", "image"), ("gen", "audio"), ("gen", "model"),
+    ("gen", "import"), ("gen", "import-search"), ("gen", "import-preview"),
+}
 
 
 def manifest() -> dict[str, dict]:

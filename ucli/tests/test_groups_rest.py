@@ -19,6 +19,15 @@ GROUPS = ("anim", "cam", "gfx", "phys", "vfx", "pb", "prof", "gen")
 MIGRATED_TOOLS = {"manage_scriptable_object", "manage_material", "manage_shader", "manage_texture", "manage_ui",
                   "manage_packages", "manage_build"}
 
+# Single actions of a tool whose commands moved to ucli's own bridge while the tool's other actions did not (yet).
+MIGRATED_ACTIONS = {
+    **{(tool, action): "gen: provider-free command on ucli's own bridge (test_groups_gen.py)"
+       for tool in ("generate_image", "generate_audio", "generate_model", "import_model")
+       for action in ("status", "cancel", "list_providers")},
+    ("generate_image", "remove_background"): "gen: on ucli's own bridge (test_groups_gen.py)",
+    ("import_model_file", None): "gen import-file: on ucli's own bridge (test_groups_gen.py)",
+}
+
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
     ("manage_camera", "ping"): "bridge liveness probe; `ucli status` already reports the bridge",
@@ -71,7 +80,8 @@ def wire_pairs() -> list[tuple[str, str | None]]:
     pairs = []
     for tool, actions in fixture_actions().items():
         for action in actions or [None]:
-            if (tool, action) not in EXCLUDED and tool not in MIGRATED_TOOLS:
+            if ((tool, action) not in EXCLUDED and tool not in MIGRATED_TOOLS
+                    and (tool, action) not in MIGRATED_ACTIONS):
                 pairs.append((tool, action))
     return pairs
 
@@ -89,7 +99,8 @@ def test_every_wire_action_has_a_spec(tool, action):
     assert (tool, action) in reachable
 
 
-@pytest.mark.parametrize("spec", group_specs(), ids=lambda s: f"{s.group} {s.name}")
+@pytest.mark.parametrize("spec", [spec for spec in group_specs() if not spec.native],
+                         ids=lambda s: f"{s.group} {s.name}")
 def test_every_spec_names_an_action_the_tool_really_has(spec):
     if spec.action is None:
         assert spec.tool == "import_model_file"
