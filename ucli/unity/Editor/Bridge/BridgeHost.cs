@@ -88,6 +88,8 @@ namespace Ucli.Editor.Bridge
             PackageTools.Register(table);
             BuildTools.Register(table);
             AnimationCameraTools.Register(table);
+            GraphicsTools.Register(table);
+            ProfilerTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);
