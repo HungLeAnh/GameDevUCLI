@@ -87,6 +87,7 @@ namespace Ucli.Editor.Bridge
             UiToolkitTools.Register(table);
             PackageTools.Register(table);
             BuildTools.Register(table);
+            PhysicsTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);
