@@ -132,6 +132,7 @@ namespace Ucli.Editor.Bridge.Tools
             var existing = CinemachineApi.PipelineComponent(camera, "Noise") ?? go.GetComponent(noiseType);
             var added = existing == null;
             var noise = existing ?? CinemachineApi.AddPipelineComponent(camera, noiseType);
+            if (noise == null) return UcliToolResult.Fail($"Could not add component '{noiseType.Name}' to CinemachineCamera '{go.name}'.");
             ApplyProperties(noise, p, new string[0]);
             GameObjectOps.MarkDirty(go);
             var data = CameraOps.InstanceReply(go);
@@ -187,8 +188,13 @@ namespace Ucli.Editor.Bridge.Tools
             Component component;
             if (typeName != null)
             {
-                component = SwapStage(camera, stage, typeName);
-                if (component == null) return UcliToolResult.Fail($"Could not resolve {stage.ToLowerInvariant()} component type '{typeName}'.");
+                var stageType = CinemachineApi.ResolveComponent(typeName);
+                if (stageType == null || (!CinemachineApi.IsVersion3 && !CinemachineApi.IsPipelineComponentType(stageType, CinemachineApi.ComponentBaseType)))
+                {
+                    return UcliToolResult.Fail($"Could not resolve {stage.ToLowerInvariant()} component type '{typeName}'.");
+                }
+                component = SwapStage(camera, stage, stageType);
+                if (component == null) return UcliToolResult.Fail($"Could not add component '{stageType.Name}' to CinemachineCamera '{go.name}'.");
             }
             else
             {
@@ -208,14 +214,11 @@ namespace Ucli.Editor.Bridge.Tools
             if (typeName == null) return null;
             var type = CinemachineApi.ResolveComponent(typeName);
             if (type == null) return null;
-            CinemachineApi.AddPipelineComponent(camera, type);
-            return typeName;
+            return CinemachineApi.AddPipelineComponent(camera, type) == null ? null : typeName;
         }
 
-        private static Component SwapStage(Component camera, string stage, string typeName)
+        private static Component SwapStage(Component camera, string stage, Type type)
         {
-            var type = CinemachineApi.ResolveComponent(typeName);
-            if (type == null) return null;
             var existing = CinemachineApi.PipelineComponent(camera, stage);
             if (existing != null && existing.GetType() != type) CinemachineApi.RemovePipelineComponent(camera, existing);
             return CinemachineApi.AddPipelineComponent(camera, type);

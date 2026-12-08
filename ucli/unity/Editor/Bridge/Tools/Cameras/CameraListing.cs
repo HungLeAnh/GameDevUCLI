@@ -51,7 +51,7 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 ["instanceID"] = ObjectIds.Of(camera.gameObject),
                 ["name"] = camera.gameObject.name,
-                ["isLive"] = CinemachineApi.Get(camera, "IsLive") is bool live && live,
+                ["isLive"] = CinemachineApi.IsLive(camera),
                 ["priority"] = CinemachineApi.ReadPriority(camera),
                 ["follow"] = Reference(follow),
                 ["lookAt"] = Reference(lookAt),

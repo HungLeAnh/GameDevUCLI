@@ -17,12 +17,14 @@ namespace Ucli.Editor.Bridge.Tools
         private static readonly string[] CameraNames = { "Unity.Cinemachine.CinemachineCamera", "Cinemachine.CinemachineVirtualCamera" };
         private static readonly string[] BrainNames = { "Unity.Cinemachine.CinemachineBrain", "Cinemachine.CinemachineBrain" };
         private static readonly string[] ExtensionNames = { "Unity.Cinemachine.CinemachineExtension", "Cinemachine.CinemachineExtension" };
+        private static readonly string[] ComponentBaseNames = { "Unity.Cinemachine.CinemachineComponentBase", "Cinemachine.CinemachineComponentBase" };
         private static readonly string[] Namespaces = { "Unity.Cinemachine.", "Cinemachine." };
 
         private static bool _probed;
         private static Type _camera;
         private static Type _brain;
         private static Type _extension;
+        private static Type _componentBase;
 
         /// <summary>True when both a virtual camera type and the brain type are loaded.</summary>
         public static bool Installed
@@ -66,8 +68,86 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>True for Cinemachine 3, where body, aim and noise are components on the camera's own GameObject.</summary>
         public static bool IsVersion3 => CameraType != null && CameraType.Namespace == "Unity.Cinemachine";
 
-        /// <summary>The assembly version of the Cinemachine package, or null when it is not installed.</summary>
-        public static string Version => CameraType?.Assembly.GetName().Version?.ToString();
+        /// <summary>The version of the Cinemachine package (the assembly version is 0.0.0.0), or null when it is not installed.</summary>
+        public static string Version
+        {
+            get
+            {
+                var type = CameraType;
+                return type == null ? null : UnityEditor.PackageManager.PackageInfo.FindForAssembly(type.Assembly)?.version;
+            }
+        }
+
+        /// <summary>The base class of the body, aim and noise components; null when it cannot be found.</summary>
+        public static Type ComponentBaseType
+        {
+            get
+            {
+                Probe();
+                return _componentBase;
+            }
+        }
+
+        /// <summary>True when <paramref name="type"/> is a strict subclass of the pipeline base class (what `AddCinemachineComponent&lt;T&gt;` accepts).</summary>
+        public static bool IsPipelineComponentType(Type type, Type baseType) => type != null && baseType != null && type != baseType && baseType.IsAssignableFrom(type);
+
+        /// <summary>
+        /// Cinemachine 2's `CinemachineBrain.IsLive(ICinemachineCamera, bool)`, looked up by its exact parameter types; null when the
+        /// brain has no such overload (Cinemachine 3 has an `IsLive` property on the camera instead).
+        /// </summary>
+        public static MethodInfo SelectIsLiveMethod(Type brainType)
+        {
+            if (brainType == null) return null;
+            foreach (var method in brainType.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (method.Name != "IsLive") continue;
+                var parameters = method.GetParameters();
+                if (parameters.Length == 2 && parameters[0].ParameterType.Name == "ICinemachineCamera" && parameters[1].ParameterType == typeof(bool))
+                {
+                    return method;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Calls the method <see cref="SelectIsLiveMethod"/> picked with (camera, false); false when the call throws.</summary>
+        public static bool InvokeIsLive(MethodInfo method, object brain, object camera)
+        {
+            if (method == null || brain == null || camera == null) return false;
+            try
+            {
+                return method.Invoke(brain, new[] { camera, false }) is bool live && live;
+            }
+            catch (TargetInvocationException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Whether the camera is live: the `IsLive` property in Cinemachine 3, the brain's `IsLive(vcam, false)` in Cinemachine 2.</summary>
+        public static bool IsLive(Component camera)
+        {
+            if (camera == null) return false;
+            var property = camera.GetType().GetProperty("IsLive", BindingFlags.Public | BindingFlags.Instance);
+            if (property != null) return property.GetValue(camera) is bool live && live;
+            var brain = FindBrain();
+            var method = SelectIsLiveMethod(BrainType);
+            if (brain != null && method != null) return InvokeIsLive(method, brain, camera);
+            // Fallback: CinemachineCore.Instance.IsLive(vcam).
+            var core = BrainType?.Assembly.GetType("Cinemachine.CinemachineCore");
+            var instance = core?.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            var fallback = core?.GetMethod("IsLive", BindingFlags.Public | BindingFlags.Instance);
+            if (instance == null || fallback == null || fallback.GetParameters().Length < 1) return false;
+            try
+            {
+                var args = fallback.GetParameters().Length == 1 ? new[] { camera } : new object[] { camera, false };
+                return fallback.Invoke(instance, args) is bool live && live;
+            }
+            catch (TargetInvocationException)
+            {
+                return false;
+            }
+        }
 
         /// <summary>The component type of this short or full name in either namespace; null when there is none.</summary>
         public static Type ResolveComponent(string name)
@@ -187,9 +267,16 @@ namespace Ucli.Editor.Bridge.Tools
             return method?.Invoke(camera, new[] { value }) as Component;
         }
 
-        /// <summary>Adds a pipeline component: a plain component in Cinemachine 3, a call to the camera's own method in Cinemachine 2.</summary>
+        /// <summary>
+        /// Adds a pipeline component: a plain component in Cinemachine 3, a call to the camera's own method in Cinemachine 2.
+        /// Returns null when Cinemachine did not add one (for example on a prefab asset) or when the type is not a pipeline component.
+        /// In Cinemachine 2 the pipeline lives on a hidden child object named "cm": `GetComponent` on the camera misses it, so
+        /// lookups go through `GetCinemachineComponent(Stage)`, and adding a second component of one stage replaces the first.
+        /// Undo.RecordObject on the camera does not cover edits to that hidden child.
+        /// </summary>
         public static Component AddPipelineComponent(Component camera, Type type)
         {
+            if (!IsVersion3 && !IsPipelineComponentType(type, ComponentBaseType)) return null;
             var existing = camera.gameObject.GetComponent(type);
             if (existing != null) return existing;
             if (IsVersion3) return Undo.AddComponent(camera.gameObject, type);
@@ -221,6 +308,7 @@ namespace Ucli.Editor.Bridge.Tools
             _camera = First(CameraNames);
             _brain = First(BrainNames);
             _extension = First(ExtensionNames);
+            _componentBase = First(ComponentBaseNames);
         }
 
         private static Type First(string[] names)
