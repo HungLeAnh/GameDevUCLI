@@ -25,7 +25,7 @@ namespace Ucli.Editor.Bridge.Tools
                 return UcliToolResult.Fail($"AnimatorController already exists at '{path}'. Delete it first or use a different path.");
             }
             var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(controller);
             return UcliToolResult.Ok(new JObject
             {
                 ["path"] = path,
@@ -206,7 +206,7 @@ namespace Ucli.Editor.Bridge.Tools
             Undo.RecordObject(animator, "Assign AnimatorController");
             animator.runtimeAnimatorController = controller;
             EditorUtility.SetDirty(go);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(controller);
             return UcliToolResult.Ok(new JObject
             {
                 ["gameObject"] = go.name,

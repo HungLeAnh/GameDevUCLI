@@ -39,7 +39,7 @@ namespace Ucli.Editor.Bridge.Tools
             ApplyLoopSettings(clip, loop, length);
             AssetDatabase.CreateAsset(clip, path);
             if (loop) SetWrapModeLoop(clip);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(clip);
 
             return UcliToolResult.Ok(new JObject
             {
@@ -166,7 +166,7 @@ namespace Ucli.Editor.Bridge.Tools
             legacy = Undo.AddComponent<Animation>(go);
             var converted = AssignLegacy(legacy, clip);
             EditorUtility.SetDirty(go);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(clip);
             var added = converted ? " Warning: clip was converted to legacy and will not be usable in Mecanim/BlendTrees." : "";
             return UcliToolResult.Ok(null, $"Added Animation component and assigned clip '{clip.name}' to '{go.name}'.{added}");
         }
@@ -368,7 +368,7 @@ namespace Ucli.Editor.Bridge.Tools
             legacy.AddClip(clip, clip.name);
             legacy.playAutomatically = true;
             EditorUtility.SetDirty(legacy);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(clip);
             return converted;
         }
 

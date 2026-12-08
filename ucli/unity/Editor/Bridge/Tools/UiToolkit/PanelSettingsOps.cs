@@ -41,7 +41,7 @@ namespace Ucli.Editor.Bridge.Tools
                 }
             }
             EditorUtility.SetDirty(settings);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(settings);
             return UcliToolResult.Ok(new JObject { ["path"] = path, ["applied"] = new JArray(applied) }, $"Created PanelSettings at {path}");
         }
 
@@ -59,7 +59,7 @@ namespace Ucli.Editor.Bridge.Tools
             Apply(settings, map, applied);
             if (applied.Count == 0) return UcliToolResult.Fail("No recognised properties were applied. Check the key names.");
             EditorUtility.SetDirty(settings);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(settings);
             return UcliToolResult.Ok(new JObject { ["path"] = path, ["applied"] = new JArray(applied) }, $"Updated PanelSettings at {path}");
         }
 
@@ -80,7 +80,7 @@ namespace Ucli.Editor.Bridge.Tools
             if (!string.IsNullOrEmpty(folder)) AssetPaths.EnsureFolder(folder);
             var settings = ScriptableObject.CreateInstance<PanelSettings>();
             AssetDatabase.CreateAsset(settings, path);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(settings);
             return settings;
         }
 
