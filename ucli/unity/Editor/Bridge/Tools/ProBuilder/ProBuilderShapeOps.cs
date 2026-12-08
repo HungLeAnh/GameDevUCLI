@@ -188,8 +188,7 @@ namespace Ucli.Editor.Bridge.Tools
         private static Component ProBuilderize(ProBuilderApi api, GameObject go)
         {
             var source = go.GetComponent<MeshFilter>().sharedMesh;
-            var renderer = go.GetComponent<MeshRenderer>();
-            var materials = renderer != null ? renderer.sharedMaterials : new Material[0];
+            var materials = go.TryGetComponent(out MeshRenderer renderer) ? renderer.sharedMaterials : System.Array.Empty<Material>();
             var mesh = api.AddMesh(go);
             api.Import(mesh, source, materials);
             api.Rebuild(mesh);

@@ -290,9 +290,9 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var normalToken = VfxTargets.Get(p, "normal");
             var normal = normalToken != null ? VfxValues.Vector3Of(normalToken).normalized : Vector3.up;
-            right = Vector3.Cross(normal, Vector3.forward);
-            if (right.sqrMagnitude < 0.001f) right = Vector3.Cross(normal, Vector3.up);
-            right = right.normalized;
+            // Any world axis not along the normal gives a vector in the plane: forward, or up when the normal is forward.
+            var reference = Vector3.Cross(normal, Vector3.forward).sqrMagnitude < 0.001f ? Vector3.up : Vector3.forward;
+            right = Vector3.Cross(normal, reference).normalized;
             forward = Vector3.Cross(right, normal).normalized;
         }
 

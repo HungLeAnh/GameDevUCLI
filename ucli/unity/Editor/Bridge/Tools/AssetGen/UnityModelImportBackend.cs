@@ -44,17 +44,22 @@ namespace Ucli.Editor.Bridge.Tools
             importer.useFileScale = true;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.animationType = GenModelImporter.RigOf(animationType);
-            var largest = LargestSide(projectPath);
-            if (targetSize > 0f && largest > 0.0001f)
+            var factor = ResizeFactor(LargestSide(projectPath), targetSize);
+            if (factor.HasValue)
             {
-                var scale = targetSize / largest;
-                if (Math.Abs(scale - 1f) > 0.01f)
-                {
-                    importer.useFileScale = false;
-                    importer.globalScale = Mathf.Clamp(importer.globalScale * scale, 0.0001f, 1000000f);
-                }
+                // The file's own unit no longer applies once the model is resized to the asked size.
+                importer.useFileScale = false;
+                importer.globalScale = Mathf.Clamp(importer.globalScale * factor.Value, 0.0001f, 1000000f);
             }
             importer.SaveAndReimport();
+        }
+
+        /// <summary>The scale that brings the largest side to the target size; null when no target, no size, or within 1%.</summary>
+        private static float? ResizeFactor(float largestSide, float targetSize)
+        {
+            if (targetSize <= 0f || largestSide <= 0.0001f) return null;
+            var factor = targetSize / largestSide;
+            return Math.Abs(factor - 1f) > 0.01f ? factor : (float?)null;
         }
 
         public void ApplyImageSettings(string projectPath, bool asSprite, bool transparent)

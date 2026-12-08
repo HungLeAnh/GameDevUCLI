@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 
 namespace Ucli.Editor.Bridge.Tools
@@ -54,12 +55,12 @@ namespace Ucli.Editor.Bridge.Tools
         public static void EnsureFolder(string folder)
         {
             var parts = folder.Trim('/').Split('/');
-            var current = parts[0];
-            for (var i = 1; i < parts.Length; i++)
+            var parent = parts[0];
+            foreach (var part in parts.Skip(1))
             {
-                var next = current + "/" + parts[i];
-                if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(current, parts[i]);
-                current = next;
+                var path = $"{parent}/{part}";
+                if (!AssetDatabase.IsValidFolder(path)) AssetDatabase.CreateFolder(parent, part);
+                parent = path;
             }
         }
     }

@@ -6,6 +6,8 @@ namespace Ucli.Editor.Bridge.Tools
     /// <summary>What a package argument names: a registry name (with or without `@version`), a git URL or a `file:` path.</summary>
     internal static class PackageIdentifiers
     {
+        private static readonly string[] UrlSchemes = { "https", "http", "git", "ssh" };
+
         private static readonly Regex ValidName = new Regex(@"^[a-z][a-z0-9._-]*(\.[a-z0-9._-]+)+$");
 
         /// <summary>Checks the identifier; fills the form to hand to the Package Manager and a warning for a git or file source.</summary>
@@ -50,11 +52,12 @@ namespace Ucli.Editor.Bridge.Tools
         public static bool IsSourceLocation(string identifier) =>
             IsUrl(identifier) || identifier.StartsWith("file:", StringComparison.OrdinalIgnoreCase);
 
-        private static bool IsUrl(string package) =>
-            package.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-            || package.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-            || package.StartsWith("git://", StringComparison.OrdinalIgnoreCase)
-            || package.StartsWith("ssh://", StringComparison.OrdinalIgnoreCase)
-            || package.EndsWith(".git", StringComparison.OrdinalIgnoreCase);
+        /// <summary>A remote source: one of the URL schemes the Package Manager clones from, or anything ending in `.git`.</summary>
+        private static bool IsUrl(string package)
+        {
+            if (package.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) return true;
+            var colon = package.IndexOf("://", StringComparison.Ordinal);
+            return colon > 0 && Array.Exists(UrlSchemes, scheme => string.Equals(scheme, package.Substring(0, colon), StringComparison.OrdinalIgnoreCase));
+        }
     }
 }

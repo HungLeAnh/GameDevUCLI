@@ -170,12 +170,20 @@ namespace Ucli.Editor.Bridge.Tools
                 ["classes"] = new JArray(element.GetClasses()),
             };
             var resolved = element.resolvedStyle;
+            // Only the values that say something: a set size, a visible colour.
+            var shown = new (string key, bool set, JToken value)[]
+            {
+                ("width", resolved.width > 0, resolved.width),
+                ("height", resolved.height > 0, resolved.height),
+                ("color", resolved.color != Color.clear, "#" + ColorUtility.ToHtmlStringRGBA(resolved.color)),
+                ("backgroundColor", resolved.backgroundColor != Color.clear, "#" + ColorUtility.ToHtmlStringRGBA(resolved.backgroundColor)),
+                ("fontSize", resolved.fontSize > 0, resolved.fontSize),
+            };
             var style = new JObject();
-            if (resolved.width > 0) style["width"] = resolved.width;
-            if (resolved.height > 0) style["height"] = resolved.height;
-            if (resolved.color != Color.clear) style["color"] = "#" + ColorUtility.ToHtmlStringRGBA(resolved.color);
-            if (resolved.backgroundColor != Color.clear) style["backgroundColor"] = "#" + ColorUtility.ToHtmlStringRGBA(resolved.backgroundColor);
-            if (resolved.fontSize > 0) style["fontSize"] = resolved.fontSize;
+            foreach (var (key, set, value) in shown)
+            {
+                if (set) style[key] = value;
+            }
             if (style.Count > 0) node["resolvedStyle"] = style;
             if (element is TextElement label && !string.IsNullOrEmpty(label.text)) node["text"] = label.text;
             if (depth < maxDepth && element.childCount > 0)

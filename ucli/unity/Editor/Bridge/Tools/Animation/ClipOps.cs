@@ -266,16 +266,9 @@ namespace Ucli.Editor.Bridge.Tools
             }
 
             var binding = EditorCurveBinding.FloatCurve(ParamReader.TextOf(p, "relativePath") ?? "", componentType, propertyPath);
-            AnimationCurve curve;
-            if (append)
-            {
-                curve = AnimationUtility.GetEditorCurve(clip, binding) ?? new AnimationCurve();
-                foreach (var keyframe in keyframes) curve.AddKey(keyframe);
-            }
-            else
-            {
-                curve = new AnimationCurve(keyframes);
-            }
+            // `append` keeps the clip's existing keys for that binding and adds these; otherwise these replace them.
+            var curve = append ? AnimationUtility.GetEditorCurve(clip, binding) ?? new AnimationCurve() : new AnimationCurve(keyframes);
+            if (append) Array.ForEach(keyframes, keyframe => curve.AddKey(keyframe));
             Undo.RecordObject(clip, append ? "Add Animation Curve" : "Set Animation Curve");
             AnimationUtility.SetEditorCurve(clip, binding, curve);
             AnimationAssets.Save(clip);

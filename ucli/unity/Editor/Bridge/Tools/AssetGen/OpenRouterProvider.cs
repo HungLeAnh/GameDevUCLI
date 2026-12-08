@@ -40,11 +40,12 @@ namespace Ucli.Editor.Bridge.Tools
                     new JObject { ["type"] = "text", ["text"] = request.Prompt ?? string.Empty },
                     new JObject { ["type"] = "image_url", ["image_url"] = new JObject { ["url"] = reference } });
             }
+            var userTurn = new JObject { ["role"] = "user", ["content"] = content };
             var body = new JObject
             {
                 ["model"] = model,
-                ["modalities"] = new JArray("image", "text"),
-                ["messages"] = new JArray(new JObject { ["role"] = "user", ["content"] = content }),
+                ["messages"] = new JArray { userTurn },
+                ["modalities"] = new JArray { "image", "text" }, // an image back, with any text the model adds
             };
             var response = await GenProviderHttp.SendAsync(_http, GenHttpRequest.PostJson(Endpoint, body.ToString(Formatting.None)),
                 Host, "Bearer", key, Label + " request", cancellation);

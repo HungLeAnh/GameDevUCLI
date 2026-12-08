@@ -26,6 +26,12 @@ namespace Ucli.Editor.Bridge.Tools
             "UnityEngine.SceneManagement.", "UnityEngine.Animations.", "UnityEngine.Playables.", "UnityEngine.UIElements.",
         };
 
+        /// <summary>Assemblies `packages` leaves out: the .NET class libraries.</summary>
+        private static readonly string[] RuntimeLibraryPrefixes = { "System", "mscorlib", "netstandard" };
+        private static readonly string[] ProjectAssemblies = { "Assembly-CSharp", "Assembly-CSharp-Editor" };
+        private static readonly string[] ProjectFirstpassPrefixes = { "Assembly-CSharp-firstpass", "Assembly-CSharp-Editor-firstpass" };
+        private static readonly string[] UnityAssemblyPrefixes = { "UnityEngine", "UnityEditor", "Unity." };
+
         private static List<AssemblyTypes> _index;
         private static int _assemblyCount = -1;
 
@@ -40,17 +46,12 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static bool InScope(string assemblyName, string scope)
         {
-            switch (scope)
-            {
-                case "unity": return IsUnityAssembly(assemblyName);
-                case "packages":
-                    return !assemblyName.StartsWith("System") && !assemblyName.StartsWith("mscorlib") && !assemblyName.StartsWith("netstandard");
-                case "project":
-                    return assemblyName == "Assembly-CSharp" || assemblyName == "Assembly-CSharp-Editor"
-                           || assemblyName.StartsWith("Assembly-CSharp-firstpass") || assemblyName.StartsWith("Assembly-CSharp-Editor-firstpass");
-                case "all": return true;
-                default: return false;
-            }
+            if (scope == "all") return true;
+            if (scope == "unity") return IsUnityAssembly(assemblyName);
+            if (scope == "packages") return !StartsWithAny(assemblyName, RuntimeLibraryPrefixes);
+            if (scope == "project")
+                return Array.IndexOf(ProjectAssemblies, assemblyName) >= 0 || StartsWithAny(assemblyName, ProjectFirstpassPrefixes);
+            return false;
         }
 
         /// <summary>The type of that full name (a Unity namespace may be left off); a runtime type wins over an Editor one.</summary>
@@ -109,8 +110,10 @@ namespace Ucli.Editor.Bridge.Tools
             return editorMatch;
         }
 
-        private static bool IsUnityAssembly(string name) =>
-            name.StartsWith("UnityEngine") || name.StartsWith("UnityEditor") || name.StartsWith("Unity.");
+        private static bool IsUnityAssembly(string name) => StartsWithAny(name, UnityAssemblyPrefixes);
+
+        private static bool StartsWithAny(string name, string[] prefixes) =>
+            prefixes.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal));
 
         private static MethodInfo[] PublicStaticMethods(Type holder)
         {

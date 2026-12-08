@@ -9,18 +9,11 @@ namespace Ucli.Editor.Bridge.Tools
     /// <summary>How `reflect` prints types and methods: C# keywords for primitives, `Name<Arg>` for generics, `Outer.Inner` for nested types.</summary>
     internal static class ReflectFormat
     {
-        private static readonly Dictionary<Type, string> Keywords = new Dictionary<Type, string>
-        {
-            { typeof(void), "void" }, { typeof(int), "int" }, { typeof(float), "float" }, { typeof(bool), "bool" },
-            { typeof(string), "string" }, { typeof(double), "double" }, { typeof(long), "long" }, { typeof(object), "object" },
-            { typeof(byte), "byte" }, { typeof(short), "short" }, { typeof(char), "char" }, { typeof(decimal), "decimal" },
-            { typeof(uint), "uint" }, { typeof(ulong), "ulong" }, { typeof(ushort), "ushort" }, { typeof(sbyte), "sbyte" },
-        };
-
         public static string TypeName(Type type)
         {
             if (type == null) return "null";
-            if (Keywords.TryGetValue(type, out var keyword)) return keyword;
+            var keyword = KeywordOf(type);
+            if (keyword != null) return keyword;
             if (type.IsArray) return TypeName(type.GetElementType()) + "[]";
             if (type.IsByRef) return TypeName(type.GetElementType());
             if (type.IsGenericType)
@@ -77,6 +70,32 @@ namespace Ucli.Editor.Bridge.Tools
             var parameters = method.GetParameters().Select(p =>
                 (p.IsDefined(typeof(ParamArrayAttribute)) ? "params " : Modifier(p)) + TypeName(p.ParameterType) + " " + p.Name);
             return $"{(method.IsStatic ? "static " : "")}{TypeName(method.ReturnType)} {name}({string.Join(", ", parameters)})";
+        }
+
+        /// <summary>The C# keyword for a built-in type (void, object and the TypeCode primitives), or null.</summary>
+        private static string KeywordOf(Type type)
+        {
+            if (type == typeof(void)) return "void";
+            if (type == typeof(object)) return "object";
+            if (type.IsEnum || type.HasElementType) return null;
+            switch (Type.GetTypeCode(type))
+            {
+                case TypeCode.String: return "string";
+                case TypeCode.Boolean: return "bool";
+                case TypeCode.Char: return "char";
+                case TypeCode.Single: return "float";
+                case TypeCode.Double: return "double";
+                case TypeCode.Decimal: return "decimal";
+                case TypeCode.SByte: return "sbyte";
+                case TypeCode.Byte: return "byte";
+                case TypeCode.Int16: return "short";
+                case TypeCode.UInt16: return "ushort";
+                case TypeCode.Int32: return "int";
+                case TypeCode.UInt32: return "uint";
+                case TypeCode.Int64: return "long";
+                case TypeCode.UInt64: return "ulong";
+                default: return null;
+            }
         }
 
         private static string Modifier(ParameterInfo parameter)

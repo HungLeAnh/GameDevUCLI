@@ -20,10 +20,10 @@ namespace Ucli.Editor.Bridge.Tools
         public const string Grid = "grid";
         public const string Brick = "brick";
 
-        private static readonly Color32[] DefaultPatternPalette = { new Color32(255, 255, 255, 255), new Color32(0, 0, 0, 255) };
+        private static readonly Color32[] DefaultPatternPalette = { Color.white, Color.black };
 
         /// <summary>The default two-color ramp of gradients and noise.</summary>
-        public static List<Color32> BlackToWhite() => new List<Color32> { new Color32(0, 0, 0, 255), new Color32(255, 255, 255, 255) };
+        public static List<Color32> BlackToWhite() => new List<Color32> { Color.black, Color.white };
 
         /// <summary>`[r,g,b]` or `[r,g,b,a]` with 0-255 channels; white when fewer than 3 are given.</summary>
         public static Color32 ParseColor32(JToken token)

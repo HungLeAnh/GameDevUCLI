@@ -11,11 +11,6 @@ namespace Ucli.Editor.Bridge.Tools
         private const float Facing = 0.7f;
         private const float DegenerateArea = 1e-6f;
 
-        private static readonly (Vector3 direction, string label)[] Labels =
-        {
-            (Vector3.up, "top"), (Vector3.down, "bottom"), (Vector3.forward, "front"), (Vector3.back, "back"), (Vector3.left, "left"), (Vector3.right, "right"),
-        };
-
         /// <summary>The local normal of a face's first triangle; up when the face has no triangle.</summary>
         public static Vector3 FaceNormal(IList<Vector3> positions, IList<int> indexes)
         {
@@ -36,11 +31,13 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>`top|bottom|front|back|left|right` for a normal within ~45 degrees of that axis; null otherwise.</summary>
         public static string DirectionLabel(Vector3 normal)
         {
-            foreach (var (direction, label) in Labels)
-            {
-                if (Vector3.Dot(normal, direction) > Facing) return label;
-            }
-            return null;
+            // The vertical axis wins a tie (a normal right at 45 degrees), then depth, then sideways.
+            if (normal.y > Facing) return "top";
+            if (-normal.y > Facing) return "bottom";
+            if (normal.z > Facing) return "front";
+            if (-normal.z > Facing) return "back";
+            if (-normal.x > Facing) return "left";
+            return normal.x > Facing ? "right" : null;
         }
 
         /// <summary>The axis a `select-faces` direction names (`up`/`top`, `down`/`bottom`, `forward`/`front`, `back`/`backward`, `left`, `right`).</summary>

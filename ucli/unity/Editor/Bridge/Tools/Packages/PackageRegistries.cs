@@ -11,10 +11,11 @@ namespace Ucli.Editor.Bridge.Tools
     {
         public const string ManifestMissing = "Packages/manifest.json not found.";
 
+        private const string RegistriesKey = "scopedRegistries";
+
         public static JArray List(string manifestPath)
         {
-            var manifest = JObject.Parse(File.ReadAllText(manifestPath));
-            var registries = manifest["scopedRegistries"] as JArray ?? new JArray();
+            var registries = RegistriesOf(ReadManifest(manifestPath), false) ?? new JArray();
             return new JArray(registries.Select(entry => new JObject
             {
                 ["name"] = entry["name"]?.ToString(),
@@ -26,13 +27,8 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>Appends a registry; returns an error text when one with that name or URL exists.</summary>
         public static string Add(string manifestPath, string name, string url, string[] scopes)
         {
-            var manifest = JObject.Parse(File.ReadAllText(manifestPath));
-            var registries = manifest["scopedRegistries"] as JArray;
-            if (registries == null)
-            {
-                registries = new JArray();
-                manifest["scopedRegistries"] = registries;
-            }
+            var manifest = ReadManifest(manifestPath);
+            var registries = RegistriesOf(manifest, true);
             if (registries.Any(entry => string.Equals(entry["name"]?.ToString(), name, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(entry["url"]?.ToString(), url, StringComparison.OrdinalIgnoreCase)))
             {
@@ -47,8 +43,8 @@ namespace Ucli.Editor.Bridge.Tools
         public static string Remove(string manifestPath, string name, string url, out string error)
         {
             error = null;
-            var manifest = JObject.Parse(File.ReadAllText(manifestPath));
-            var registries = manifest["scopedRegistries"] as JArray;
+            var manifest = ReadManifest(manifestPath);
+            var registries = RegistriesOf(manifest, false);
             if (registries == null || registries.Count == 0)
             {
                 error = "No scoped registries configured.";
@@ -64,7 +60,7 @@ namespace Ucli.Editor.Bridge.Tools
             }
             var removed = match["name"]?.ToString();
             registries.Remove(match);
-            if (registries.Count == 0) manifest.Remove("scopedRegistries");
+            if (registries.Count == 0) manifest.Remove(RegistriesKey);
             Write(manifestPath, manifest);
             return removed;
         }
@@ -89,6 +85,18 @@ namespace Ucli.Editor.Bridge.Tools
             {
                 if (File.Exists(temp)) File.Delete(temp);
             }
+        }
+
+        private static JObject ReadManifest(string manifestPath) => JObject.Parse(File.ReadAllText(manifestPath));
+
+        /// <summary>The manifest's registry list; when it has none (or not a list), a new empty one put in place if asked, else null.</summary>
+        private static JArray RegistriesOf(JObject manifest, bool putInPlace)
+        {
+            if (manifest[RegistriesKey] is JArray registries) return registries;
+            if (!putInPlace) return null;
+            registries = new JArray();
+            manifest[RegistriesKey] = registries;
+            return registries;
         }
     }
 }

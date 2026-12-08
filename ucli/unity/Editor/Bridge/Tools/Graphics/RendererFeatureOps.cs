@@ -233,14 +233,17 @@ namespace Ucli.Editor.Bridge.Tools
             if (string.IsNullOrEmpty(name)) return -1;
             for (var i = 0; i < features.Count; i++)
             {
-                if (!(features[i] is ScriptableObject feature) || feature == null) continue;
-                if (string.Equals(feature.name, name, StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(feature.GetType().Name, name, StringComparison.OrdinalIgnoreCase))
-                {
-                    return i;
-                }
+                if (IsNamed(features[i] as ScriptableObject, name)) return i;
             }
             return -1;
+        }
+
+        /// <summary>A live feature whose asset name or class name is <paramref name="name"/>, ignoring case.</summary>
+        private static bool IsNamed(ScriptableObject feature, string name)
+        {
+            if (feature == null) return false;
+            var names = new[] { feature.name, feature.GetType().Name };
+            return names.Any(candidate => string.Equals(candidate, name, StringComparison.OrdinalIgnoreCase));
         }
 
         private static Type ResolveFeatureType(string name)
@@ -272,18 +275,19 @@ namespace Ucli.Editor.Bridge.Tools
 
         private static (List<string> changed, List<string> failed) Apply(ScriptableObject feature, JObject properties)
         {
-            var changed = new List<string>();
-            var failed = new List<string>();
-            using (var so = new SerializedObject(feature))
+            var result = (changed: new List<string>(), failed: new List<string>());
+            using (var serialized = new SerializedObject(feature))
             {
                 foreach (var entry in properties.Properties())
                 {
-                    var property = so.FindProperty(entry.Name) ?? so.FindProperty("settings." + entry.Name);
-                    (property != null && SerializedFieldValues.TryWrite(property, entry.Value) ? changed : failed).Add(entry.Name);
+                    // A feature's options sit on the feature itself or under its `settings` struct.
+                    var property = serialized.FindProperty(entry.Name) ?? serialized.FindProperty("settings." + entry.Name);
+                    var written = property != null && SerializedFieldValues.TryWrite(property, entry.Value);
+                    (written ? result.changed : result.failed).Add(entry.Name);
                 }
-                so.ApplyModifiedProperties();
+                serialized.ApplyModifiedProperties();
             }
-            return (changed, failed);
+            return result;
         }
 
         private static void SetMaterial(ScriptableObject feature, string path)

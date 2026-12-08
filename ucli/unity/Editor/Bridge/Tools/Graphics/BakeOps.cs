@@ -87,23 +87,21 @@ namespace Ucli.Editor.Bridge.Tools
         {
             var settings = LightingSettingsOfScene();
             if (settings == null) return UcliToolResult.Fail("Failed to create LightingSettings. Open Window > Rendering > Lighting manually.");
-            var data = new JObject
-            {
-                ["name"] = settings.name,
-                ["path"] = AssetDatabase.GetAssetPath(settings),
-                ["bakedGI"] = settings.bakedGI,
-                ["realtimeGI"] = settings.realtimeGI,
-                ["lightmapper"] = settings.lightmapper.ToString(),
-                ["lightmapResolution"] = new JValue(settings.lightmapResolution),
-                ["lightmapMaxSize"] = settings.lightmapMaxSize,
-                ["directSampleCount"] = settings.directSampleCount,
-                ["indirectSampleCount"] = settings.indirectSampleCount,
-                ["environmentSampleCount"] = settings.environmentSampleCount,
-                ["mixedBakeMode"] = settings.mixedBakeMode.ToString(),
-                ["lightmapCompression"] = settings.lightmapCompression.ToString(),
-                ["ao"] = settings.ao,
-                ["aoMaxDistance"] = new JValue(settings.aoMaxDistance),
-            };
+            // Reply order (pinned by the goldens): the asset, the GI switches, the lightmapper and its sampling, then
+            // how baking mixes and compresses, then ambient occlusion.
+            var data = new JObject { ["name"] = settings.name, ["path"] = AssetDatabase.GetAssetPath(settings) };
+            data.Add("bakedGI", settings.bakedGI);
+            data.Add("realtimeGI", settings.realtimeGI);
+            data.Add("lightmapper", settings.lightmapper.ToString());
+            data.Add("lightmapResolution", new JValue(settings.lightmapResolution));
+            data.Add("lightmapMaxSize", settings.lightmapMaxSize);
+            data.Add("directSampleCount", settings.directSampleCount);
+            data.Add("indirectSampleCount", settings.indirectSampleCount);
+            data.Add("environmentSampleCount", settings.environmentSampleCount);
+            data.Add("mixedBakeMode", settings.mixedBakeMode.ToString());
+            data.Add("lightmapCompression", settings.lightmapCompression.ToString());
+            data.Add("ao", settings.ao);
+            data.Add("aoMaxDistance", new JValue(settings.aoMaxDistance));
             var bounces = BounceProperty();
             if (bounces != null) data[bounces.Name] = JsonValues.Value(bounces.GetValue(settings));
             return UcliToolResult.Ok(data, $"Lighting settings: {settings.lightmapper}, resolution {settings.lightmapResolution}.");
@@ -149,10 +147,8 @@ namespace Ucli.Editor.Bridge.Tools
             var grid = ParamReader.Structured(p, "grid_size") as JArray;
             var size = new[] { GridAxis(grid, 0, 3), GridAxis(grid, 1, 2), GridAxis(grid, 2, 3) };
 
-            var go = new GameObject(name);
-            go.transform.position = position;
-            Undo.RegisterCreatedObjectUndo(go, $"Create Light Probe Group '{name}'");
-            var group = go.AddComponent<LightProbeGroup>();
+            var group = NewSceneObject<LightProbeGroup>(name, position, $"Create Light Probe Group '{name}'");
+            var go = group.gameObject;
             group.probePositions = ProbeGrid.Positions(size[0], size[1], size[2], spacing);
             SceneChanges.MarkDirty(group);
 
@@ -183,15 +179,13 @@ namespace Ucli.Editor.Bridge.Tools
             var position = GraphicsJson.Vector3Of(ParamReader.Token(p, "position")) ?? Vector3.zero;
             var size = GraphicsJson.Vector3Of(ParamReader.Token(p, "size")) ?? new Vector3(10f, 10f, 10f);
 
-            var go = new GameObject(name);
-            go.transform.position = position;
-            Undo.RegisterCreatedObjectUndo(go, $"Create Reflection Probe '{name}'");
-            var probe = go.AddComponent<ReflectionProbe>();
-            probe.size = size;
-            probe.resolution = resolution;
+            var probe = NewSceneObject<ReflectionProbe>(name, position, $"Create Reflection Probe '{name}'");
+            var go = probe.gameObject;
             probe.mode = mode;
+            probe.resolution = resolution;
             probe.hdr = hdr;
             probe.boxProjection = boxProjection;
+            probe.size = size;
             SceneChanges.MarkDirty(probe);
 
             var data = new JObject
@@ -340,6 +334,15 @@ namespace Ucli.Editor.Bridge.Tools
             if (value == null) return false;
             set(value.Value);
             return true;
+        }
+
+        /// <summary>A new scene GameObject that carries a <typeparamref name="T"/>, placed and registered for undo as one step.</summary>
+        private static T NewSceneObject<T>(string name, Vector3 position, string undoLabel) where T : Component
+        {
+            var holder = new GameObject(name, typeof(T));
+            holder.transform.position = position;
+            Undo.RegisterCreatedObjectUndo(holder, undoLabel);
+            return holder.GetComponent<T>();
         }
     }
 }

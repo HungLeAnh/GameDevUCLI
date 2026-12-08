@@ -111,14 +111,15 @@ namespace Ucli.Editor.Bridge.Tools
                     }
                     return curve;
                 }
-                if (obj.ContainsKey("start") || obj.ContainsKey("startValue") || obj.ContainsKey("end") || obj.ContainsKey("endValue"))
+                // A two-key ramp: either end may be left out (then 1).
+                var first = obj["start"] ?? obj["startValue"];
+                var last = obj["end"] ?? obj["endValue"];
+                if (first != null || last != null)
                 {
-                    var from = obj["start"] ?? obj["startValue"];
-                    var to = obj["end"] ?? obj["endValue"];
-                    var curve = new AnimationCurve();
-                    curve.AddKey(0f, from != null ? Float(from) : 1f);
-                    curve.AddKey(1f, to != null ? Float(to) : 1f);
-                    return curve;
+                    var ramp = new AnimationCurve();
+                    ramp.AddKey(0f, first == null ? 1f : Float(first));
+                    ramp.AddKey(1f, last == null ? 1f : Float(last));
+                    return ramp;
                 }
             }
             return AnimationCurve.Constant(0f, 1f, fallback);

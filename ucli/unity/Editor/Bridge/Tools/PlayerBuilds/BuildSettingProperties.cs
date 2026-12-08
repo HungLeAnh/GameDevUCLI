@@ -1,56 +1,67 @@
 using System;
+using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 
 namespace Ucli.Editor.Bridge.Tools
 {
-    /// <summary>The player settings `build settings` reads and writes by name.</summary>
+    /// <summary>
+    /// The player settings `build settings` reads and writes by name. Each name has a reader that gives the value as text
+    /// and a writer that gives back an error text, or null once the value is set.
+    /// </summary>
     internal static class BuildSettingProperties
     {
         public const string Valid = "product_name, company_name, version, bundle_id, scripting_backend, defines, architecture";
 
+        private const string Architecture = "architecture";
+
+        /// <summary>PlayerSettings' architecture numbers, by index; anything else reads as `unknown`.</summary>
+        private static readonly string[] ArchitectureNames = { "x86_64", "arm64", "universal" };
+
+        private static readonly Dictionary<string, Func<NamedBuildTarget, string>> Readers =
+            new Dictionary<string, Func<NamedBuildTarget, string>>
+            {
+                ["product_name"] = target => PlayerSettings.productName,
+                ["company_name"] = target => PlayerSettings.companyName,
+                ["version"] = target => PlayerSettings.bundleVersion,
+                ["bundle_id"] = target => PlayerSettings.GetApplicationIdentifier(target),
+                ["scripting_backend"] = target =>
+                    PlayerSettings.GetScriptingBackend(target) == ScriptingImplementation.IL2CPP ? "il2cpp" : "mono",
+                ["defines"] = target => PlayerSettings.GetScriptingDefineSymbols(target),
+                [Architecture] = target => ArchitectureName(PlayerSettings.GetArchitecture(target)),
+            };
+
+        private static readonly Dictionary<string, Func<NamedBuildTarget, string, string>> Writers =
+            new Dictionary<string, Func<NamedBuildTarget, string, string>>
+            {
+                ["product_name"] = (target, text) => Done(() => PlayerSettings.productName = text),
+                ["company_name"] = (target, text) => Done(() => PlayerSettings.companyName = text),
+                ["version"] = (target, text) => Done(() => PlayerSettings.bundleVersion = text),
+                ["bundle_id"] = (target, text) => Done(() => PlayerSettings.SetApplicationIdentifier(target, text)),
+                ["scripting_backend"] = (target, text) =>
+                    SetBackend(target, text, $"Unknown scripting_backend '{text}'. Valid: mono, il2cpp"),
+                ["defines"] = (target, text) => Done(() => PlayerSettings.SetScriptingDefineSymbols(target, text)),
+                [Architecture] = WriteArchitecture,
+            };
+
         /// <summary>`{property, value}` (architecture adds `raw`); null for an unknown property.</summary>
         public static JObject Read(string property, NamedBuildTarget target)
         {
-            switch (property.ToLowerInvariant())
-            {
-                case "product_name": return Pair(property, PlayerSettings.productName);
-                case "company_name": return Pair(property, PlayerSettings.companyName);
-                case "version": return Pair(property, PlayerSettings.bundleVersion);
-                case "bundle_id": return Pair(property, PlayerSettings.GetApplicationIdentifier(target));
-                case "scripting_backend": return Pair(property, PlayerSettings.GetScriptingBackend(target) == ScriptingImplementation.IL2CPP ? "il2cpp" : "mono");
-                case "defines": return Pair(property, PlayerSettings.GetScriptingDefineSymbols(target));
-                case "architecture":
-                    var architecture = PlayerSettings.GetArchitecture(target);
-                    var name = architecture == 0 ? "x86_64" : architecture == 1 ? "arm64" : architecture == 2 ? "universal" : "unknown";
-                    var data = Pair(property, name);
-                    data["raw"] = architecture;
-                    return data;
-                default: return null;
-            }
+            var key = property.ToLowerInvariant();
+            if (!Readers.TryGetValue(key, out var reader)) return null;
+            var data = new JObject { ["property"] = property, ["value"] = reader(target) };
+            if (key == Architecture) data["raw"] = PlayerSettings.GetArchitecture(target);
+            return data;
         }
 
         /// <summary>Null when the value was set; else the error text.</summary>
         public static string Write(string property, string value, NamedBuildTarget target)
         {
+            if (!Writers.TryGetValue(property.ToLowerInvariant(), out var writer)) return $"Unknown property '{property}'. Valid: {Valid}";
             try
             {
-                switch (property.ToLowerInvariant())
-                {
-                    case "product_name": PlayerSettings.productName = value; return null;
-                    case "company_name": PlayerSettings.companyName = value; return null;
-                    case "version": PlayerSettings.bundleVersion = value; return null;
-                    case "bundle_id": PlayerSettings.SetApplicationIdentifier(target, value); return null;
-                    case "scripting_backend": return SetBackend(target, value, $"Unknown scripting_backend '{value}'. Valid: mono, il2cpp");
-                    case "defines": PlayerSettings.SetScriptingDefineSymbols(target, value); return null;
-                    case "architecture":
-                        var architecture = ArchitectureOf(value);
-                        if (architecture < 0) return $"Unknown architecture '{value}'. Valid: x86_64, arm64, universal";
-                        PlayerSettings.SetArchitecture(target, architecture);
-                        return null;
-                    default: return $"Unknown property '{property}'. Valid: {Valid}";
-                }
+                return writer(target, value);
             }
             catch (Exception ex)
             {
@@ -67,17 +78,22 @@ namespace Ucli.Editor.Bridge.Tools
             return null;
         }
 
-        private static int ArchitectureOf(string value)
+        private static string WriteArchitecture(NamedBuildTarget target, string text)
         {
-            switch (value.ToLowerInvariant())
-            {
-                case "x86_64": case "none": case "default": return 0;
-                case "arm64": return 1;
-                case "universal": return 2;
-                default: return -1;
-            }
+            var lower = text.ToLowerInvariant();
+            var index = lower == "none" || lower == "default" ? 0 : Array.IndexOf(ArchitectureNames, lower);
+            if (index < 0) return $"Unknown architecture '{text}'. Valid: x86_64, arm64, universal";
+            PlayerSettings.SetArchitecture(target, index);
+            return null;
         }
 
-        private static JObject Pair(string property, string value) => new JObject { ["property"] = property, ["value"] = value };
+        private static string ArchitectureName(int architecture) =>
+            architecture >= 0 && architecture < ArchitectureNames.Length ? ArchitectureNames[architecture] : "unknown";
+
+        private static string Done(Action write)
+        {
+            write();
+            return null;
+        }
     }
 }

@@ -152,9 +152,13 @@ namespace Ucli.Editor.Bridge.Tools
 
         private static Vector4 ReadVector4(JToken value)
         {
-            if (value is JArray array && array.Count == 4) return new Vector4(array[0].Value<float>(), array[1].Value<float>(), array[2].Value<float>(), array[3].Value<float>());
-            if (value is JObject obj) return new Vector4(obj["x"].Value<float>(), obj["y"].Value<float>(), obj["z"].Value<float>(), obj["w"].Value<float>());
-            throw new ArgumentException($"{value.ToString(Formatting.None)} is not a Vector4 ([x,y,z,w])");
+            JToken[] parts = null;
+            if (value is JArray array && array.Count == 4) parts = new[] { array[0], array[1], array[2], array[3] };
+            else if (value is JObject obj) parts = new[] { obj["x"], obj["y"], obj["z"], obj["w"] };
+            if (parts == null) throw new ArgumentException($"{value.ToString(Formatting.None)} is not a Vector4 ([x,y,z,w])");
+            var vector = new Vector4();
+            for (var axis = 0; axis < 4; axis++) vector[axis] = parts[axis].Value<float>();
+            return vector;
         }
 
         private static int LayerBits(JToken value)

@@ -17,34 +17,34 @@ namespace Ucli.Editor.Bridge.Tools
 
         public string JobId { get; set; }
 
+        public string Mode { get; set; }
+
         public string Status { get; set; }
 
-        public string Mode { get; set; }
+        public string Error { get; set; }
+
+        public TestRunOutcome Outcome { get; set; }
 
         public long StartedUnixMs { get; set; }
 
-        public long? FinishedUnixMs { get; set; }
-
         public long LastUpdateUnixMs { get; set; }
+
+        public long? FinishedUnixMs { get; set; }
 
         /// <summary>Tests in the run; null until the Test Runner reports the run started.</summary>
         public int? Total { get; set; }
 
         public int Completed { get; set; }
 
-        public string CurrentTestFullName { get; set; }
+        public List<TestFailure> Failures { get; set; } = new List<TestFailure>();
 
         public long? CurrentTestStartedUnixMs { get; set; }
 
-        public string LastFinishedTestFullName { get; set; }
+        public string CurrentTestFullName { get; set; }
 
         public long? LastFinishedUnixMs { get; set; }
 
-        public List<TestFailure> Failures { get; set; } = new List<TestFailure>();
-
-        public string Error { get; set; }
-
-        public TestRunOutcome Outcome { get; set; }
+        public string LastFinishedTestFullName { get; set; }
 
         [JsonIgnore]
         public bool IsRunning => Status == Running;

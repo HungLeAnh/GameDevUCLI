@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 
@@ -27,6 +28,14 @@ namespace Ucli.Editor.Bridge.Tools
         public static readonly string[] SupportedExtensions = { ".fbx", ".obj", ".glb", ".gltf", ".zip" };
         public const string GltfastMissing = "importing .glb/.gltf needs the glTFast package (com.unity.cloud.gltfast); use .fbx or .obj, or install it";
 
+        private static readonly Dictionary<string, ModelImporterAnimationType> Rigs = new Dictionary<string, ModelImporterAnimationType>
+        {
+            ["humanoid"] = ModelImporterAnimationType.Human,
+            ["human"] = ModelImporterAnimationType.Human,
+            ["generic"] = ModelImporterAnimationType.Generic,
+            ["legacy"] = ModelImporterAnimationType.Legacy,
+        };
+
         private readonly IModelImportBackend _backend;
 
         public GenModelImporter(IModelImportBackend backend)
@@ -37,17 +46,9 @@ namespace Ucli.Editor.Bridge.Tools
         public static bool IsSupported(string extension) =>
             Array.IndexOf(SupportedExtensions, (extension ?? string.Empty).ToLowerInvariant()) >= 0;
 
-        public static ModelImporterAnimationType RigOf(string animationType)
-        {
-            switch ((animationType ?? string.Empty).Trim().ToLowerInvariant())
-            {
-                case "generic": return ModelImporterAnimationType.Generic;
-                case "humanoid":
-                case "human": return ModelImporterAnimationType.Human;
-                case "legacy": return ModelImporterAnimationType.Legacy;
-                default: return ModelImporterAnimationType.None;
-            }
-        }
+        /// <summary>The rig for an `animation_type` word; no rig for anything it does not name.</summary>
+        public static ModelImporterAnimationType RigOf(string animationType) =>
+            Rigs.TryGetValue((animationType ?? string.Empty).Trim().ToLowerInvariant(), out var rig) ? rig : ModelImporterAnimationType.None;
 
         /// <summary>Copies <paramref name="sourceAbsolute"/> into <paramref name="folder"/> as a free `stem.ext` and imports it.</summary>
         public GenImportResult ImportCopy(string sourceAbsolute, string folder, string stem, string animationType, float targetSize)

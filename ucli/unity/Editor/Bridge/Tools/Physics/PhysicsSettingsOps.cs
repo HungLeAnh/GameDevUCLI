@@ -333,8 +333,9 @@ namespace Ucli.Editor.Bridge.Tools
 
         private static void MarkDirty(string assetPath)
         {
-            var assets = AssetDatabase.LoadAllAssetsAtPath(assetPath);
-            if (assets != null && assets.Length > 0) EditorUtility.SetDirty(assets[0]);
+            // A ProjectSettings/*.asset file holds one settings object: dirty it so the change is written.
+            var settings = AssetDatabase.LoadAllAssetsAtPath(assetPath)?.FirstOrDefault();
+            if (settings != null) EditorUtility.SetDirty(settings);
         }
     }
 }

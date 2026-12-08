@@ -69,15 +69,10 @@ namespace Ucli.Editor.Bridge.Tools
 
         public static string MimeOf(string path)
         {
-            switch (Path.GetExtension(path).ToLowerInvariant())
-            {
-                case ".png": return "image/png";
-                case ".jpg":
-                case ".jpeg": return "image/jpeg";
-                case ".webp": return "image/webp";
-                case ".gif": return "image/gif";
-                default: return "application/octet-stream";
-            }
+            // Each accepted extension is its own image subtype, except that .jpg is image/jpeg.
+            var extension = Path.GetExtension(path).ToLowerInvariant();
+            if (Array.IndexOf(Extensions, extension) < 0) return "application/octet-stream";
+            return "image/" + (extension == ".jpg" ? "jpeg" : extension.Substring(1));
         }
 
         private static bool IsInside(string path, string root)
