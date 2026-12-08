@@ -1,5 +1,291 @@
 [
   {
+    "type": "anim.animator-crossfade",
+    "params": [
+      "duration",
+      "layer",
+      "searchMethod",
+      "stateName",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.animator-get-info",
+    "params": [
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.animator-get-parameter",
+    "params": [
+      "parameterName",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.animator-play",
+    "params": [
+      "layer",
+      "searchMethod",
+      "stateName",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.animator-set-enabled",
+    "params": [
+      "enabled",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.animator-set-parameter",
+    "params": [
+      "parameterName",
+      "parameterType",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.animator-set-speed",
+    "params": [
+      "searchMethod",
+      "speed",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-add-curve",
+    "params": [
+      "clipPath",
+      "keys",
+      "propertyPath",
+      "relativePath",
+      "type"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-add-event",
+    "params": [
+      "clipPath",
+      "floatParameter",
+      "functionName",
+      "intParameter",
+      "stringParameter",
+      "time"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-assign",
+    "params": [
+      "clipPath",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-create",
+    "params": [
+      "clipPath",
+      "frameRate",
+      "length",
+      "loop",
+      "name"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-create-preset",
+    "params": [
+      "amplitude",
+      "clipPath",
+      "duration",
+      "loop",
+      "offset",
+      "preset",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-get-info",
+    "params": [
+      "clipPath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-remove-event",
+    "params": [
+      "clipPath",
+      "eventIndex",
+      "functionName",
+      "time"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-set-curve",
+    "params": [
+      "clipPath",
+      "keys",
+      "propertyPath",
+      "relativePath",
+      "type"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.clip-set-vector-curve",
+    "params": [
+      "clipPath",
+      "keys",
+      "property",
+      "propertyPath",
+      "relativePath",
+      "type"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-add-blend-tree-child",
+    "params": [
+      "clipPath",
+      "controllerPath",
+      "layerIndex",
+      "position",
+      "stateName",
+      "threshold"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-add-layer",
+    "params": [
+      "blendingMode",
+      "controllerPath",
+      "layerName",
+      "weight"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-add-parameter",
+    "params": [
+      "controllerPath",
+      "defaultValue",
+      "parameterName",
+      "parameterType"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-add-state",
+    "params": [
+      "clipPath",
+      "controllerPath",
+      "isDefault",
+      "layerIndex",
+      "speed",
+      "stateName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-add-transition",
+    "params": [
+      "conditions",
+      "controllerPath",
+      "duration",
+      "exitTime",
+      "fromState",
+      "hasExitTime",
+      "layerIndex",
+      "toState"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-assign",
+    "params": [
+      "controllerPath",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-create",
+    "params": [
+      "controllerPath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-create-blend-tree-1d",
+    "params": [
+      "blendParameter",
+      "controllerPath",
+      "layerIndex",
+      "stateName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-create-blend-tree-2d",
+    "params": [
+      "blendParameterX",
+      "blendParameterY",
+      "blendType",
+      "controllerPath",
+      "layerIndex",
+      "stateName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-get-info",
+    "params": [
+      "controllerPath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-remove-layer",
+    "params": [
+      "controllerPath",
+      "layerIndex",
+      "layerName"
+    ],
+    "pending": false
+  },
+  {
+    "type": "anim.controller-set-layer-weight",
+    "params": [
+      "controllerPath",
+      "layerIndex",
+      "layerName",
+      "weight"
+    ],
+    "pending": false
+  },
+  {
     "type": "asset.components",
     "params": [
       "path"
@@ -183,6 +469,178 @@
     "pending": true
   },
   {
+    "type": "cam.add-extension",
+    "params": [
+      "extensionType",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.create-camera",
+    "params": [
+      "farClipPlane",
+      "fieldOfView",
+      "follow",
+      "lookAt",
+      "name",
+      "nearClipPlane",
+      "preset",
+      "priority",
+      "properties"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.ensure-brain",
+    "params": [
+      "camera",
+      "defaultBlendDuration",
+      "defaultBlendStyle",
+      "properties"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.force-camera",
+    "params": [
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.get-brain-status",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "cam.list-cameras",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "cam.release-override",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "cam.remove-extension",
+    "params": [
+      "extensionType",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.screenshot",
+    "params": [
+      "fileName",
+      "includeImage",
+      "outputFolder",
+      "superSize"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.screenshot-multiview",
+    "params": [
+      "fileName",
+      "includeImage",
+      "maxResolution",
+      "superSize"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.set-aim",
+    "params": [
+      "aimType",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.set-blend",
+    "params": [
+      "duration",
+      "properties",
+      "style"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.set-body",
+    "params": [
+      "bodyType",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.set-lens",
+    "params": [
+      "dutch",
+      "farClipPlane",
+      "fieldOfView",
+      "nearClipPlane",
+      "orthographicSize",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.set-noise",
+    "params": [
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.set-priority",
+    "params": [
+      "priority",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.set-target",
+    "params": [
+      "follow",
+      "lookAt",
+      "look_at",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "cam.shot",
+    "params": [
+      "fileName",
+      "includeImage",
+      "outputFolder",
+      "superSize"
+    ],
+    "pending": false
+  },
+  {
     "type": "close",
     "params": [],
     "pending": false
@@ -348,6 +806,328 @@
     "type": "get",
     "params": [
       "expr"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-cancel",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-clear",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-create-light-probe-group",
+    "params": [
+      "grid_size",
+      "name",
+      "position",
+      "spacing"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-create-reflection-probe",
+    "params": [
+      "box_projection",
+      "hdr",
+      "mode",
+      "name",
+      "position",
+      "resolution",
+      "size"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-get-settings",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-reflection-probe",
+    "params": [
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-set-probe-positions",
+    "params": [
+      "positions",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-set-settings",
+    "params": [
+      "settings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.bake-start",
+    "params": [
+      "async"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gfx.bake-status",
+    "params": [
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
+    "type": "gfx.feature-add",
+    "params": [
+      "material",
+      "name",
+      "properties",
+      "renderer_index",
+      "type"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.feature-configure",
+    "params": [
+      "index",
+      "name",
+      "properties",
+      "renderer_index",
+      "settings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.feature-list",
+    "params": [
+      "renderer_index"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.feature-remove",
+    "params": [
+      "index",
+      "name",
+      "renderer_index"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.feature-reorder",
+    "params": [
+      "order",
+      "renderer_index"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.feature-toggle",
+    "params": [
+      "active",
+      "index",
+      "name",
+      "renderer_index"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.pipeline-get-info",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.pipeline-get-settings",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.pipeline-set-quality",
+    "params": [
+      "level"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.pipeline-set-settings",
+    "params": [
+      "settings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.skybox-get",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.skybox-set-ambient",
+    "params": [
+      "ambient_mode",
+      "color",
+      "equator_color",
+      "ground_color",
+      "intensity",
+      "mode",
+      "sky_color"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.skybox-set-fog",
+    "params": [
+      "color",
+      "density",
+      "enabled",
+      "end",
+      "fog_color",
+      "fog_density",
+      "fog_enabled",
+      "fog_end",
+      "fog_mode",
+      "fog_start",
+      "mode",
+      "start"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.skybox-set-material",
+    "params": [
+      "material",
+      "material_path",
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.skybox-set-properties",
+    "params": [
+      "parameters",
+      "properties"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.skybox-set-reflection",
+    "params": [
+      "bounces",
+      "cubemap_path",
+      "intensity",
+      "mode",
+      "path",
+      "reflection_mode",
+      "resolution"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.skybox-set-sun",
+    "params": [
+      "name",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.stats-get",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.stats-get-memory",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "gfx.stats-list-counters",
+    "params": [
+      "category"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.stats-set-scene-debug",
+    "params": [
+      "mode"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-add-effect",
+    "params": [
+      "effect",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-create",
+    "params": [
+      "effects",
+      "is_global",
+      "name",
+      "priority",
+      "profile_path",
+      "weight"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-create-profile",
+    "params": [
+      "path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-get-info",
+    "params": [
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-list-effects",
+    "params": [
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-remove-effect",
+    "params": [
+      "effect",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-set-effect",
+    "params": [
+      "effect",
+      "parameters",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "gfx.volume-set-properties",
+    "params": [
+      "blend_distance",
+      "is_global",
+      "priority",
+      "properties",
+      "target",
+      "weight"
     ],
     "pending": false
   },
@@ -541,6 +1321,427 @@
       "limit",
       "path",
       "scope"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.append-vertices-to-edge",
+    "params": [
+      "count",
+      "edgeIndices",
+      "edges",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.auto-smooth",
+    "params": [
+      "angleThreshold",
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.bevel-edges",
+    "params": [
+      "amount",
+      "edgeIndices",
+      "edges",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.bridge-edges",
+    "params": [
+      "allowNonManifold",
+      "allowNonManifoldGeometry",
+      "edgeA",
+      "edgeB",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.center-pivot",
+    "params": [
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.combine-meshes",
+    "params": [
+      "properties",
+      "targets"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.connect-elements",
+    "params": [
+      "edgeIndices",
+      "edges",
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.convert-to-probuilder",
+    "params": [
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.create-poly-shape",
+    "params": [
+      "extrudeHeight",
+      "flipNormals",
+      "name",
+      "points",
+      "properties"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.create-polygon",
+    "params": [
+      "properties",
+      "searchMethod",
+      "target",
+      "unordered",
+      "vertexIndices"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.create-shape",
+    "params": [
+      "angle",
+      "axis",
+      "axisDivisions",
+      "backFaces",
+      "buildSides",
+      "circumference",
+      "columns",
+      "depth",
+      "endCaps",
+      "frontFaces",
+      "height",
+      "heightCuts",
+      "horizontalCircumference",
+      "innerRadius",
+      "insideFaces",
+      "ledgeHeight",
+      "legWidth",
+      "name",
+      "outerRadius",
+      "outsideFaces",
+      "position",
+      "properties",
+      "radialCuts",
+      "radius",
+      "ringRadius",
+      "rotation",
+      "rows",
+      "segments",
+      "shapeType",
+      "size",
+      "smooth",
+      "smoothing",
+      "steps",
+      "subdivAxis",
+      "subdivHeight",
+      "subdivisions",
+      "thickness",
+      "tubeRadius",
+      "verticalCircumference",
+      "width",
+      "widthCuts"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.delete-faces",
+    "params": [
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.detach-faces",
+    "params": [
+      "deleteSource",
+      "deleteSourceFaces",
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.duplicate-and-flip",
+    "params": [
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.extrude-edges",
+    "params": [
+      "asGroup",
+      "distance",
+      "edgeIndices",
+      "edges",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.extrude-faces",
+    "params": [
+      "distance",
+      "faceIndices",
+      "method",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.flip-normals",
+    "params": [
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.freeze-transform",
+    "params": [
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.get-mesh-info",
+    "params": [
+      "include",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.insert-vertex",
+    "params": [
+      "edge",
+      "faceIndex",
+      "point",
+      "position",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.merge-faces",
+    "params": [
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.merge-objects",
+    "params": [
+      "name",
+      "properties",
+      "targets"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.merge-vertices",
+    "params": [
+      "collapseToFirst",
+      "properties",
+      "searchMethod",
+      "target",
+      "vertexIndices"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.move-vertices",
+    "params": [
+      "offset",
+      "properties",
+      "searchMethod",
+      "target",
+      "vertexIndices"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.repair-mesh",
+    "params": [
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.select-faces",
+    "params": [
+      "direction",
+      "floodAngle",
+      "floodFrom",
+      "growAngle",
+      "growFrom",
+      "loopFrom",
+      "properties",
+      "ring",
+      "searchMethod",
+      "target",
+      "tolerance"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.set-face-color",
+    "params": [
+      "color",
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "skipMaterialSwap",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.set-face-material",
+    "params": [
+      "faceIndices",
+      "materialPath",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.set-face-uvs",
+    "params": [
+      "faceIndices",
+      "flipU",
+      "flipV",
+      "offset",
+      "properties",
+      "rotation",
+      "scale",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.set-pivot",
+    "params": [
+      "position",
+      "properties",
+      "searchMethod",
+      "target",
+      "worldPosition"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.set-smoothing",
+    "params": [
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "smoothingGroup",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.split-vertices",
+    "params": [
+      "properties",
+      "searchMethod",
+      "target",
+      "vertexIndices"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.subdivide",
+    "params": [
+      "faceIndices",
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.validate-mesh",
+    "params": [
+      "properties",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "pb.weld-vertices",
+    "params": [
+      "neighborRadius",
+      "properties",
+      "radius",
+      "searchMethod",
+      "target",
+      "vertexIndices"
     ],
     "pending": false
   },
@@ -917,6 +2118,93 @@
   },
   {
     "type": "prefab.stage",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "prof.frame-debugger-disable",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "prof.frame-debugger-enable",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "prof.frame-debugger-get-events",
+    "params": [
+      "cursor",
+      "page_size"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prof.get-counters",
+    "params": [
+      "category",
+      "counters",
+      "job_id"
+    ],
+    "pending": true
+  },
+  {
+    "type": "prof.get-frame-timing",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "prof.get-object-memory",
+    "params": [
+      "object_path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prof.memory-compare-snapshots",
+    "params": [
+      "snapshot_a",
+      "snapshot_b"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prof.memory-list-snapshots",
+    "params": [
+      "search_path"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prof.memory-take-snapshot",
+    "params": [
+      "job_id",
+      "snapshot_path"
+    ],
+    "pending": true
+  },
+  {
+    "type": "prof.profiler-set-areas",
+    "params": [
+      "areas"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prof.profiler-start",
+    "params": [
+      "enable_callstacks",
+      "log_file"
+    ],
+    "pending": false
+  },
+  {
+    "type": "prof.profiler-status",
+    "params": [],
+    "pending": false
+  },
+  {
+    "type": "prof.profiler-stop",
     "params": [],
     "pending": false
   },
@@ -1392,6 +2680,807 @@
     "params": [
       "path",
       "settings"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-add-position",
+    "params": [
+      "componentIndex",
+      "position",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-clear",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-create-arc",
+    "params": [
+      "center",
+      "color",
+      "componentIndex",
+      "endAngle",
+      "endColor",
+      "endWidth",
+      "normal",
+      "radius",
+      "searchMethod",
+      "segments",
+      "startAngle",
+      "startColor",
+      "startWidth",
+      "target",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-create-bezier",
+    "params": [
+      "color",
+      "componentIndex",
+      "control1",
+      "control2",
+      "controlPoint1",
+      "controlPoint2",
+      "end",
+      "endColor",
+      "endWidth",
+      "searchMethod",
+      "segments",
+      "start",
+      "startColor",
+      "startWidth",
+      "target",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-create-circle",
+    "params": [
+      "center",
+      "color",
+      "componentIndex",
+      "endColor",
+      "endWidth",
+      "normal",
+      "radius",
+      "searchMethod",
+      "segments",
+      "startColor",
+      "startWidth",
+      "target",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-create-line",
+    "params": [
+      "color",
+      "componentIndex",
+      "end",
+      "endColor",
+      "endWidth",
+      "searchMethod",
+      "start",
+      "startColor",
+      "startWidth",
+      "target",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-get-info",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-set-color",
+    "params": [
+      "color",
+      "componentIndex",
+      "endColor",
+      "gradient",
+      "searchMethod",
+      "startColor",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-set-material",
+    "params": [
+      "componentIndex",
+      "material",
+      "materialPath",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-set-position",
+    "params": [
+      "componentIndex",
+      "index",
+      "position",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-set-positions",
+    "params": [
+      "componentIndex",
+      "positions",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-set-properties",
+    "params": [
+      "alignment",
+      "componentIndex",
+      "generateLightingData",
+      "lightProbeUsage",
+      "loop",
+      "material",
+      "materialPath",
+      "motionVectorGenerationMode",
+      "numCapVertices",
+      "numCornerVertices",
+      "positionCount",
+      "positions",
+      "receiveShadows",
+      "reflectionProbeUsage",
+      "renderingLayerMask",
+      "searchMethod",
+      "shadowCastingMode",
+      "sortingLayerID",
+      "sortingLayerName",
+      "sortingOrder",
+      "target",
+      "textureMode",
+      "useWorldSpace"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.line-set-width",
+    "params": [
+      "componentIndex",
+      "endWidth",
+      "searchMethod",
+      "startWidth",
+      "target",
+      "width",
+      "widthCurve",
+      "widthMultiplier"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-add-burst",
+    "params": [
+      "componentIndex",
+      "count",
+      "cycles",
+      "interval",
+      "maxCount",
+      "minCount",
+      "probability",
+      "searchMethod",
+      "target",
+      "time"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-clear",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target",
+      "withChildren"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-clear-bursts",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-create",
+    "params": [
+      "componentIndex",
+      "looping",
+      "playOnAwake",
+      "position",
+      "rotation",
+      "scale",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-enable-module",
+    "params": [
+      "componentIndex",
+      "enabled",
+      "module",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-get-info",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-pause",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target",
+      "withChildren"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-play",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target",
+      "withChildren"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-restart",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target",
+      "withChildren"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-color-over-lifetime",
+    "params": [
+      "color",
+      "componentIndex",
+      "enabled",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-emission",
+    "params": [
+      "componentIndex",
+      "enabled",
+      "rateOverDistance",
+      "rateOverTime",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-main",
+    "params": [
+      "componentIndex",
+      "duration",
+      "gravityModifier",
+      "looping",
+      "maxParticles",
+      "playOnAwake",
+      "prewarm",
+      "scalingMode",
+      "searchMethod",
+      "simulationSpace",
+      "startColor",
+      "startDelay",
+      "startLifetime",
+      "startRotation",
+      "startSize",
+      "startSpeed",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-noise",
+    "params": [
+      "componentIndex",
+      "damping",
+      "enabled",
+      "frequency",
+      "octaveCount",
+      "quality",
+      "scrollSpeed",
+      "searchMethod",
+      "strength",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-renderer",
+    "params": [
+      "alignment",
+      "allowRoll",
+      "cameraVelocityScale",
+      "componentIndex",
+      "flip",
+      "lengthScale",
+      "lightProbeUsage",
+      "material",
+      "materialPath",
+      "maxParticleSize",
+      "minParticleSize",
+      "motionVectorGenerationMode",
+      "normalDirection",
+      "pivot",
+      "receiveShadows",
+      "reflectionProbeUsage",
+      "renderMode",
+      "renderingLayerMask",
+      "searchMethod",
+      "shadowBias",
+      "shadowCastingMode",
+      "sortMode",
+      "sortingLayerID",
+      "sortingLayerName",
+      "sortingOrder",
+      "target",
+      "trailMaterialPath",
+      "velocityScale"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-shape",
+    "params": [
+      "angle",
+      "arc",
+      "componentIndex",
+      "enabled",
+      "position",
+      "radius",
+      "radiusThickness",
+      "rotation",
+      "scale",
+      "searchMethod",
+      "shapeType",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-size-over-lifetime",
+    "params": [
+      "componentIndex",
+      "enabled",
+      "searchMethod",
+      "separateAxes",
+      "size",
+      "sizeX",
+      "sizeY",
+      "sizeZ",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-set-velocity-over-lifetime",
+    "params": [
+      "componentIndex",
+      "enabled",
+      "searchMethod",
+      "space",
+      "speedModifier",
+      "target",
+      "x",
+      "y",
+      "z"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.particle-stop",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target",
+      "withChildren"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-clear",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-emit",
+    "params": [
+      "componentIndex",
+      "position",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-get-info",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-set-color",
+    "params": [
+      "color",
+      "componentIndex",
+      "endColor",
+      "gradient",
+      "searchMethod",
+      "startColor",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-set-material",
+    "params": [
+      "componentIndex",
+      "material",
+      "materialPath",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-set-properties",
+    "params": [
+      "alignment",
+      "autodestruct",
+      "componentIndex",
+      "emitting",
+      "endWidth",
+      "generateLightingData",
+      "lightProbeUsage",
+      "material",
+      "materialPath",
+      "minVertexDistance",
+      "motionVectorGenerationMode",
+      "numCapVertices",
+      "numCornerVertices",
+      "receiveShadows",
+      "reflectionProbeUsage",
+      "renderingLayerMask",
+      "searchMethod",
+      "shadowCastingMode",
+      "sortingLayerID",
+      "sortingLayerName",
+      "sortingOrder",
+      "startWidth",
+      "target",
+      "textureMode",
+      "time",
+      "width"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-set-time",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target",
+      "time"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.trail-set-width",
+    "params": [
+      "componentIndex",
+      "endWidth",
+      "searchMethod",
+      "startWidth",
+      "target",
+      "width",
+      "widthCurve",
+      "widthMultiplier"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-assign-asset",
+    "params": [
+      "assetPath",
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-create-asset",
+    "params": [
+      "assetName",
+      "componentIndex",
+      "folderPath",
+      "overwrite",
+      "searchMethod",
+      "target",
+      "template"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-get-info",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-list-assets",
+    "params": [
+      "componentIndex",
+      "folder",
+      "search",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-list-templates",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-pause",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-play",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-reinit",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-send-event",
+    "params": [
+      "color",
+      "componentIndex",
+      "eventName",
+      "lifetime",
+      "position",
+      "searchMethod",
+      "size",
+      "target",
+      "velocity"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-bool",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-color",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-curve",
+    "params": [
+      "componentIndex",
+      "curve",
+      "parameter",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-float",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-gradient",
+    "params": [
+      "componentIndex",
+      "gradient",
+      "parameter",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-int",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-mesh",
+    "params": [
+      "componentIndex",
+      "meshPath",
+      "parameter",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-playback-speed",
+    "params": [
+      "componentIndex",
+      "playRate",
+      "searchMethod",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-seed",
+    "params": [
+      "componentIndex",
+      "resetSeedOnPlay",
+      "searchMethod",
+      "seed",
+      "target"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-texture",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "texturePath"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-vector2",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-vector3",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-set-vector4",
+    "params": [
+      "componentIndex",
+      "parameter",
+      "searchMethod",
+      "target",
+      "value"
+    ],
+    "pending": false
+  },
+  {
+    "type": "vfx.vfx-stop",
+    "params": [
+      "componentIndex",
+      "searchMethod",
+      "target"
     ],
     "pending": false
   }

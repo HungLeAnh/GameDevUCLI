@@ -439,11 +439,12 @@ def main(argv: list[str] | None = None) -> int:
         total = write_rule_check(out / "_rule_check.txt", rule_check(passes[0], passes[1], commands, rule_table),
                                  started, single_pass_stems(catalog, args.name))
         print(f"rule check: {total} problem(s), see {out / '_rule_check.txt'}", file=sys.stderr)
-    status_after = git_status(args.project)
-    if status_after != status_before:
-        print("WARNING: the project's git status changed:\n" + status_after, file=sys.stderr)
+    try:
+        repo_guard.assert_unchanged(repo_before, args.project)
+    except repo_guard.RepoChanged as changed:
+        print(f"FAILED: {changed}", file=sys.stderr)
         return 1
-    print(f"captured {len(commands)} commands in {time.time() - started:.0f}s; git status unchanged", file=sys.stderr)
+    print(f"captured {len(commands)} commands in {time.time() - started:.0f}s; game repo unchanged", file=sys.stderr)
     return 0
 
 

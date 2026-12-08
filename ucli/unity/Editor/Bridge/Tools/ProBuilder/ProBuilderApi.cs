@@ -223,7 +223,16 @@ namespace Ucli.Editor.Bridge.Tools
 
         // ---- mesh and its elements ----
 
-        public Component MeshOf(GameObject go) => go == null ? null : go.GetComponent(MeshType);
+        /// <summary>
+        /// The target's mesh component, or a real null: in the Editor a missing component comes back as Unity's "fake
+        /// null" object, which `??` treats as present.
+        /// </summary>
+        public Component MeshOf(GameObject go)
+        {
+            if (go == null) return null;
+            var mesh = go.GetComponent(MeshType);
+            return mesh != null ? mesh : null;
+        }
 
         public Component AddMesh(GameObject go) => Undo.AddComponent(go, MeshType);
 

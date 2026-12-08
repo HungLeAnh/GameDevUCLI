@@ -65,6 +65,17 @@
     "prof.get-counters"
    ],
    "passes": 2
+  },
+  {
+   "captured_unix": 1796700059,
+   "commands": 3,
+   "groups": "all",
+   "ids": [
+    "cam.create-camera",
+    "cam.set-lens",
+    "cam.set-priority"
+   ],
+   "passes": 2
   }
  ],
  "commands": {
@@ -628,10 +639,12 @@
    "argv": [
     "cam",
     "create-camera",
-    "GoldenCam2"
+    "GoldenCam2",
+    "properties.name=GoldenCam2"
    ],
    "exit": 0,
-   "json_exit": 0
+   "json_exit": 0,
+   "note": "MCP for Unity's manage_camera reads create_camera's settings only from a `properties` object, so the argv also sends `properties.name` (the own bridge reads the top-level key first, then `properties`); without it MCP applied nothing"
   },
   "cam/get-brain-status": {
    "id": "cam.get-brain-status",
@@ -658,10 +671,12 @@
     "set-lens",
     "GoldenCamera",
     "--fov",
-    "50"
+    "50",
+    "properties.fieldOfView=50"
    ],
    "exit": 0,
-   "json_exit": 0
+   "json_exit": 0,
+   "note": "MCP for Unity's manage_camera reads set_lens's settings only from a `properties` object, so the argv also sends `properties.fieldOfView` (the own bridge reads the top-level key first, then `properties`); without it MCP applied nothing"
   },
   "cam/set-priority": {
    "id": "cam.set-priority",
@@ -669,10 +684,12 @@
     "cam",
     "set-priority",
     "GoldenCamera",
-    "5"
+    "5",
+    "properties.priority=5"
    ],
    "exit": 0,
-   "json_exit": 0
+   "json_exit": 0,
+   "note": "MCP for Unity's manage_camera reads set_priority's value only from a `properties` object, so the argv also sends `properties.priority` (the own bridge reads the top-level key first, then `properties`); without it MCP applied nothing"
   },
   "comp/add": {
    "id": "comp.add",

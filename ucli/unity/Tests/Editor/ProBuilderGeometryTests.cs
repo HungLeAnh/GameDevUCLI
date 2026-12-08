@@ -44,7 +44,10 @@ namespace Ucli.Tests
             Assert.AreEqual("back", ProBuilderGeometry.DirectionLabel(Vector3.back));
             Assert.AreEqual("left", ProBuilderGeometry.DirectionLabel(Vector3.left));
             Assert.AreEqual("right", ProBuilderGeometry.DirectionLabel(Vector3.right));
-            Assert.IsNull(ProBuilderGeometry.DirectionLabel(new Vector3(1, 1, 0).normalized));
+            // MCP's threshold is a dot product above 0.7: a 45-degree diagonal (0.707) still counts as its first axis,
+            // a cube corner direction (0.577) matches none.
+            Assert.AreEqual("top", ProBuilderGeometry.DirectionLabel(new Vector3(1, 1, 0).normalized));
+            Assert.IsNull(ProBuilderGeometry.DirectionLabel(new Vector3(1, 1, 1).normalized));
         }
 
         [Test]

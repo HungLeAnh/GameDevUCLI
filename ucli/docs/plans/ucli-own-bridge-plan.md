@@ -446,6 +446,7 @@ via `RenderTexture` readback, lens, priority, force/release override) + Cinemach
 body/aim/noise/blend, extensions; Cinemachine 2 and 3 type names both probed).
 **Tests.** C# `AnimatorControllerOpsTests`, `ClipOpsTests`, `CameraOpsTests` (Built-in camera); Cinemachine by live
 goldens only. **Tier:** excellent.
+**Status (phase 2, 2026-12-08, combined 8a/8b/8d/8e pass):** integrated on `feat/own-bridge`; atlantis verified (manifest fixture 353 entries, pytest green, EditMode Ucli.Tests.Editor 1179 pass / 0 fail / 46 inconclusive, 28/28 anim + 5/5 cam goldens; 3 cam goldens recaptured through MCP with `properties`). DailyCooking (anim 18 + cam 2 goldens, Cinemachine 2/3 paths) pending: the developer skipped DailyCooking for now.
 
 ### 8b — Graphics and profiler (gfx 39, prof 13)
 **Structure.** `Graphics/PipelineOps` (info, settings, quality), `VolumeOps` (URP/HDRP volumes, profiles, effects —
@@ -456,6 +457,7 @@ toggle/configure via `ScriptableRendererData` reflection), `SkyboxOps` (`RenderS
 memory snapshots via `Unity.Profiling.Memory` when available, frame debugger enable/disable/events via reflection).
 **Tests.** C# `SkyboxOpsTests`, `PipelineOpsTests` (Built-in path), `ProfilerOpsTests`; URP paths by live goldens.
 **Tier:** best (render-pipeline reflection).
+**Status (phase 2, 2026-12-08, combined 8a/8b/8d/8e pass):** integrated on `feat/own-bridge`; atlantis verified (manifest fixture 353 entries, pytest green, EditMode Ucli.Tests.Editor 1179 pass / 0 fail / 46 inconclusive, 20/20 gfx + 11/11 prof goldens; volume/feature commands answer `not supported on Built-in`). DailyCooking (gfx 28 + prof 11 goldens, URP volume/feature paths) pending: the developer skipped DailyCooking for now.
 
 ### 8c — Physics (phys 20)
 **Structure.** `Physics/PhysicsSettingsOps` (get/set settings, collision matrix), `RigidbodyOps`, `JointOps`,
@@ -472,6 +474,7 @@ properties), `TrailOps`, `VfxGraphOps` under `#if UNITY_VFX_GRAPH` (assets, temp
 property setters) with a `needs com.unity.visualeffectgraph` fallback when undefined.
 **Tests.** C# `ParticleOpsTests`, `LineOpsTests`, `TrailOpsTests`; VFX Graph by live goldens (DailyCooking).
 **Tier:** excellent.
+**Status (phase 2, 2026-12-08, combined 8a/8b/8d/8e pass):** integrated on `feat/own-bridge`; atlantis verified (manifest fixture 353 entries, pytest green, EditMode Ucli.Tests.Editor 1179 pass / 0 fail / 46 inconclusive, 39/39 vfx goldens (particles, lines, trails); `vfx-*` answers `vfx needs com.unity.visualeffectgraph`). DailyCooking (3 VFX Graph goldens) pending: the developer skipped DailyCooking for now.
 
 ### 8e — ProBuilder (pb 35)
 **Structure.** `ProBuilder/ProBuilderOps` entirely by reflection on `UnityEngine.ProBuilder` and
@@ -481,6 +484,7 @@ UVs, materials, mesh info/validate/repair, convert to ProBuilder). One reflectio
 **Tests.** C# `ProBuilderApiTests` (not installed → `pb needs com.unity.probuilder`); behaviour by live goldens in
 DailyCooking with ProBuilder temporarily installed.
 **Tier:** best (large reflection surface).
+**Status (phase 2, 2026-12-08, combined 8a/8b/8d/8e pass):** integrated on `feat/own-bridge`; atlantis verified (manifest fixture 353 entries, pytest green, EditMode Ucli.Tests.Editor 1179 pass / 0 fail / 46 inconclusive, no pb goldens in atlantis; every pb command answers `pb needs com.unity.probuilder`, 44 ProBuilder-only EditMode tests inconclusive (package absent)). DailyCooking (3 pb goldens, every ProBuilder-present path) pending: the developer skipped DailyCooking for now.
 
 **Quality checks (8a–8e).**
 - `unity/package.json` lists none of ProBuilder, Cinemachine, VFX Graph, URP, HDRP.

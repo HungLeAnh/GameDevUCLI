@@ -10,15 +10,16 @@ namespace Ucli.Editor.Bridge.Tools
         private const string PackagesRoot = "Packages/";
 
         /// <summary>
-        /// False for an empty path or one with a `..` segment. A path that names neither Assets/ nor Packages/ is read
-        /// as relative to Assets/.
+        /// False for an empty path, one with a `..` segment, or one with a `:` (a drive letter or URI: outside the project,
+        /// and AssetDatabase.CreateFolder would turn `C:` into a stray `Assets/C_` folder). A path that names neither
+        /// Assets/ nor Packages/ is read as relative to Assets/.
         /// </summary>
         public static bool TryNormalize(string raw, out string path)
         {
             path = null;
             if (string.IsNullOrWhiteSpace(raw)) return false;
             var candidate = raw.Trim().Replace('\\', '/');
-            if (Array.IndexOf(candidate.Split('/'), "..") >= 0) return false;
+            if (Array.IndexOf(candidate.Split('/'), "..") >= 0 || candidate.IndexOf(':') >= 0) return false;
             var bare = candidate.TrimEnd('/');
             if (bare.Equals("Assets", StringComparison.OrdinalIgnoreCase) || bare.Equals("Packages", StringComparison.OrdinalIgnoreCase))
             {

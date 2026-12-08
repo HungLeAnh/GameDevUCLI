@@ -832,19 +832,22 @@ setup = "temp_scene"
 
 [[command]]
 id = "cam.create-camera"
-argv = ["cam", "create-camera", "GoldenCam2"]
+argv = ["cam", "create-camera", "GoldenCam2", "properties.name=GoldenCam2"]
 setup = "temp_scene"
+note = "MCP for Unity's manage_camera reads create_camera's settings only from a `properties` object, so the argv also sends `properties.name` (the own bridge reads the top-level key first, then `properties`); without it MCP applied nothing"
 after = [["go", "delete", "GoldenCam2"]]
 
 [[command]]
 id = "cam.set-lens"
-argv = ["cam", "set-lens", "GoldenCamera", "--fov", "50"]
+argv = ["cam", "set-lens", "GoldenCamera", "--fov", "50", "properties.fieldOfView=50"]
 setup = "temp_scene"
+note = "MCP for Unity's manage_camera reads set_lens's settings only from a `properties` object, so the argv also sends `properties.fieldOfView` (the own bridge reads the top-level key first, then `properties`); without it MCP applied nothing"
 
 [[command]]
 id = "cam.set-priority"
-argv = ["cam", "set-priority", "GoldenCamera", "5"]
+argv = ["cam", "set-priority", "GoldenCamera", "5", "properties.priority=5"]
 setup = "temp_scene"
+note = "MCP for Unity's manage_camera reads set_priority's value only from a `properties` object, so the argv also sends `properties.priority` (the own bridge reads the top-level key first, then `properties`); without it MCP applied nothing"
 
 [[command]]
 id = "cam.ensure-brain"
@@ -854,7 +857,8 @@ projects = ["dailycooking"]
 
 [[command]]
 id = "cam.set-target"
-argv = ["cam", "set-target", "GoldenCam2", "--follow", "GoldenCube", "--look-at", "GoldenCube"]
+argv = ["cam", "set-target", "GoldenCam2", "--follow", "GoldenCube", "--look-at", "GoldenCube", "properties.follow=GoldenCube", "properties.lookAt=GoldenCube"]
+note = "MCP for Unity's manage_camera reads set_target's targets only from a `properties` object, so the argv also sends `properties.follow` / `properties.lookAt` (the own bridge reads the top-level key first, then `properties`); without it MCP applied nothing"
 setup = "temp_scene"
 projects = ["dailycooking"]
 

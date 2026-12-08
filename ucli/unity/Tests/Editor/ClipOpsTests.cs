@@ -64,6 +64,8 @@ namespace Ucli.Tests
 
             StringAssert.Contains("clipPath", missing.Error);
             Assert.IsFalse(outside.IsSuccess);
+            Assert.AreEqual(AnimationAssets.InvalidPath, outside.Error);
+            Assert.IsFalse(AssetDatabase.IsValidFolder("Assets/C_"), "a drive-letter path must not leave an Assets/C_ folder");
         }
 
         [Test]
@@ -224,7 +226,6 @@ namespace Ucli.Tests
             Assert.IsTrue((bool)data["isLooping"]);
         }
 
-        [TestCase("rotate", 1)]
         [TestCase("pulse", 3)]
         [TestCase("fade", 1)]
         [TestCase("shake", 2)]
@@ -237,6 +238,23 @@ namespace Ucli.Tests
             var data = Data(ClipPresets.Create(P($"{{\"clipPath\":\"{path}\",\"preset\":\"{preset}\"}}")));
 
             Assert.AreEqual(curves, (int)data["curveCount"]);
+        }
+
+        [TestCase("rotate", "y")]
+        [TestCase("spin", "z")]
+        public void ARotationPresetCountsWhatTheEditorKeepsOfItsLoneEulerCurve(string preset, string axis)
+        {
+            // Like MCP, the preset writes one `localEulerAngles.<axis>` curve; whether the Editor keeps a lone Euler
+            // component as a binding depends on the Unity version (2022.3 keeps none), so the count is compared with a
+            // clip given the same curve directly.
+            var reference = new AnimationClip();
+            AnimationUtility.SetEditorCurve(reference, EditorCurveBinding.FloatCurve("", typeof(Transform), "localEulerAngles." + axis), AnimationCurve.Linear(0, 0, 1, 360));
+            var expected = AnimationUtility.GetCurveBindings(reference).Length;
+            UnityEngine.Object.DestroyImmediate(reference);
+
+            var data = Data(ClipPresets.Create(P($"{{\"clipPath\":\"{TempFolder}/{preset}.anim\",\"preset\":\"{preset}\"}}")));
+
+            Assert.AreEqual(expected, (int)data["curveCount"]);
         }
 
         [Test]
