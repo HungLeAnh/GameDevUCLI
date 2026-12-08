@@ -11,7 +11,8 @@ Output is one fact per line; `--json` returns the raw data.
 Needs Python 3.11 or newer (the project config reads TOML with `tomllib`).
 
 ```
-cd D:\Tools\ucli
+git clone git@github.com:HungLeAnh/GameDevUCLI.git
+cd GameDevUCLI/ucli
 pip install -e .           # the `ucli` command
 pip install -e ".[dev]"    # plus pytest, for the test suite
 ```
@@ -33,19 +34,102 @@ Add the package to the project's `Packages/manifest.json`. That one line is enou
 
 ```json
 "dependencies": {
-    "com.gamedev.ucli": "file:D:/Tools/ucli/unity"
+    "com.gamedev.ucli": "git@github.com:HungLeAnh/GameDevUCLI.git?path=/ucli/unity#Dev"
+}
+```
+
+To work on the package itself, point at your local checkout instead (Unity compiles your edits after
+`ucli refresh --wait`). `testables` is optional; it lets Unity's Test Runner run the package's EditMode tests
+(`ucli test run --mode EditMode --group Ucli`).
+
+```json
+"dependencies": {
+    "com.gamedev.ucli": "file:<checkout>/ucli/unity"
 },
 "testables": [
     "com.gamedev.ucli"
 ]
 ```
 
-`testables` is optional. It lets Unity's Test Runner run the package's EditMode tests
-(`ucli test run --mode EditMode --group Ucli`).
-
 Open the project in the Editor and run `ucli doctor`: it checks the project, the Editor version and the bridge. The
 package works on Unity 2022.3 and on 6000.x. Optional Unity packages (ProBuilder, Cinemachine, VFX Graph, URP/HDRP) are
 used when the project has them; the groups that need one say `<group> needs <package>` when it is missing.
+
+## Quick start
+
+Run ucli from the project folder (or anywhere below it) while the Editor is open. `ucli help` lists the groups,
+`ucli help <group>` shows a group's commands, and every command takes `--json` for the raw data.
+
+**Check the connection**
+
+```
+ucli status                 # ready 2022.3.62f3 port=6500 play=no compiling=no
+ucli doctor                 # project, Editor version, bridge: enabled, discovery, pid, ping, token
+```
+
+**Look around the scene**
+
+```
+ucli scene active           # the active scene
+ucli scene tree --depth 2   # indented hierarchy: name [Comp1,Comp2] (inactive)
+ucli go find Player         # /path [comps] active|inactive, one line per match
+ucli go find Rigidbody --by by_component
+ucli go components 12345    # a GameObject's components and fields (instance id from `go find --json`)
+```
+
+**Edit** (each edit is one Undo step)
+
+```
+ucli go create Enemy --primitive Cube --position [0,1,0]
+ucli go modify Enemy --name Boss --active false
+ucli comp add Boss Rigidbody --set mass=5
+ucli comp set Boss Rigidbody --set useGravity=false
+ucli prefab create Boss Assets/Prefabs/Boss.prefab
+ucli scene save
+ucli editor undo
+```
+
+**Code, compile, console, tests**
+
+```
+ucli refresh --wait         # import changes and wait for the compile; prints compile errors (exit 6)
+ucli console --new          # errors and warnings added since the last --new
+ucli exec "return Application.unityVersion;"     # run C# in the Editor, print the returned value
+ucli test run --mode EditMode --filter MyTests   # exit 5 when a test fails
+```
+
+**Assets**
+
+```
+ucli asset search Boss --type Prefab
+ucli asset refs Assets/Prefabs/Boss.prefab       # assets that reference it
+ucli missing                # missing scripts and null references: /path Comp.field
+```
+
+**The running game** (Play mode in the Editor; add `-d [serial]` for an Android dev build)
+
+```
+ucli editor play
+ucli here                   # one line: scene, time, fps, timeScale, top canvases
+ucli ui                     # visible UI, topmost first: #id [b]utton/[t]ext name "label" (x,y)
+ucli click "#7"             # tap a UI element by its #id (or "label", name, /path), then print `here`
+ucli get S:ScoreManager.score
+ucli editor stop
+```
+
+**Many commands in one round trip**
+
+```
+ucli batch <<'EOF'
+go create A --primitive Sphere
+go create B --primitive Cube --parent A
+scene save
+EOF
+```
+
+Exit codes: 0 ok, 1 the command failed, 2 bad usage, 3 the Editor is unreachable or a request may already have run
+(ucli never sends it twice), 4 timeout, 5 tests failed, 6 compile errors. In Git Bash, prefix calls that pass
+`/paths` with `MSYS_NO_PATHCONV=1`.
 
 ## Editor bridge
 
