@@ -6,11 +6,18 @@ namespace Ucli.Editor.Bridge
 {
     /// <summary>
     /// One authenticated `{"type", "params"}` request. The main thread answers it exactly once (later answers are
-    /// ignored); the connection's thread waits on <see cref="Reply"/>, the JSON frame it sends back.
+    /// ignored); the connection's thread waits on <see cref="Reply"/>, the JSON frame it sends back. The main thread
+    /// calls <see cref="TryStart"/> before running the handler, so a timeout can tell the client whether it may have run.
     /// </summary>
     internal sealed class BridgeRequest
     {
+        /// <summary>The timeout reply once the handler has started; `bridge.py` matches it (keep the two in sync).</summary>
+        public const string TimedOutWhileRunningFormat =
+            "timed out after {0} ms while the request was running on the Editor's main thread; it may have run";
+
         private readonly TaskCompletionSource<string> _reply = new TaskCompletionSource<string>();
+        private readonly object _gate = new object();
+        private bool _started;
 
         public BridgeRequest(string type, JObject parameters)
         {
@@ -41,8 +48,29 @@ namespace Ucli.Editor.Bridge
 
         public void Answer(UcliToolResult result) => Answer(BridgeReplies.From(result));
 
-        public void Expire(int timeoutMs) =>
-            Fail($"timed out after {timeoutMs} ms waiting for the Editor's main thread (is a modal dialog open?)");
+        /// <summary>
+        /// Main thread, just before the handler runs: false when the request was already answered (expired or failed by
+        /// a reload), and then it must not run. Serialised with <see cref="Expire"/>, so a timeout knows which it was.
+        /// </summary>
+        public bool TryStart()
+        {
+            lock (_gate)
+            {
+                if (IsDone) return false;
+                _started = true;
+                return true;
+            }
+        }
+
+        /// <summary>The client's wait ran out: "never ran" while still queued, "may have run" once the handler started.</summary>
+        public void Expire(int timeoutMs)
+        {
+            lock (_gate)
+            {
+                if (_started) Fail(string.Format(System.Globalization.CultureInfo.InvariantCulture, TimedOutWhileRunningFormat, timeoutMs));
+                else Fail($"timed out after {timeoutMs} ms waiting for the Editor's main thread (is a modal dialog open?)");
+            }
+        }
 
         private void Answer(string reply) => _reply.TrySetResult(reply);
     }

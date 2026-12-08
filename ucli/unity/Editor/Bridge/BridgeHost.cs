@@ -229,7 +229,7 @@ namespace Ucli.Editor.Bridge
 
         private void Run(BridgeRequest request)
         {
-            if (request.IsDone) return; // expired or failed by a reload while queued: never act late
+            if (!request.TryStart()) return; // expired or failed by a reload while queued: never act late
             _table.TryGet(request.Type, out var entry);
             _running = request;
             try

@@ -71,7 +71,8 @@ Edit-mode commands travel over a bridge that the package starts inside the Edito
   The token is the boundary: treat it like a password to your Editor.
 
 `ucli doctor` reports each part: `bridge-enabled`, `discovery`, `pid`, `status`, `ping` and `token`. A request the bridge
-may already have run is never sent twice: if the connection drops after the request was sent, ucli exits 3 and says so.
+may already have run is never sent twice: if the connection drops after the request was sent, or the request times out
+after its handler started on the Editor's main thread, ucli exits 3 and says so.
 
 ## Device builds: the `UCLI_AGENT` define
 

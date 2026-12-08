@@ -61,12 +61,17 @@ namespace Ucli.Tests
             return _host.Port;
         }
 
-        private string Request(string type, JObject parameters = null) => new JObject
+        private string Request(string type, JObject parameters = null, int? timeoutMs = null)
         {
-            ["type"] = type,
-            ["params"] = parameters ?? new JObject(),
-            ["token"] = _session.LoadOrCreateToken(),
-        }.ToString();
+            var envelope = new JObject
+            {
+                ["type"] = type,
+                ["params"] = parameters ?? new JObject(),
+                ["token"] = _session.LoadOrCreateToken(),
+            };
+            if (timeoutMs != null) envelope["timeout_ms"] = timeoutMs;
+            return envelope.ToString();
+        }
 
         /// <summary>Sends from a pool thread and pumps the main thread (this one) until the reply arrives.</summary>
         private JObject AskPumping(int port, string payload)
@@ -254,6 +259,41 @@ namespace Ucli.Tests
             Assert.IsFalse((bool)result["success"]);
             Assert.AreEqual("the bridge began a domain reload while the request was running; it may have run",
                 (string)result["error"]);
+        }
+
+        [Test]
+        public void ARequestThatTimesOutWhileItsHandlerRunsIsReportedAsMayHaveRun()
+        {
+            _table.Register("test.slow", _ =>
+            {
+                Thread.Sleep(800);
+                return UcliToolResult.Ok(null);
+            });
+            var port = StartHost();
+
+            var result = AskPumping(port, Request("test.slow", timeoutMs: 200))["result"];
+
+            Assert.IsFalse((bool)result["success"]);
+            Assert.AreEqual("timed out after 200 ms while the request was running on the Editor's main thread; it may have run",
+                (string)result["error"]);
+        }
+
+        [Test]
+        public void ARequestThatTimesOutWhileQueuedSaysSoAndNeverRuns()
+        {
+            var ran = false;
+            _table.Register("test.mutate", _ => { ran = true; return UcliToolResult.Ok(null); });
+            var port = StartHost();
+            var request = Request("test.mutate", timeoutMs: 200); // SessionState: main thread only
+            var reply = Task.Run(() => Exchange(port, request));
+
+            Assert.IsTrue(reply.Wait(IoTimeoutMs)); // the main thread (this test) does not drain meanwhile
+            _mainThread.DrainFromUpdate();
+
+            Assert.IsFalse((bool)reply.Result["result"]["success"]);
+            Assert.AreEqual("timed out after 200 ms waiting for the Editor's main thread (is a modal dialog open?)",
+                (string)reply.Result["result"]["error"]);
+            Assert.IsFalse(ran);
         }
 
         [Test]
