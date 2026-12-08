@@ -21,11 +21,14 @@ namespace Ucli.Editor.Bridge.Tools
         public const double PollIntervalS = 1.0;
         public const string InPlayMode = "Cannot start a test run while the Editor is in or entering Play Mode. Stop Play Mode and try again.";
 
-        public static UcliToolResult Run(JObject parameters)
+        public static UcliToolResult Run(JObject parameters) =>
+            Run(parameters, TestJobStore.Editor, OpenScenes(), SaveScratchScenes);
+
+        /// <summary>Test seam: the job store, the open scenes and the scratch-scene saver are passed in, so the refusal of a dirty scene can be tested without a real run.</summary>
+        internal static UcliToolResult Run(JObject parameters, TestJobStore store, IReadOnlyList<OpenSceneInfo> scenes, Action<IReadOnlyList<OpenSceneInfo>> saveScratchScenes)
         {
             if (!TestModes.TryParse(parameters?["mode"], TestMode.EditMode, out var mode, out var error)) return UcliToolResult.Fail(error);
             if (EditorApplication.isPlayingOrWillChangePlaymode) return UcliToolResult.Fail(InPlayMode);
-            var store = TestJobStore.Editor;
             if (store.IsRunning) return TestsRunning();
 
             var filter = new Filter
@@ -36,10 +39,9 @@ namespace Ucli.Editor.Bridge.Tools
                 categoryNames = Names(parameters, "categoryNames"),
                 assemblyNames = Names(parameters, "assemblyNames"),
             };
-            var scenes = OpenScenes();
             var problem = TestRunGuard.Problem(scenes);
             if (problem != null) return UcliToolResult.Fail(problem);
-            SaveScratchScenes(scenes);
+            saveScratchScenes(scenes);
             var job = store.Start(mode.Value.ToString(), TestJobStore.Now());
             try
             {
