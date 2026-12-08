@@ -105,10 +105,10 @@ class BridgeClient(PeerClient):
         self.port, self.token = endpoint.port, endpoint.token or self.token
 
     def _framed(self, envelope: dict) -> bytes:
-        """The envelope with this client's current token (it can change when the Editor restarts) and timeout."""
-        stamped = {**envelope, "timeout_ms": int(self.timeout * 1000)}
-        if self.token:
-            stamped["token"] = self.token
+        """The envelope with this client's current token (it can change when the Editor restarts) and timeout. The
+        token goes first: before it is accepted the bridge reads only the first 64 KB of a frame."""
+        stamped = {"token": self.token} if self.token else {}
+        stamped.update({**envelope, "timeout_ms": int(self.timeout * 1000)})
         return json.dumps(stamped).encode("utf-8")
 
     def _reply_wait(self) -> float:

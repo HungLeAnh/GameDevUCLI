@@ -309,3 +309,12 @@ def test_a_port_file_naming_an_impostor_peer_routes_to_the_bridge(fake_project, 
     (state_home / f"agent-{fake_project.hash}.json").write_text(
         json.dumps({"port": impostor.port, "pid": 1, "token": "t"}), encoding="utf-8")
     assert route.resolve_route(REFLECT, ctx_for(fake_project)) == "bridge"
+
+
+def test_the_token_leads_every_agent_request_so_a_large_first_frame_passes_the_pre_token_cap(monkeypatch):
+    sent = []
+    client = agent_module.AgentClient(50777, 2, token="cd" * 16)
+    monkeypatch.setattr(client, "_exchange_once", lambda payload, timeout=None: sent.append(payload) or
+                        {"status": "success", "result": {}})
+    client.request("ui", {"filter": "x" * 100_000})
+    assert sent[0].startswith(b'{"token": "' + b"cd" * 16 + b'"')

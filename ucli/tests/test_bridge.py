@@ -359,3 +359,9 @@ def test_a_reload_younger_than_the_stale_limit_is_still_waited_for(fake_project,
     bridge.abandon_reload(seconds_ago=30)
     bridge.end_reload(after=0.15)
     assert connect_bridge(make_context(fake_project)).request("status", {})["data"] == {"ok": True}
+
+
+def test_the_token_leads_every_bridge_request_so_a_large_first_frame_passes_the_pre_token_cap():
+    # Before the token is accepted the bridge reads only the first 64 KB of a frame and looks for the token there.
+    framed = BridgeClient(6500, 2, token="ab" * 16)._framed({"type": "exec", "params": {"code": "x" * 100_000}})
+    assert framed.startswith(b'{"token": "' + b"ab" * 16 + b'"')
