@@ -19,7 +19,7 @@ from ucli.groups import load_group
 MANIFEST = Path(__file__).parent / "fixtures" / "bridge_manifest.json"
 
 # Whole groups whose bridge commands still use an MCP for Unity tool.
-PENDING_GROUPS = {"gen"}
+PENDING_GROUPS: set[str] = set()
 # Single specs of a group that is otherwise migrated.
 PENDING_SPECS: set[tuple[str, str]] = set()
 

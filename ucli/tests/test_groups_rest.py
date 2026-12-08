@@ -18,7 +18,12 @@ GROUPS = ("gen",)
 # Tools whose groups moved to ucli's own bridge (test_wire_contract.py covers them): the MCP fixture still lists them.
 MIGRATED_TOOLS = {"manage_scriptable_object", "manage_material", "manage_shader", "manage_texture", "manage_ui",
                   "manage_packages", "manage_build", "manage_animation", "manage_camera", "manage_graphics",
-                  "manage_profiler", "manage_vfx", "manage_probuilder", "manage_physics"}
+                  "manage_profiler", "manage_vfx", "manage_probuilder", "manage_physics",
+                  # gen: every command on ucli's own bridge (test_groups_gen.py)
+                  "generate_image", "generate_audio", "generate_model", "import_model", "import_model_file"}
+
+# Single actions of a tool whose commands moved to ucli's own bridge while the tool's other actions did not (yet).
+MIGRATED_ACTIONS: dict[tuple[str, str | None], str] = {}
 
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
@@ -33,7 +38,7 @@ EXCLUDED = {
 # One representative command per group and the parameters it must send.
 MAPPING_CASES = {
     "gen": (["gen", "image", "red cube", "--width", "512"],
-            {"action": "generate", "prompt": "red cube", "width": 512}),
+            {"prompt": "red cube", "width": 512}),
 }
 
 
@@ -56,7 +61,8 @@ def wire_pairs() -> list[tuple[str, str | None]]:
     pairs = []
     for tool, actions in fixture_actions().items():
         for action in actions or [None]:
-            if (tool, action) not in EXCLUDED and tool not in MIGRATED_TOOLS:
+            if ((tool, action) not in EXCLUDED and tool not in MIGRATED_TOOLS
+                    and (tool, action) not in MIGRATED_ACTIONS):
                 pairs.append((tool, action))
     return pairs
 
@@ -74,7 +80,8 @@ def test_every_wire_action_has_a_spec(tool, action):
     assert (tool, action) in reachable
 
 
-@pytest.mark.parametrize("spec", group_specs(), ids=lambda s: f"{s.group} {s.name}")
+@pytest.mark.parametrize("spec", [spec for spec in group_specs() if not spec.native],
+                         ids=lambda s: f"{s.group} {s.name}")
 def test_every_spec_names_an_action_the_tool_really_has(spec):
     if spec.action is None:
         assert spec.tool == "import_model_file"

@@ -93,6 +93,7 @@ namespace Ucli.Editor.Bridge
             VfxTools.Register(table);
             ProBuilderTools.Register(table);
             PhysicsTools.Register(table);
+            GenTools.Register(table);
             UcliOwnTools.Register(table);
             ExecTools.Register(table);
             RefreshTools.Register(table);
