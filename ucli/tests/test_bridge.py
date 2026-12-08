@@ -193,8 +193,8 @@ def test_two_clients_alternating_on_one_bridge_both_succeed(fake_project):
     assert len(bridge.requests_of("whoami")) == 6
 
 
-def test_an_mcp_for_unity_bridge_is_not_spoken_to(fake_project):
-    with FakeBridge(handshake="WELCOME UNITY-MCP 1 FRAMING=1") as mcp:
+def test_a_server_that_is_not_a_ucli_bridge_is_not_spoken_to(fake_project):
+    with FakeBridge(handshake="WELCOME SOMETHING-ELSE 1") as mcp:
         with pytest.raises(BridgeError) as caught:
             BridgeClient(mcp.port, 2, mcp.token).request("x", {})
     assert caught.value.kind == "protocol"

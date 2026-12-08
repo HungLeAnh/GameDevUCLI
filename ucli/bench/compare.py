@@ -1,29 +1,28 @@
-"""Token benchmark: ucli's default output against the raw JSON an MCP client gets for the same question.
+"""Latency and golden check for ucli's own Editor bridge.
 
-Six scenarios, run one after another against the Editor of the project given by --project (default: the
-current folder). Read-only; never run it in parallel with other ucli calls, the bridge keeps one client.
+Run against the Editor of the project given by --project (default: the current folder). Read-only for the latency part;
+never run it in parallel with other ucli calls.
 
-    python bench/compare.py [--project PATH] [--markdown]
+    python bench/compare.py [--project PATH] [--runs N] [--markdown]
+    python bench/compare.py --project PATH --goldens atlantis --setup-ucli-path <capture checkout>/ucli [--groups g]
 
-Per scenario it reports the characters of the raw replies (the `result` objects the bridge or agent returns,
-serialised as JSON) and of ucli's default stdout, plus wall milliseconds for each side. Both sides run
-in-process after one untimed warm-up each, so ucli's interpreter start-up is left out; one subprocess
-`ucli status` is timed separately.
-The script asserts no thresholds. Scenario 6 needs the game in Play mode and is skipped otherwise; this
-script never enters Play mode itself.
+Latency: per scenario, the wall milliseconds of an in-process `ucli` call (median and worst of --runs, after one untimed
+warm-up), the bridge round trip of a bare `status` request, and a subprocess `ucli status` (interpreter start-up
+included). Goldens (`--goldens NAME`): runs tools/compare_goldens.py, which compares every command's text and `--json`
+output with the committed goldens; its exit code is this script's. No thresholds are asserted for latency.
+The `ui` scenario needs the game in Play mode and is skipped otherwise; this script never enters Play mode itself.
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
 import io
-import json
+import statistics
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -32,118 +31,63 @@ from ucli import agent, bridge, cli  # noqa: E402
 from ucli.context import Context  # noqa: E402
 from ucli.project import find_project_root  # noqa: E402
 
-Calls = Callable[[Context], list[dict]]
-
-
-@dataclass(frozen=True)
-class Scenario:
-    name: str
-    ucli_argv: list[str]
-    raw: Calls
-    needs_play_mode: bool = False
+DEFAULT_RUNS = 5
+SCENARIOS = [
+    ("status", ["status"], False),
+    ("console errors", ["console", "errors"], False),
+    ("scene tree depth 2", ["scene", "tree", "--depth", "2"], False),
+    ("go find by component", ["go", "find", "Canvas", "--by", "component"], False),
+    ("exec expression", ["exec", "Application.unityVersion"], False),
+    ("ui in Play mode", ["ui"], True),
+]
 
 
 @dataclass
 class Row:
     name: str
-    raw_chars: int | None = None
-    ucli_chars: int | None = None
-    raw_ms: float | None = None
-    ucli_ms: float | None = None
+    median_ms: float | None = None
+    worst_ms: float | None = None
     exit_code: int | None = None
     note: str = ""
 
 
-def bridge_call(ctx: Context, tool: str, params: dict) -> dict:
-    return bridge.connect_bridge(ctx).request(tool, params)
+def time_ucli(root: Path, argv: list[str]) -> tuple[float, int]:
+    started = time.perf_counter()
+    with contextlib.redirect_stdout(io.StringIO()):
+        code = cli.main(["--project", str(root), *argv])
+    return (time.perf_counter() - started) * 1000, code
 
 
-def raw_status(ctx: Context) -> list[dict]:
-    return [bridge_call(ctx, "get_editor_state", {})]
-
-
-def raw_console_errors(ctx: Context) -> list[dict]:
-    return [bridge_call(ctx, "read_console", {"action": "get", "types": ["error", "warning"], "format": "json"})]
-
-
-def raw_tree_depth_2(ctx: Context) -> list[dict]:
-    """What an MCP client does for two levels: the root page, then one call per root that has children."""
-    replies = [bridge_call(ctx, "manage_scene", {"action": "get_hierarchy", "pageSize": 200})]
-    for item in replies[0].get("data", {}).get("items", []):
-        if item.get("childCount"):
-            replies.append(bridge_call(ctx, "manage_scene",
-                                       {"action": "get_hierarchy", "parent": item["instanceID"], "pageSize": 200}))
-    return replies
-
-
-def raw_find_by_component(ctx: Context) -> list[dict]:
-    """A component search, then one get_gameobject per match (the same details ucli prints)."""
-    found = bridge_call(ctx, "find_gameobjects", {"searchMethod": "by_component", "searchTerm": "Canvas",
-                                                  "includeInactive": False, "pageSize": 50})
-    replies = [found]
-    for instance_id in found.get("data", {}).get("instanceIDs", []):
-        replies.append(bridge_call(ctx, "get_gameobject", {"id": instance_id}))
-    return replies
-
-
-def raw_exec_expression(ctx: Context) -> list[dict]:
-    return [bridge_call(ctx, "execute_code", {"action": "execute", "code": "return Application.unityVersion;",
-                                              "safety_checks": True})]
-
-
-def raw_ui(ctx: Context) -> list[dict]:
-    client = agent.connect_agent(ctx)
-    return [client.request("ui", {})]
-
-
-SCENARIOS = [
-    Scenario("status", ["status"], raw_status),
-    Scenario("console errors", ["console", "errors"], raw_console_errors),
-    Scenario("scene tree depth 2", ["scene", "tree", "--depth", "2"], raw_tree_depth_2),
-    Scenario("go find by component", ["go", "find", "Canvas", "--by", "component"], raw_find_by_component),
-    Scenario("exec expression", ["exec", "Application.unityVersion"], raw_exec_expression),
-    Scenario("ui in Play mode", ["ui"], raw_ui, needs_play_mode=True),
-]
+def measure_scenario(root: Path, name: str, argv: list[str], runs: int) -> Row:
+    time_ucli(root, argv)  # warm-up (first compile, first search), not recorded
+    timings, code = [], 0
+    for _ in range(runs):
+        elapsed, code = time_ucli(root, argv)
+        timings.append(elapsed)
+    return Row(name, statistics.median(timings), max(timings), code)
 
 
 def is_playing(ctx: Context) -> bool:
-    state = bridge_call(ctx, "get_editor_state", {})
-    return bool(((state.get("data") or {}).get("editor") or {}).get("play_mode", {}).get("is_playing"))
+    data = bridge.connect_bridge(ctx).request("status", {}).get("data") or {}
+    return bool((data.get("editor") or {}).get("play_mode", {}).get("is_playing"))
 
 
-def measure_raw(ctx: Context, scenario: Scenario) -> tuple[int, float]:
-    started = time.perf_counter()
-    replies = scenario.raw(ctx)
-    elapsed = (time.perf_counter() - started) * 1000
-    chars = sum(len(json.dumps(reply, ensure_ascii=False)) for reply in replies)
-    bridge.close_all_sessions()
-    agent.close_all_sessions()
-    return chars, elapsed
+def run_scenario(root: Path, ctx: Context, scenario: tuple[str, list[str], bool], runs: int) -> Row:
+    name, argv, needs_play_mode = scenario
+    if needs_play_mode and not (is_playing(ctx) and agent.is_live(ctx)):
+        return Row(name, note="skipped: Editor not in Play mode or no agent answering")
+    return measure_scenario(root, name, argv, runs)
 
 
-def measure_ucli(root: Path, argv: list[str]) -> tuple[int, float, int]:
-    buffer = io.StringIO()
-    started = time.perf_counter()
-    with contextlib.redirect_stdout(buffer):
-        code = cli.main(["--project", str(root), *argv])
-    elapsed = (time.perf_counter() - started) * 1000
-    return len(buffer.getvalue()), elapsed, code
-
-
-def run_scenario(root: Path, ctx: Context, scenario: Scenario) -> Row:
-    row = Row(scenario.name)
-    if scenario.needs_play_mode:
-        if not is_playing(ctx):
-            row.note = "skipped: Editor not in Play mode"
-            return row
-        if not agent.is_live(ctx):
-            row.note = "skipped: no agent answering in Play mode"
-            return row
-    measure_raw(ctx, scenario)  # warm-up on each side (first compile, first search), not recorded
-    measure_ucli(root, scenario.ucli_argv)
-    row.raw_chars, row.raw_ms = measure_raw(ctx, scenario)
-    row.ucli_chars, row.ucli_ms, row.exit_code = measure_ucli(root, scenario.ucli_argv)
-    return row
+def bridge_round_trips(ctx: Context, runs: int) -> list[float]:
+    client = bridge.connect_bridge(ctx)
+    client.request("status", {})  # connect and warm up
+    timings = []
+    for _ in range(runs):
+        started = time.perf_counter()
+        client.request("status", {})
+        timings.append((time.perf_counter() - started) * 1000)
+    return timings
 
 
 def subprocess_status_ms(root: Path) -> float:
@@ -153,70 +97,64 @@ def subprocess_status_ms(root: Path) -> float:
     return (time.perf_counter() - started) * 1000
 
 
-def saved_percent(raw: int, ucli: int) -> str:
-    return f"{100 * (1 - ucli / raw):.0f}%" if raw else "-"
-
-
 def render_text(rows: list[Row]) -> str:
-    header = f"{'scenario':<22}{'raw chars':>11}{'ucli chars':>12}{'saved':>7}{'raw ms':>9}{'ucli ms':>9}  note"
+    header = f"{'scenario':<22}{'median ms':>11}{'worst ms':>10}  note"
     lines = [header, "-" * len(header)]
     for row in rows:
-        if row.raw_chars is None:
-            lines.append(f"{row.name:<22}{'-':>11}{'-':>12}{'-':>7}{'-':>9}{'-':>9}  {row.note}")
-            continue
-        lines.append(f"{row.name:<22}{row.raw_chars:>11}{row.ucli_chars:>12}"
-                     f"{saved_percent(row.raw_chars, row.ucli_chars):>7}{row.raw_ms:>9.0f}{row.ucli_ms:>9.0f}"
-                     f"  exit {row.exit_code}")
-    lines.append("-" * len(header))
-    lines.append(totals_line(rows))
+        if row.median_ms is None:
+            lines.append(f"{row.name:<22}{'-':>11}{'-':>10}  {row.note}")
+        else:
+            lines.append(f"{row.name:<22}{row.median_ms:>11.0f}{row.worst_ms:>10.0f}  exit {row.exit_code}")
     return "\n".join(lines)
-
-
-def totals_line(rows: list[Row]) -> str:
-    measured = [row for row in rows if row.raw_chars is not None]
-    raw_chars = sum(row.raw_chars for row in measured)
-    ucli_chars = sum(row.ucli_chars for row in measured)
-    raw_ms = sum(row.raw_ms for row in measured)
-    ucli_ms = sum(row.ucli_ms for row in measured)
-    return (f"{'totals (' + str(len(measured)) + ' scenarios)':<22}{raw_chars:>11}{ucli_chars:>12}"
-            f"{saved_percent(raw_chars, ucli_chars):>7}{raw_ms:>9.0f}{ucli_ms:>9.0f}")
 
 
 def render_markdown(rows: list[Row]) -> str:
-    lines = ["| scenario | raw chars | ucli chars | saved | raw ms | ucli ms | note |",
-             "|---|---:|---:|---:|---:|---:|---|"]
+    lines = ["| scenario | median ms | worst ms | note |", "|---|---:|---:|---|"]
     for row in rows:
-        if row.raw_chars is None:
-            lines.append(f"| {row.name} | - | - | - | - | - | {row.note} |")
+        if row.median_ms is None:
+            lines.append(f"| {row.name} | - | - | {row.note} |")
         else:
-            lines.append(f"| {row.name} | {row.raw_chars} | {row.ucli_chars} | "
-                         f"{saved_percent(row.raw_chars, row.ucli_chars)} | {row.raw_ms:.0f} | {row.ucli_ms:.0f} "
-                         f"| exit {row.exit_code} |")
-    measured = [row for row in rows if row.raw_chars is not None]
-    raw_chars = sum(row.raw_chars for row in measured)
-    ucli_chars = sum(row.ucli_chars for row in measured)
-    lines.append(f"| **totals ({len(measured)})** | **{raw_chars}** | **{ucli_chars}** | "
-                 f"**{saved_percent(raw_chars, ucli_chars)}** | **{sum(r.raw_ms for r in measured):.0f}** | "
-                 f"**{sum(r.ucli_ms for r in measured):.0f}** | |")
+            lines.append(f"| {row.name} | {row.median_ms:.0f} | {row.worst_ms:.0f} | exit {row.exit_code} |")
     return "\n".join(lines)
+
+
+def run_latency(root: Path, runs: int, markdown: bool) -> int:
+    ctx = Context(project_root=root)
+    time_ucli(root, ["status"])  # warm-up: imports and the first connection are not measured
+    rows = [run_scenario(root, ctx, scenario, runs) for scenario in SCENARIOS]
+    round_trips = bridge_round_trips(ctx, runs)
+    startup_ms = subprocess_status_ms(root)
+    print(render_markdown(rows) if markdown else render_text(rows))
+    print(f"\nbridge round trip (`status` request): median {statistics.median(round_trips):.0f} ms, "
+          f"worst {max(round_trips):.0f} ms over {runs} requests")
+    print(f"process start-up: `ucli status` as a subprocess took {startup_ms:.0f} ms wall")
+    return 0
+
+
+def run_goldens(args: argparse.Namespace, root: Path) -> int:
+    command = [sys.executable, str(ROOT / "tools" / "compare_goldens.py"), "--project", str(root),
+               "--name", args.goldens, "--setup-ucli-path", str(args.setup_ucli_path)]
+    if args.groups:
+        command += ["--groups", args.groups]
+    return subprocess.run(command, cwd=str(ROOT), check=False).returncode
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project", type=Path, default=Path.cwd())
+    parser.add_argument("--runs", type=int, default=DEFAULT_RUNS, help="timed runs per scenario")
     parser.add_argument("--markdown", action="store_true", help="print a markdown table (for RESULTS.md)")
+    parser.add_argument("--goldens", metavar="NAME", help="compare against the goldens of NAME (atlantis or dailycooking)")
+    parser.add_argument("--setup-ucli-path", type=Path, help="required with --goldens: see tools/compare_goldens.py")
+    parser.add_argument("--groups", help="with --goldens: comma-separated groups to compare")
     args = parser.parse_args(argv)
+    if args.goldens and args.setup_ucli_path is None:
+        parser.error("--goldens needs --setup-ucli-path")
     root = find_project_root(args.project)
     if root is None:
         print(f"error: {args.project} is not inside a Unity project")
         return 3
-    ctx = Context(project_root=root)
-    measure_ucli(root, ["status"])  # warm-up: imports and the first connection are not measured
-    rows = [run_scenario(root, ctx, scenario) for scenario in SCENARIOS]
-    startup_ms = subprocess_status_ms(root)
-    print(render_markdown(rows) if args.markdown else render_text(rows))
-    print(f"\nprocess start-up: `ucli status` as a subprocess took {startup_ms:.0f} ms wall (not in the table)")
-    return 0
+    return run_goldens(args, root) if args.goldens else run_latency(root, args.runs, args.markdown)
 
 
 if __name__ == "__main__":

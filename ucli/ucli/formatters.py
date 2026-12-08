@@ -179,7 +179,8 @@ def _compile_error_line(error: dict) -> str:
 
 def test_summary(data: Any, ctx: Context) -> str:
     """test.job payload -> `G: P pass / F fail / S skip (t s)` + one line per failing test.
-    `G` is data['label'] when the caller set one, else the run's mode.
+    `G` is data['label'] when the caller set one, else the run's mode. Inconclusive tests (counted apart from skips
+    by the Test Runner, so absent from `summary.skipped`) are counted from `results[]` and shown only when there are any.
     A job that finished with failing assertions is `failed` without an `error`, and carries no `result`;
     its counts and failures come from `progress` (see _summary_from_progress)."""
     if data.get("status") == "failed":
@@ -188,9 +189,12 @@ def test_summary(data: Any, ctx: Context) -> str:
         return _summary_from_progress(data)
     result = data.get("result") or {}
     summary = result.get("summary") or {}
+    leaves = result.get("results") or []
+    inconclusive = sum(1 for test in leaves if _state_of(test) == "inconclusive")
     head = (f"{_summary_label(data)}: {summary.get('passed', 0)} pass / {summary.get('failed', 0)} fail / "
-            f"{summary.get('skipped', 0)} skip ({fmt_scalar(round(summary.get('durationSeconds', 0), 1))}s)")
-    failures = [_failure_line(test) for test in result.get("results") or [] if _is_failed(test)]
+            f"{summary.get('skipped', 0)} skip{f' / {inconclusive} inconclusive' if inconclusive else ''} "
+            f"({fmt_scalar(round(summary.get('durationSeconds', 0), 1))}s)")
+    failures = [_failure_line(test) for test in leaves if _is_failed(test)]
     return "\n".join([head] + failures)
 
 
@@ -221,8 +225,13 @@ def _summary_label(data: dict) -> str:
     return data.get("label") or data.get("mode") or "tests"
 
 
+def _state_of(test: dict) -> str:
+    """The Test Runner's result state without its qualifier: `Failed:Error` -> `failed`, `Skipped:Ignored` -> `skipped`."""
+    return str(test.get("state", "")).split(":")[0].strip().lower()
+
+
 def _is_failed(test: dict) -> bool:
-    return str(test.get("state", "")).lower() not in ("passed", "skipped", "inconclusive", "ignored")
+    return _state_of(test) not in ("passed", "skipped", "inconclusive", "ignored")
 
 
 def _failure_line(test: dict) -> str:

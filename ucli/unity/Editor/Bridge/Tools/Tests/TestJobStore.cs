@@ -17,8 +17,11 @@ namespace Ucli.Editor.Bridge.Tools
         public const int FailureCap = 25;
         public const long StuckAfterMs = 60_000;
         public const long InitTimeoutMs = 15_000;
+        public const long StaleAfterMs = 600_000;
         public const int KeptJobs = 5;
         public const string AlreadyRunning = "A Unity test run is already in progress.";
+        public const string Cleared = "Cleared by `ucli test clear` (the run was abandoned)";
+        public const string Stale = "Test job abandoned: the Test Runner reported nothing for 10 minutes";
         public const string NeverStarted = "Test job failed to initialize (tests did not start within timeout)";
 
         private static TestJobStore _editor;
@@ -47,6 +50,7 @@ namespace Ucli.Editor.Bridge.Tools
         /// <summary>A new running job; refused (InvalidOperationException) while another one runs.</summary>
         public TestJob Start(string mode, long nowMs)
         {
+            FailIfStale(nowMs);
             if (IsRunning) throw new InvalidOperationException(AlreadyRunning);
             var job = new TestJob
             {
@@ -129,6 +133,40 @@ namespace Ucli.Editor.Bridge.Tools
             if (_state.CurrentJobId == job.JobId) _state.CurrentJobId = null;
             Save();
             return job;
+        }
+
+        /// <summary>
+        /// Ends the running job as `failed` with <see cref="Cleared"/> so a new run can start (a killed run leaves the job
+        /// running for good: the Test Runner will never call back). Returns that job, or null when none was running.
+        /// </summary>
+        public TestJob ClearCurrent(long nowMs)
+        {
+            var job = Current;
+            if (job == null) return null;
+            Change(nowMs, running =>
+            {
+                running.Status = TestJob.Failed;
+                running.Error = Cleared;
+                running.FinishedUnixMs = nowMs;
+                running.CurrentTestFullName = null;
+                _state.CurrentJobId = null;
+            });
+            return job;
+        }
+
+        /// <summary>A running job that has heard nothing from the Test Runner for <see cref="StaleAfterMs"/> is abandoned.</summary>
+        private void FailIfStale(long nowMs)
+        {
+            var job = Current;
+            if (job == null || nowMs - job.LastUpdateUnixMs <= StaleAfterMs) return;
+            Change(nowMs, running =>
+            {
+                running.Status = TestJob.Failed;
+                running.Error = Stale;
+                running.FinishedUnixMs = nowMs;
+                running.CurrentTestFullName = null;
+                _state.CurrentJobId = null;
+            });
         }
 
         /// <summary>Forgets every job (tests).</summary>

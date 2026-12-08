@@ -2424,6 +2424,11 @@
     "pending": false
   },
   {
+    "type": "test.clear",
+    "params": [],
+    "pending": false
+  },
+  {
     "type": "test.job",
     "params": [
       "includeFailedTests",

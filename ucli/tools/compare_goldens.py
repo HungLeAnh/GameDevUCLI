@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capture_goldens as capture  # noqa: E402
 from capture_goldens import FORMS, GOLDENS_DIR, CaptureRunner, load_catalog, selected  # noqa: E402
-from tests.live import repo_guard  # noqa: E402
+from tests.live import editor_hygiene, repo_guard  # noqa: E402
 from tests.live.golden_state import Ucli  # noqa: E402
 from tests.live.json_compare import BRIDGE_PORTS, RunWindow  # noqa: E402
 
@@ -88,7 +88,11 @@ def main(argv: list[str] | None = None) -> int:
     index = json.loads((golden_dir / "_index.json").read_text(encoding="utf-8"))
     started = time.time()
     repo_before = repo_guard.snapshot(project)
-    got = runner.run_pass(commands, with_setup=True)
+    ui_toolkit_existed = editor_hygiene.ui_toolkit_present(project)
+    try:
+        got = runner.run_pass(commands, with_setup=True)
+    finally:  # uitk commands make Unity add Assets/UI Toolkit; a run that did not find it removes it
+        editor_hygiene.remove_ui_toolkit_if_new(runner.own, project, ui_toolkit_existed)
     failed = 0
     commands = [command for command in commands if command.key not in prelude]
     for command in commands:

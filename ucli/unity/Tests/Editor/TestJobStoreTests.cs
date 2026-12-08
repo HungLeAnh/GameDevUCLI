@@ -199,6 +199,41 @@ namespace Ucli.Tests
         }
 
         [Test]
+        public void ClearingTheRunningJobFailsItAndLetsANewRunStart()
+        {
+            var job = _store.Start("EditMode", 0);
+            _store.RunStarted(10, 1);
+
+            var cleared = _store.ClearCurrent(5);
+
+            Assert.AreEqual(job.JobId, cleared.JobId);
+            Assert.IsFalse(_store.IsRunning);
+            var after = _store.Find(job.JobId, 6, false);
+            Assert.AreEqual("failed", after.Status);
+            Assert.AreEqual(TestJobStore.Cleared, after.Error);
+            Assert.DoesNotThrow(() => _store.Start("EditMode", 7));
+        }
+
+        [Test]
+        public void ClearingWhenNothingRunsReturnsNull()
+        {
+            Assert.IsNull(_store.ClearCurrent(1));
+        }
+
+        [Test]
+        public void AJobThatHeardNothingForTenMinutesIsAbandonedWhenANewRunStarts()
+        {
+            var old = _store.Start("EditMode", 0);
+            _store.RunStarted(10, 1);
+
+            Assert.Throws<InvalidOperationException>(() => _store.Start("EditMode", TestJobStore.StaleAfterMs));
+            var next = _store.Start("EditMode", TestJobStore.StaleAfterMs + 2);
+
+            Assert.AreNotEqual(old.JobId, next.JobId);
+            Assert.AreEqual(TestJobStore.Stale, _store.Find(old.JobId, TestJobStore.StaleAfterMs + 3, false).Error);
+        }
+
+        [Test]
         public void AFailedStartEndsTheJobWithTheError()
         {
             var job = _store.Start("EditMode", 0);

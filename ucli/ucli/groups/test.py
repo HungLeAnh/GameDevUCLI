@@ -86,3 +86,5 @@ local_spec("test", "job", show_job, [pos("id", help="job id from a timed-out `te
 native_spec("test", "list", args=[opt("mode", help="EditMode|PlayMode"), opt("filter"),
                                   opt("page-size", "page_size", type="int"), opt("cursor", type="int")],
             help="available tests")
+native_spec("test", "clear", args=[],
+            help="end a test job that can no longer finish (its run was killed) so `test run` works again")

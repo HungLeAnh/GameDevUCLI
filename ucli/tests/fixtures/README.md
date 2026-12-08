@@ -13,5 +13,5 @@ Not recordable without breaking the project, so shaped after real output:
   blank line and closes at column 0), its `mLanguages` list and the file header.
 - `nunit_results.xml`: NUnit 3 result XML in the shape Unity's `-testResults` writes (one failing and one ignored test).
 - `test_job_failed_assertions.json`: a `get_test_job` reply for a run with failing assertions, shaped after
-  `TestJobManager.ToSerializable` (com.coplaydev.unity-mcp): `status: failed`, `error: null`, `result: null`,
+  the Test Runner job serializer the Editor package used before ucli's own bridge: `status: failed`, `error: null`, `result: null`,
   failures in `progress.failures_so_far`.

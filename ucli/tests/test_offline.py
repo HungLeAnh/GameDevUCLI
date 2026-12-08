@@ -631,43 +631,87 @@ def doctor_world(project_root, monkeypatch, tmp_path):
     return project_root
 
 
-def write_manifest(root, value):
-    (root / "Packages" / "manifest.json").write_text(json.dumps({"dependencies": {"com.coplaydev.unity-mcp": value}}),
-                                                      encoding="utf-8")
+def bridge_lines(out):
+    return [line for line in out.splitlines() if line.split(":")[0].split(" ", 1)[1] in BRIDGE_CHECKS]
+
+
+BRIDGE_CHECKS = ("bridge-enabled", "discovery", "pid", "status", "ping", "token")
 
 
 def test_doctor_prints_one_line_per_check(doctor_world, capsys, fake_project):
-    write_manifest(doctor_world, "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#30d2207509")
+    fake_project.bridge.respond("status", {})
     code, out = run(capsys, "doctor")
     lines = out.splitlines()
     names = [line.split(":")[0].split(" ", 1)[1] for line in lines]
-    assert names == ["project", "hash", "editor", "mcp-package", "status", "ping", "agent", "adb", "devices", "rg"]
-    assert lines[3].startswith("ok mcp-package: ") and "(pinned)" in lines[3]
-    assert lines[5] == "ok ping: answers"
+    assert names == ["project", "hash", "editor", "bridge-enabled", "discovery", "pid", "status", "ping", "token",
+                     "agent", "adb", "devices", "rg"]
     assert lines[2] == "ok editor: project 2022.3.62f3 installed"
-    assert lines[8] == "ok devices: R58M1 device model:SM"
-    assert lines[9].startswith("warn rg: not found")
+    assert lines[3] == "ok bridge-enabled: on"
+    assert lines[4].startswith("ok discovery: ") and lines[4].endswith(f"bridge-{fake_project.hash}.json")
+    assert lines[5] == f"ok pid: {os.getpid()} alive"
+    assert lines[7] == "ok ping: answers"
+    assert lines[8] == "ok token: accepted"
+    assert lines[11] == "ok devices: R58M1 device model:SM"
+    assert lines[12].startswith("warn rg: not found")
     assert code == 0
 
 
-def test_doctor_flags_an_unpinned_mcp_package_and_a_missing_one(doctor_world, capsys, fake_project):
-    write_manifest(doctor_world, "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main")
-    out = run(capsys, "doctor")[1]
-    assert "warn mcp-package:" in out and "(not pinned)" in out
-    (doctor_world / "Packages" / "manifest.json").write_text('{"dependencies": {}}', encoding="utf-8")
+def test_doctor_checks_no_package_manifest(doctor_world, capsys, fake_project):
     code, out = run(capsys, "doctor")
-    assert code == 1 and "FAIL mcp-package: com.coplaydev.unity-mcp is not in Packages/manifest.json" in out
+    assert "-package" not in out
+
+
+def test_doctor_fails_when_the_bridge_rejects_the_token_in_the_discovery_file(doctor_world, capsys, fake_project):
+    fake_project.bridge.token = "not-the-token-the-bridge-expects"
+    fake_project.bridge.write_discovery()
+    fake_project.bridge.token = "the-bridge-expects-this-one"
+    code, out = run(capsys, "doctor")
+    assert code == 1 and "FAIL token: the bridge rejected the token in the discovery file" in out
+    assert "ok ping: answers" in out
+
+
+def test_doctor_reports_a_bridge_the_user_turned_off(doctor_world, capsys, fake_project):
+    fake_project.bridge.disable()
+    code, out = run(capsys, "doctor")
+    assert code == 0
+    assert f"warn bridge-enabled: off for this user (Editor pid {os.getpid()})" in out
+    assert "Preferences > ucli > Editor bridge" in out
+    assert "discovery:" not in out and "token:" not in out
+
+
+def test_doctor_reports_a_discovery_file_left_by_a_dead_editor(doctor_world, capsys, fake_project):
+    fake_project.bridge.crash()
+    code, out = run(capsys, "doctor")
+    assert code == 0
+    assert "warn pid: Editor pid" in out and "is gone (stale discovery file removed)" in out
+    assert "ping:" not in out and "token:" not in out
+
+
+def test_doctor_does_not_ping_a_bridge_that_is_reloading(doctor_world, capsys, fake_project):
+    fake_project.bridge.begin_reload()
+    code, out = run(capsys, "doctor")
+    assert code == 0
+    assert "status: port=" in out and "reloading" in out
+    assert "warn ping: not checked while the Editor reloads" in out
+    assert "warn token: not checked while the Editor reloads" in out
+
+
+def test_doctor_a_bridge_that_does_not_answer_is_a_warning_and_the_token_is_not_tried(doctor_world, capsys, fake_project):
+    fake_project.bridge.close_editor()
+    code, out = run(capsys, "doctor")
+    assert code == 0
+    assert f"warn ping: port {fake_project.bridge.port} does not answer" in out
+    assert "warn token: not checked (no ping)" in out
 
 
 def test_doctor_without_an_editor_warns_instead_of_failing(doctor_world, capsys, fake_project):
     forget_editor(fake_project)
-    write_manifest(doctor_world, "1.2.3")
     code, out = run(capsys, "doctor")
     assert code == 0 and "warn bridge: no discovery file" in out
+    assert bridge_lines(out) == []
 
 
 def test_doctor_a_check_that_raises_becomes_a_fail_line_and_the_rest_still_print(doctor_world, capsys, monkeypatch):
-    write_manifest(doctor_world, "1.2.3")
     monkeypatch.setattr(adb, "devices", lambda: (_ for _ in ()).throw(RuntimeError("adb exploded")))
     code, out = run(capsys, "doctor")
     assert code == 1 and "FAIL devices: RuntimeError: adb exploded" in out and "warn rg:" in out

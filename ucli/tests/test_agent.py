@@ -305,7 +305,7 @@ def test_a_malformed_agent_port_file_names_no_agent_and_routes_to_the_bridge(fak
 
 def test_a_port_file_naming_an_impostor_peer_routes_to_the_bridge(fake_project, state_home):
     state_home.mkdir(parents=True, exist_ok=True)
-    impostor = fake_project.bridge  # answers on its port, but greets as MCP for Unity
+    impostor = fake_project.bridge  # answers on its port, but greets as some other server
     (state_home / f"agent-{fake_project.hash}.json").write_text(
         json.dumps({"port": impostor.port, "pid": 1, "token": "t"}), encoding="utf-8")
     assert route.resolve_route(REFLECT, ctx_for(fake_project)) == "bridge"
