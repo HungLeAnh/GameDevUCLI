@@ -13,11 +13,11 @@ from ucli import cli, registry
 from ucli.groups import load_group
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tool_actions.json"
-GROUPS = ("anim", "cam", "gfx", "phys", "vfx", "pb", "prof", "gen")
+GROUPS = ("anim", "cam", "phys", "vfx", "pb", "gen")
 
 # Tools whose groups moved to ucli's own bridge (test_wire_contract.py covers them): the MCP fixture still lists them.
 MIGRATED_TOOLS = {"manage_scriptable_object", "manage_material", "manage_shader", "manage_texture", "manage_ui",
-                  "manage_packages", "manage_build"}
+                  "manage_packages", "manage_build", "manage_graphics", "manage_profiler"}
 
 # Wire actions the coverage check skips, each with the reason it is not a user-facing action.
 EXCLUDED = {
@@ -37,16 +37,12 @@ MAPPING_CASES = {
              {"action": "animator_play", "target": "Player", "stateName": "Idle", "layer": 1}),
     "cam": (["cam", "set-lens", "Main Camera", "--fov", "40"],
             {"action": "set_lens", "target": "Main Camera", "fieldOfView": 40}),
-    "gfx": (["gfx", "volume-create", "--name", "Post", "--global", "--priority", "2"],
-            {"action": "volume_create", "name": "Post", "is_global": True, "priority": 2}),
     "phys": (["phys", "raycast", "--dimension", "2d", "origin=[0,1]"],
              {"action": "raycast", "dimension": "2d", "origin": [0, 1]}),
     "vfx": (["vfx", "particle-play", "Fx", "--by", "name"],
             {"action": "particle_play", "target": "Fx", "searchMethod": "name"}),
     "pb": (["pb", "create-shape", "Cube"],
            {"action": "create_shape", "properties": {"shapeType": "Cube"}}),
-    "prof": (["prof", "get-counters", "Rendering"],
-             {"action": "get_counters", "category": "Rendering"}),
     "gen": (["gen", "image", "red cube", "--width", "512"],
             {"action": "generate", "prompt": "red cube", "width": 512}),
 }
