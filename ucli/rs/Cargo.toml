@@ -1,0 +1,18 @@
+[package]
+name = "ucli-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Rust build of ucli, the token-lean CLI for the Unity Editor (parity port of the Python CLI)"
+publish = false
+
+[[bin]]
+name = "ucli-rs"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
