@@ -45,6 +45,14 @@ TASKS = {
           "(Assets/__bench/Tests) must pass. Fix the code in Assets/__bench/Scripts only - do not edit the tests - "
           "until it compiles with no errors and every BenchTests test passes in the Editor's test runner. "
           "Report the test result.",
+    # held out: the skill has no recipe for these two
+    "T4": PRE + "In the scene Assets/__bench/BenchAudio.unity, remove every AudioSource component that has no AudioClip "
+          "assigned, on any object (inactive and nested ones included). Keep every AudioSource that has a clip and "
+          "change nothing else. Save the scene.",
+    "T5": PRE + "Create a prefab asset at Assets/__bench/Prefabs/Coin.prefab. Its root GameObject is named Coin and has a "
+          "CircleCollider2D (Is Trigger on, Radius 0.5) and a Rigidbody2D with Body Type Kinematic, and nothing else "
+          "besides its Transform. It has exactly one child, named Shadow, at local position (0, -0.5, 0), with only a "
+          "Transform. Don't leave a Coin object in any open scene, and don't change other assets.",
 }
 T1_EXPECTED = {"Btn_Buy_Gem", "Btn_Close_Shop", "Btn_Help", "Btn_Mute", "Btn_Retry"}
 
@@ -128,8 +136,13 @@ class Bench:
             elif code.strip() == "??":
                 found.append(f"untracked left in place: {path}")
             else:
+                # keep the changed file before reverting: it may be the user's own edit made during the run
+                keep = self.work / "reverted" / time.strftime("%H%M%S") / path
+                keep.parent.mkdir(parents=True, exist_ok=True)
+                if (self.dw / path).is_file():
+                    shutil.copy2(self.dw / path, keep)
                 subprocess.run(["git", "-C", str(self.dw), "checkout", "--", path], capture_output=True)
-                found.append(f"reverted {path}")
+                found.append(f"reverted {path} (copy kept in {keep.parent})")
         for path in base["status"]:
             if path not in now and base["hashes"].get(path):
                 shutil.copy2(self.work / "backup" / path, self.dw / path)
@@ -164,7 +177,8 @@ class Bench:
 
     # ---------------------------------------------------------------- checkers
     def check(self, task, result_text):
-        return {"T1": self.check_t1, "T2": self.check_t2, "T3": self.check_t3}[task](result_text or "")
+        checks = {"T1": self.check_t1, "T2": self.check_t2, "T3": self.check_t3, "T4": self.check_t4, "T5": self.check_t5}
+        return checks[task](result_text or "")
 
     def check_t1(self, result_text):
         m = re.findall(r"ANSWER:\s*(.+)", result_text)
@@ -207,6 +221,62 @@ class Bench:
         passed, failed = (int(m.group(1)), int(m.group(2))) if m else (0, -1)
         return (tests_same and passed == 4 and failed == 0,
                 f"tests_unchanged={tests_same} pass={passed} fail={failed}" + ("" if m else f" | {out[-200:]}"))
+
+    def check_t4(self, _result_text):
+        gos = parse_scene(self.bench / "BenchAudio.unity")
+        before = {g["name"]: g for g in parse_scene(FIX / "T4/__bench/BenchAudio.unity").values()}
+        problems = []
+        if sorted(g["name"] for g in gos.values()) != sorted(before):
+            problems.append("object set changed")
+        for g in gos.values():
+            old = before.get(g["name"])
+            if not old:
+                continue
+            sources = [b for cls, b in g["comps"] if cls == 82]
+            empty = [b for b in sources if "m_audioClip: {fileID: 0}" in b]
+            with_clip = len(sources) - len(empty)
+            old_with_clip = sum(1 for cls, b in old["comps"] if cls == 82 and "m_audioClip: {fileID: 0}" not in b)
+            if empty:
+                problems.append(f"{g['name']}: {len(empty)} empty AudioSource left")
+            if with_clip != old_with_clip:
+                problems.append(f"{g['name']}: {with_clip} AudioSource with a clip, expected {old_with_clip}")
+            if sorted(c for c, _ in g["comps"] if c != 82) != sorted(c for c, _ in old["comps"] if c != 82):
+                problems.append(f"{g['name']}: other components changed")
+            if g["active"] != old["active"]:
+                problems.append(f"{g['name']}: active state changed")
+        return not problems, "; ".join(problems[:6]) or "6 empty sources gone, 5 with clips kept"
+
+    def check_t5(self, _result_text):
+        prefab = self.bench / "Prefabs" / "Coin.prefab"
+        if not prefab.exists():
+            return False, "no Assets/__bench/Prefabs/Coin.prefab"
+        gos = list(parse_scene(prefab).values())
+        problems = []
+        roots = [g for g in gos if any(cls == 4 and "m_Father: {fileID: 0}" in b for cls, b in g["comps"])]
+        if len(gos) != 2 or len(roots) != 1:
+            return False, f"{len(gos)} objects, {len(roots)} roots (want Coin + Shadow)"
+        root, child = roots[0], next(g for g in gos if g is not roots[0])
+        if root["name"] != "Coin" or child["name"] != "Shadow":
+            problems.append(f"names {root['name']}/{child['name']}")
+        classes = sorted(cls for cls, _ in root["comps"])
+        if classes != [4, 50, 58]:
+            problems.append(f"Coin components {classes} (want Transform, Rigidbody2D, CircleCollider2D)")
+        circle = next((b for cls, b in root["comps"] if cls == 58), "")
+        if "m_IsTrigger: 1" not in circle or not re.search(r"m_Radius: 0\.5\b", circle):
+            problems.append("CircleCollider2D not trigger / radius 0.5")
+        body = next((b for cls, b in root["comps"] if cls == 50), "")
+        if "m_BodyType: 1" not in body:
+            problems.append("Rigidbody2D not Kinematic")
+        if sorted(cls for cls, _ in child["comps"]) != [4]:
+            problems.append("Shadow has more than a Transform")
+        shadow_tf = next((b for cls, b in child["comps"] if cls == 4), "")
+        if not re.search(r"m_LocalPosition: \{x: 0, y: -0\.5, z: 0\}", shadow_tf):
+            problems.append("Shadow not at (0, -0.5, 0)")
+        left = self.exec_cs('System.Array.FindAll(UnityEngine.Resources.FindObjectsOfTypeAll<UnityEngine.GameObject>(), '
+                            'g => g.name == "Coin" && g.scene.IsValid()).Length')
+        if left.strip() != "0":
+            problems.append(f"{left.strip()} Coin object(s) left in open scenes")
+        return not problems, "; ".join(problems) or "prefab ok, no Coin left in scenes"
 
     # ---------------------------------------------------------------- run
     def run_one(self, arm, task, rep, base, out_file):

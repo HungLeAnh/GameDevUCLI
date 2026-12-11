@@ -28,6 +28,8 @@
 | T1 | read | Find the 5 Buttons without an Image on the same object, out of 24. One of them is inactive, and one has its Image only on a child. The scene must be unchanged. |
 | T2 | edit | Give all 13 `Enemy_*` objects, including inactive and nested ones, exactly one BoxCollider that is a trigger with size (1, 2, 1). `EnemySpawner`, `enemy_14_lowercase`, the `Ally_*` objects and `Enemy_08`'s SphereCollider must be unchanged. |
 | T3 | code loop | Fix a script that doesn't compile so that 4/4 EditMode tests pass. The tests must not be edited. |
+| T4 | remove (held out) | Remove the 6 AudioSources that have no clip, including inactive and nested ones. One object carries an empty source and a source with a clip. The 5 with clips stay, and nothing else changes. |
+| T5 | create (held out) | Make the prefab `Coin`: CircleCollider2D (trigger, radius 0.5), Rigidbody2D (Kinematic), one child `Shadow` at (0, -0.5, 0) with only a Transform. No `Coin` may be left in an open scene. |
 
 `make_scenes.cs` built the T1 and T2 scenes, by running `ucli exec --file make_scenes.cs`. `reference/` holds solutions that pass the checkers. They were used to validate the checkers before any agent ran.
 
@@ -70,6 +72,24 @@ Pilot 2 (`results/2026-12-11-pilot2.jsonl`, 27 runs, all three arms):
   - against `ucli-pilot1`: 5% cheaper.
 - T3 (compile and test) is the clear win for ucli, at about 21% cheaper. T1 and T2 are within noise on cost.
 - T2 costs ucli extra turns because multi-line C# takes two calls: Write a `.cs` file, then `exec --file`. MCP's `execute_code` takes the code in one call. A heredoc doesn't help, because Claude Code refuses a `{` next to a quote in Bash.
+
+Pilot 3 (`results/2026-12-11-pilot3.jsonl`, 30 runs, `mcp` vs `ucli`). The skill now has `go match` and `comp ensure`. T4 and T5 are held out: the skill has no recipe for them.
+
+| task | mcp cost / tokens / time | ucli cost / tokens / time |
+|---|---|---|
+| T1 read | $0.400 / 545k / 65 s | $0.344 / 396k / 30 s |
+| T2 edit | $0.343 / 365k / 53 s | $0.318 / 463k / 36 s |
+| T3 code | $0.359 / 669k / 87 s | $0.265 / 400k / 85 s |
+| T4 remove (held out) | $0.386 / 430k / 65 s | $0.374 / 526k / 46 s |
+| T5 prefab (held out) | $0.284 / 357k / 40 s | $0.296 / 458k / 27 s |
+| sum of medians | $1.773 / 2.37M / 310 s | $1.596 / 2.24M / 226 s |
+
+- All 30 runs passed.
+- Summed over the five tasks, ucli was 10% cheaper, used 5% fewer tokens and took 27% less time.
+- ucli still uses more turns and more tokens on T2, T4 and T5, yet it is cheaper or about the same. Most of its extra tokens are cache reads, which cost much less than the cache writes MCP pays to load its tool schemas.
+- T2 after the fixes (`results/2026-12-11-pilot3b-t2.jsonl`):
+  - `comp ensure` now prints the values it read back, and the skill no longer recommends a `MSYS_NO_PATHCONV=1` prefix (permission rules refused those calls).
+  - T2 did not get cheaper (median $0.329). The agent still writes C# to inspect the existing BoxCollider's values first, because `go match` lists component names but not their fields.
 
 ## Caveats
 
