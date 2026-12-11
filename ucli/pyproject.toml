@@ -14,6 +14,7 @@ dev = ["pytest"]
 
 [project.scripts]
 ucli = "ucli.cli:main"
+ucli-py = "ucli.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["ucli*"]
