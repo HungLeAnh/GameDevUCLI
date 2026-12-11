@@ -7,7 +7,24 @@ description: Drive the Unity Editor, the running game and project files from the
 
 Token-lean CLI for a Unity project. One fact per line by default; `--json` returns raw data.
 
-Run `ucli help <group>` before using an unfamiliar group. `ucli help` lists every group and `ucli help --markdown` is the full reference.
+The commands under **Common commands** below need no `ucli help` call. For any other group, run `ucli help <group>` first. `ucli help` lists every group and `ucli help --markdown` is the full reference.
+
+## Common commands
+
+- Look at a scene without opening it for the user: `ucli scene load <path> --additive true`. Nothing is closed or saved. `ucli scene list` shows what is loaded.
+- Every object of a hierarchy, inactive ones included: `ucli scene tree --root <rootName> --depth 9`. One line per object: `name [Comp1,Comp2] (inactive)`. Read the components here instead of writing C#.
+- Find objects: `ucli go find <exact name> --inactive`, or `--by component|tag|path`. The name must match exactly.
+- Add or change a component: `ucli comp add <path> <Type> --by by_path --set field=value --set "vec=[1,2,1]"`. Use `comp set` when it is already there. A path is `Root/Child/Name` with no leading `/`.
+- Many edits: write one ucli line per edit (without the `ucli` word) to a text file, then `ucli batch --file <file>`. It is one round trip.
+- Save a scene that is not the active one: `ucli exec "UnityEditor.SceneManagement.EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetSceneByPath(\"<path>\"))"`. `ucli scene save` saves the active scene only.
+- Code loop: edit the `.cs` file, then `ucli refresh --wait`, which prints compile errors. Then run `ucli test run --mode EditMode --assembly <asm>`, which prints `P pass / F fail` and the failures.
+- Console: `ucli console errors --new`.
+- C#: a one-line expression is `ucli exec "<expr>"`. For several lines, write a `.cs` file with the Write tool, then run `ucli exec --file <file>`.
+
+## Calling ucli from Claude Code
+
+- Put one `ucli` command in each Bash call. Don't chain it with `cd`, `python`, `grep` or `mkdir`, and don't use heredocs. Permission rules often refuse compound commands, and they refuse any `{` that sits next to a quote, which C# is full of.
+- ucli finds the project from the working directory, so no `cd` is needed when the session runs in the project.
 
 ## Groups (one line per family)
 
