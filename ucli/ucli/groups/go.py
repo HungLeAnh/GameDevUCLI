@@ -4,6 +4,7 @@ from __future__ import annotations
 from .. import runner
 from ..context import Context, Result
 from ..output import format_result
+from ..scenebulk import run_match
 from .dsl import flag, local_spec, native_spec, opt, pos, search_method_opt, set_option, target_arg
 
 SEARCH_METHODS = "name|tag|layer|component|path|id"
@@ -50,3 +51,14 @@ native_spec("go", "modify",
             help="rename, reparent, toggle active, move, set component fields")
 native_spec("go", "delete", [_TARGET, _BY], help="delete a GameObject")
 native_spec("go", "duplicate", [_TARGET, _BY, opt("new-name", "new_name"), opt("parent")], help="duplicate a GameObject")
+
+# ---- go match: a name pattern in one scene, inactive objects and component filters included -----
+
+
+local_spec("go", "match", run_match,
+           [pos("pattern", help="name pattern, case-sensitive: * any run, ? one character"),
+            opt("scene", help="scene path; loaded additively for the call if it is not open (default: active scene)"),
+            flag("inactive", help="include inactive objects"),
+            opt("has", help="only objects with this component type on themselves"),
+            opt("missing", help="only objects without this component type on themselves")],
+           help="/path [comps] active|inactive for each object whose name matches")

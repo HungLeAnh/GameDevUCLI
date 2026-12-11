@@ -7,24 +7,17 @@ description: Drive the Unity Editor, the running game and project files from the
 
 Token-lean CLI for a Unity project. One fact per line by default; `--json` returns raw data.
 
-The commands under **Common commands** below need no `ucli help` call. For any other group, run `ucli help <group>` first. `ucli help` lists every group and `ucli help --markdown` is the full reference.
+The commands below need no `ucli help`; for other groups run `ucli help <group>` first. Skip `ucli status` and `scene list` checks: a command fails with a clear error when the Editor isn't ready.
 
 ## Common commands
 
-- Look at a scene without opening it for the user: `ucli scene load <path> --additive true`. Nothing is closed or saved. `ucli scene list` shows what is loaded.
-- Every object of a hierarchy, inactive ones included: `ucli scene tree --root <rootName> --depth 9`. One line per object: `name [Comp1,Comp2] (inactive)`. Read the components here instead of writing C#.
-- Find objects: `ucli go find <exact name> --inactive`, or `--by component|tag|path`. The name must match exactly.
-- Add or change a component: `ucli comp add <path> <Type> --by by_path --set field=value --set "vec=[1,2,1]"`. Use `comp set` when it is already there. A path is `Root/Child/Name` with no leading `/`.
-- Many edits: write one ucli line per edit (without the `ucli` word) to a text file, then `ucli batch --file <file>`. It is one round trip.
-- Save a scene that is not the active one: `ucli exec "UnityEditor.SceneManagement.EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetSceneByPath(\"<path>\"))"`. `ucli scene save` saves the active scene only.
-- Code loop: edit the `.cs` file, then `ucli refresh --wait`, which prints compile errors. Then run `ucli test run --mode EditMode --assembly <asm>`, which prints `P pass / F fail` and the failures.
-- Console: `ucli console errors --new`.
-- C#: a one-line expression is `ucli exec "<expr>"`. For several lines, write a `.cs` file with the Write tool, then run `ucli exec --file <file>`.
-
-## Calling ucli from Claude Code
-
-- Put one `ucli` command in each Bash call. Don't chain it with `cd`, `python`, `grep` or `mkdir`, and don't use heredocs. Permission rules often refuse compound commands, and they refuse any `{` that sits next to a quote, which C# is full of.
-- ucli finds the project from the working directory, so no `cd` is needed when the session runs in the project.
+- Objects by name pattern in any scene, inactive included: `ucli go match "Btn_*" --scene <path> --inactive [--has Button] [--missing Image]`. A scene that isn't open is loaded for the call and closed again. Output: `/path [Comps] active|inactive`.
+- One component on many objects in one call: `ucli comp ensure BoxCollider --scene <path> --match "Enemy_*" --inactive --set isTrigger=true --set "size=[1,2,1]" --save`. It adds the component where missing, sets it where present, and prints each object with the values read back, so no separate check is needed.
+- Whole hierarchy with components: `ucli scene load <path> --additive true`, then `ucli scene tree --root <rootName> --depth 9`.
+- Single object: `ucli go find <exact name> --inactive`; `ucli comp add|set <Root/Child> <Type> --by by_path --set field=value`. Many lines: `ucli batch --file <file>`.
+- Code loop: edit the file, `ucli refresh --wait` (prints compile errors), then `ucli test run --mode EditMode --assembly <asm>`.
+- C#: `ucli exec "<expr>"` for one line. Otherwise Write ONE `.cs` file that does everything (load, change, save, verify, close) and returns a short report, then `ucli exec --file <file>`.
+- From Claude Code: one `ucli` command per Bash call; no `cd`, chaining or heredocs (permission rules refuse them, and any `{` next to a quote).
 
 ## Groups (one line per family)
 
@@ -38,8 +31,7 @@ The commands under **Common commands** below need no `ucli help` call. For any o
 - `test` `btest` `run` `bbuild` `open` `close` `editors`: tests, batch-mode Unity, builds, Editor lifecycle
 - `ui` `click` `wait-ui` `here` `shot` `rec` `replay` `snap` `diff`: the running game through the agent (UI, taps, screenshots, recordings)
 - `anim` `cam` `gfx` `phys` `vfx` `uitk` `pb` `prof` `gen`: animation, cameras, render pipeline, physics, VFX, UI Toolkit, ProBuilder, profiler, generated assets
-- `dev`: Android device through adb
-- `doctor`: environment checks
+- `dev` `doctor`: Android device through adb; environment checks
 - `x` `config` `install-skill`: project aliases, the project config file, this skill
 
 ## Routing
@@ -55,7 +47,6 @@ The commands under **Common commands** below need no `ucli help` call. For any o
 
 ## Habits
 
-- Several bridge calls: `ucli batch` reads lines from stdin or a file; consecutive bridge lines share one round trip.
 - Read the screen with `ucli ui` and act on `#id`s with `click` or `wait-ui`; they beat a `shot`.
 - Use `get`, `dump` and `find` before `exec`. They do not compile. `exec` runs C# with the `U.*` helpers.
 - `console --new` returns only entries added since the previous `--new` read.
@@ -65,6 +56,5 @@ The commands under **Common commands** below need no `ucli help` call. For any o
 
 - The Editor runs bridge calls one at a time on its main thread; parallel calls only queue, so run them in order.
 - `error: ... turned off`: the user switched the bridge off in Preferences > ucli. A stuck test job after a killed run: `ucli test clear`.
-- Git Bash rewrites `/` arguments into Windows paths; prefix the call with `MSYS_NO_PATHCONV=1`.
+- Git Bash rewrites arguments that start with `/` into Windows paths: write `Root/Child`, not `/Root/Child`. Don't prefix `MSYS_NO_PATHCONV=1` (permission rules then refuse the call).
 - With Run In Background off, the game pauses when the Editor loses focus, so Play-mode calls time out.
-- While `ucli status` shows `compiling=yes`, wait with `ucli refresh --wait` before editing.
